@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>2. TG — Playoff Braketi</title>
+<style>
+    @page { size: A4 landscape; margin: 8mm; }
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { font-family: 'Segoe UI', Calibri, Arial, sans-serif; color:#1b2a32; margin:0; padding:10px 14px; }
+    h1 { font-size:18px; margin:0; color:#fff; }
+    .top { background:#1F4E5F; padding:10px 14px; border-radius:6px; display:flex;
+           justify-content:space-between; align-items:center; }
+    .top .sub { color:#cfe3e7; font-size:11px; }
+    .layout { display:flex; gap:14px; margin-top:10px; align-items:flex-start; }
+    .roster { border-collapse:collapse; font-size:11px; min-width:230px; }
+    .roster th { background:#2E7D8A; color:#fff; padding:4px 7px; text-align:left; }
+    .roster td { border:1px solid #cdd; padding:4px 7px; }
+    .roster td.sd { text-align:center; font-weight:bold; background:#E8F1F2; width:34px; }
+    .brackets { flex:1; }
+    .section { border:1px solid #c7d6da; border-radius:6px; margin-bottom:10px; break-inside:avoid; }
+    .sechead { background:#2E7D8A; color:#fff; font-weight:bold; font-size:13px;
+               padding:5px 10px; border-radius:5px 5px 0 0; }
+    .sechead.lower { background:#7a5230; }
+    .sechead.final { background:#7a2e58; }
+    .rounds { display:flex; gap:12px; padding:10px; }
+    .col { display:flex; flex-direction:column; gap:12px; justify-content:space-around; flex:1; }
+    .coltitle { font-size:10px; color:#5a7178; font-weight:bold; text-transform:uppercase;
+                letter-spacing:.5px; text-align:center; }
+    .card { border:1.4px solid #9bb3b9; border-radius:6px; background:#fff; overflow:hidden; break-inside:avoid; }
+    .card.reset { border-style:dashed; }
+    .mhead { display:flex; align-items:center; gap:6px; background:#eef4f5; padding:3px 7px;
+             border-bottom:1px solid #cdd; }
+    .mlabel { font-weight:bold; background:#1F4E5F; color:#fff; border-radius:3px; padding:1px 6px; font-size:11px; }
+    .mno { font-size:10px; color:#1b2a32; font-weight:bold; }
+    .mrnd { font-size:9px; color:#5a7178; margin-left:auto; }
+    .slot { display:flex; align-items:stretch; border-bottom:1px solid #e3eaec; }
+    .slot.red { background:#fcecec; } .slot.blue { background:#eaf1fb; }
+    .slot-main { flex:1; padding:4px 7px; min-height:30px; }
+    .chip { display:inline-block; font-size:8px; font-weight:bold; color:#fff; border-radius:3px;
+            padding:1px 5px; vertical-align:middle; }
+    .chip.red { background:#c0392b; } .chip.blue { background:#2c5fa8; }
+    .seed { font-size:9px; color:#5a7178; font-weight:bold; margin-left:5px; }
+    .teams { font-size:11px; margin-top:2px; }
+    .src { font-size:10px; color:#5a7178; font-style:italic; margin-left:5px; display:inline-block; }
+    .blank { border-bottom:1.4px dotted #93a7ad; height:13px; margin:3px 4px 0 4px; }
+    .scorebox { width:42px; border-left:1px dashed #b6c6ca; }
+    .winner { font-size:10px; padding:3px 7px; border-top:1px solid #e3eaec; }
+    .opt { margin-right:8px; }
+    .foot { font-size:8.5px; color:#5a7178; padding:2px 7px 4px; }
+    .note { font-size:10px; color:#5a7178; margin-top:6px; }
+    </style></head>
+<body>
+<div class="top">
+  <div><h1>PLAYOFF BRAKETİ — 6 İttifak Çift Eleme</h1>
+  <div class="sub">2. TG &nbsp;•&nbsp; FRC Figure 13-5 &nbsp;•&nbsp; Anlık görüntü: 17.06.2026 15:15</div></div>
+  <div class="sub">M11 yalnızca alt kademe<br>şampiyonu M10'u kazanırsa oynanır</div>
+</div>
+
+<div class="layout">
+  <div>
+    <div style="font-weight:bold;font-size:12px;margin:0 0 4px;color:#1F4E5F;">İTTİFAKLAR</div>
+    <table class='roster'><thead><tr><th>Seed</th><th>Kaptan</th><th>Partner (Eş)</th></tr></thead><tbody><tr><td class='sd'>1</td><td><b>202506</b> İTOBOT</td><td><b>202502</b> ALFA ROBOTICS</td></tr><tr><td class='sd'>2</td><td><b>202514</b> RAVEN ROBOTICS</td><td><b>202523</b> ROBORSA BAŞAKŞEHİR</td></tr><tr><td class='sd'>3</td><td><b>202507</b> CEZERİ ROBOTICS</td><td><b>202519</b> HİVEMİND</td></tr><tr><td class='sd'>4</td><td><b>202524</b> ROBİSTİM</td><td><b>202510</b> QUBİT ROBOTICS</td></tr><tr><td class='sd'>5</td><td><b>202501</b> ŞİŞLİ ROBOTICS</td><td><b>202503</b> TULPAR</td></tr><tr><td class='sd'>6</td><td><b>202509</b> AYYILDIZ ROBOTİM</td><td><b>202513</b> HÜNKAR ROBOTİC</td></tr></tbody></table>
+    <div class="note">3.'lük: <b>M9 Kaybedeni</b><br>
+    Şampiyon: <b>M10</b> (gerekirse <b>M11</b>) galibi</div>
+  </div>
+  <div class="brackets">
+    <div class="section"><div class="sechead">ÜST KADEME (Galipler Ağı)</div>
+      <div class="rounds"><div class="col"><div class="coltitle">1. Tur</div><div class="card"><div class="mhead"><span class="mlabel">M1</span><span class="mno">Maç #1</span><span class="mrnd">Üst Kademe</span></div><div class="slot red filled"><div class="slot-main"><span class="chip red">Kırmızı</span><span class="seed">4. İttifak</span><div class="teams"><b>202524</b> ROBİSTİM · <b>202510</b> QUBİT ROBOTICS</div></div><div class="scorebox"></div></div><div class="slot blue filled"><div class="slot-main"><span class="chip blue">Mavi</span><span class="seed">5. İttifak</span><div class="teams"><b>202501</b> ŞİŞLİ ROBOTICS · <b>202503</b> TULPAR</div></div><div class="scorebox"></div></div><div class="winner">Kazanan: <span class="opt">◯ Kırmızı</span> <span class="opt">◯ Mavi</span></div><div class="foot">Galip → M3 (Mavi) &nbsp;•&nbsp; Mağlup → M6 (Mavi)</div></div><div class="card"><div class="mhead"><span class="mlabel">M2</span><span class="mno">Maç #2</span><span class="mrnd">Üst Kademe</span></div><div class="slot red filled"><div class="slot-main"><span class="chip red">Kırmızı</span><span class="seed">3. İttifak</span><div class="teams"><b>202507</b> CEZERİ ROBOTICS · <b>202519</b> HİVEMİND</div></div><div class="scorebox"></div></div><div class="slot blue filled"><div class="slot-main"><span class="chip blue">Mavi</span><span class="seed">6. İttifak</span><div class="teams"><b>202509</b> AYYILDIZ ROBOTİM · <b>202513</b> HÜNKAR ROBOTİC</div></div><div class="scorebox"></div></div><div class="winner">Kazanan: <span class="opt">◯ Kırmızı</span> <span class="opt">◯ Mavi</span></div><div class="foot">Galip → M4 (Mavi) &nbsp;•&nbsp; Mağlup → M5 (Mavi)</div></div></div><div class="col"><div class="coltitle">2. Tur</div><div class="card"><div class="mhead"><span class="mlabel">M3</span><span class="mno">Maç #3</span><span class="mrnd">Üst Kademe</span></div><div class="slot red filled"><div class="slot-main"><span class="chip red">Kırmızı</span><span class="seed">1. İttifak</span><div class="teams"><b>202506</b> İTOBOT · <b>202502</b> ALFA ROBOTICS</div></div><div class="scorebox"></div></div><div class="slot blue "><div class="slot-main"><span class="chip blue">Mavi</span><div class="src">M1 Kazananı</div><div class="blank"></div></div><div class="scorebox"></div></div><div class="winner">Kazanan: <span class="opt">◯ Kırmızı</span> <span class="opt">◯ Mavi</span></div><div class="foot">Galip → M7 (Kırmızı) &nbsp;•&nbsp; Mağlup → M5 (Kırmızı)</div></div><div class="card"><div class="mhead"><span class="mlabel">M4</span><span class="mno">Maç #4</span><span class="mrnd">Üst Kademe</span></div><div class="slot red filled"><div class="slot-main"><span class="chip red">Kırmızı</span><span class="seed">2. İttifak</span><div class="teams"><b>202514</b> RAVEN ROBOTICS · <b>202523</b> ROBORSA BAŞAKŞEHİR</div></div><div class="scorebox"></div></div><div class="slot blue "><div class="slot-main"><span class="chip blue">Mavi</span><div class="src">M2 Kazananı</div><div class="blank"></div></div><div class="scorebox"></div></div><div class="winner">Kazanan: <span class="opt">◯ Kırmızı</span> <span class="opt">◯ Mavi</span></div><div class="foot">Galip → M7 (Mavi) &nbsp;•&nbsp; Mağlup → M6 (Kırmızı)</div></div></div><div class="col"><div class="coltitle">Üst Final</div><div class="card"><div class="mhead"><span class="mlabel">M7</span><span class="mno">Maç #5</span><span class="mrnd">Üst Kademe</span></div><div class="slot red "><div class="slot-main"><span class="chip red">Kırmızı</span><div class="src">M3 Kazananı</div><div class="blank"></div></div><div class="scorebox"></div></div><div class="slot blue "><div class="slot-main"><span class="chip blue">Mavi</span><div class="src">M4 Kazananı</div><div class="blank"></div></div><div class="scorebox"></div></div><div class="winner">Kazanan: <span class="opt">◯ Kırmızı</span> <span class="opt">◯ Mavi</span></div><div class="foot">Galip → M10 (Kırmızı) &nbsp;•&nbsp; Mağlup → M9 (Kırmızı)</div></div></div></div></div>
+    <div class="section"><div class="sechead lower">ALT KADEME (Mağluplar Ağı)</div>
+      <div class="rounds"><div class="col"><div class="coltitle">1. Tur</div><div class="card"><div class="mhead"><span class="mlabel">M5</span><span class="mno">Maç #6</span><span class="mrnd">Alt Kademe</span></div><div class="slot red "><div class="slot-main"><span class="chip red">Kırmızı</span><div class="src">M3 Kaybedeni</div><div class="blank"></div></div><div class="scorebox"></div></div><div class="slot blue "><div class="slot-main"><span class="chip blue">Mavi</span><div class="src">M2 Kaybedeni</div><div class="blank"></div></div><div class="scorebox"></div></div><div class="winner">Kazanan: <span class="opt">◯ Kırmızı</span> <span class="opt">◯ Mavi</span></div><div class="foot">Galip → M8 (Mavi) &nbsp;•&nbsp; Mağlup → Elenir</div></div><div class="card"><div class="mhead"><span class="mlabel">M6</span><span class="mno">Maç #7</span><span class="mrnd">Alt Kademe</span></div><div class="slot red "><div class="slot-main"><span class="chip red">Kırmızı</span><div class="src">M4 Kaybedeni</div><div class="blank"></div></div><div class="scorebox"></div></div><div class="slot blue "><div class="slot-main"><span class="chip blue">Mavi</span><div class="src">M1 Kaybedeni</div><div class="blank"></div></div><div class="scorebox"></div></div><div class="winner">Kazanan: <span class="opt">◯ Kırmızı</span> <span class="opt">◯ Mavi</span></div><div class="foot">Galip → M8 (Kırmızı) &nbsp;•&nbsp; Mağlup → Elenir</div></div></div><div class="col"><div class="coltitle">2. Tur</div><div class="card"><div class="mhead"><span class="mlabel">M8</span><span class="mno">Maç #8</span><span class="mrnd">Alt Kademe</span></div><div class="slot red "><div class="slot-main"><span class="chip red">Kırmızı</span><div class="src">M6 Kazananı</div><div class="blank"></div></div><div class="scorebox"></div></div><div class="slot blue "><div class="slot-main"><span class="chip blue">Mavi</span><div class="src">M5 Kazananı</div><div class="blank"></div></div><div class="scorebox"></div></div><div class="winner">Kazanan: <span class="opt">◯ Kırmızı</span> <span class="opt">◯ Mavi</span></div><div class="foot">Galip → M9 (Mavi) &nbsp;•&nbsp; Mağlup → Elenir</div></div></div><div class="col"><div class="coltitle">Alt Final</div><div class="card"><div class="mhead"><span class="mlabel">M9</span><span class="mno">Maç #9</span><span class="mrnd">Alt Kademe</span></div><div class="slot red "><div class="slot-main"><span class="chip red">Kırmızı</span><div class="src">M7 Kaybedeni</div><div class="blank"></div></div><div class="scorebox"></div></div><div class="slot blue "><div class="slot-main"><span class="chip blue">Mavi</span><div class="src">M8 Kazananı</div><div class="blank"></div></div><div class="scorebox"></div></div><div class="winner">Kazanan: <span class="opt">◯ Kırmızı</span> <span class="opt">◯ Mavi</span></div><div class="foot">Galip → M10 (Mavi) &nbsp;•&nbsp; Mağlup → 3.lük</div></div></div></div></div>
+    <div class="section"><div class="sechead final">BÜYÜK FİNAL</div>
+      <div class="rounds"><div class="col"><div class="card"><div class="mhead"><span class="mlabel">M10</span><span class="mno">Maç #10</span><span class="mrnd">Büyük Final</span></div><div class="slot red "><div class="slot-main"><span class="chip red">Kırmızı</span><div class="src">Üst Kademe Şampiyonu (M7 Kazananı)</div><div class="blank"></div></div><div class="scorebox"></div></div><div class="slot blue "><div class="slot-main"><span class="chip blue">Mavi</span><div class="src">Alt Kademe Şampiyonu (M9 Kazananı)</div><div class="blank"></div></div><div class="scorebox"></div></div><div class="winner">Kazanan: <span class="opt">◯ Kırmızı</span> <span class="opt">◯ Mavi</span></div><div class="foot">Üst şampiyonu kazanırsa: ŞAMPİYON &nbsp;•&nbsp; Alt şampiyonu kazanırsa: M11 (rövanş)</div></div><div class="card reset"><div class="mhead"><span class="mlabel">M11</span><span class="mno">Maç #11</span><span class="mrnd">Büyük Final</span></div><div class="slot red "><div class="slot-main"><span class="chip red">Kırmızı</span><div class="src">Üst Kademe Şampiyonu</div><div class="blank"></div></div><div class="scorebox"></div></div><div class="slot blue "><div class="slot-main"><span class="chip blue">Mavi</span><div class="src">Alt Kademe Şampiyonu</div><div class="blank"></div></div><div class="scorebox"></div></div><div class="winner">Kazanan: <span class="opt">◯ Kırmızı</span> <span class="opt">◯ Mavi</span></div><div class="foot">Rövanş — Kazanan ŞAMPİYON &nbsp;•&nbsp; (yalnızca alt şampiyonu M10&#x27;u kazandıysa oynanır)</div></div></div></div></div>
+  </div>
+</div>
+</body></html>
