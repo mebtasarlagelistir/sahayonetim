@@ -15,7 +15,6 @@ Bu modül SQLite veritabanı bağlantılarını yönetir ve connection pooling s
 import sqlite3
 import threading
 from pathlib import Path
-from typing import Optional
 from contextlib import contextmanager
 
 
@@ -168,24 +167,49 @@ class SQLiteConnectionPool:
             self._active_connections = 0
 
 
-# Global connection pool instance
-_connection_pool: Optional[SQLiteConnectionPool] = None
+# Global connection pool kayıtları — db YOLUNA GÖRE ayrı havuz.
+#
+# ÖNEMLİ: Tek bir global singleton kullanılırsa havuz, kendisini oluşturan İLK
+# db_path'e kilitlenir ve sonraki farklı yollarla çağrıldığında o yolu yok sayar.
+# Bu, testlerdeki geçici DataStore'ların (base_path=tmp) aslında üretim data.db'sine
+# yazmasına ve canlı etkinlik verisini kirletmesine yol açıyordu. Havuzu db_path'e
+# göre anahtarlamak üretimde davranışı DEĞİŞTİRMEZ (hep aynı yol → tek havuz) ama
+# farklı yollar (testler) için otomatik izolasyon sağlar.
+_connection_pools: dict[str, SQLiteConnectionPool] = {}
 _pool_lock = threading.Lock()
 
 
 def get_connection_pool(db_path: Path, pool_size: int = 5) -> SQLiteConnectionPool:
     """
-    Global connection pool instance'ını döner.
-    
+    Verilen db yoluna ait connection pool'u döner (yoksa oluşturur).
+
+    Havuzlar db_path'e göre saklanır; aynı yol için tek bir havuz paylaşılır.
+
     Args:
         db_path: Veritabanı dosya yolu
         pool_size: Pool boyutu
-        
+
     Returns:
-        SQLiteConnectionPool: Connection pool instance
+        SQLiteConnectionPool: Bu db yoluna ait connection pool instance
     """
-    global _connection_pool
+    key = str(Path(db_path).resolve())
     with _pool_lock:
-        if _connection_pool is None:
-            _connection_pool = SQLiteConnectionPool(db_path, pool_size=pool_size)
-        return _connection_pool
+        pool = _connection_pools.get(key)
+        if pool is None:
+            pool = SQLiteConnectionPool(db_path, pool_size=pool_size)
+            _connection_pools[key] = pool
+        return pool
+
+
+def reset_connection_pools() -> None:
+    """
+    Tüm havuzları kapatır ve kaydı temizler (özellikle testler için).
+    """
+    global _connection_pools
+    with _pool_lock:
+        for pool in _connection_pools.values():
+            try:
+                pool.close_all()
+            except Exception:
+                pass
+        _connection_pools = {}
