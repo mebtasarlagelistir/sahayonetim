@@ -244,6 +244,40 @@ def test_advancement_integration_higher_seed_wins():
     assert not m11["red_alliance"] and not m11["blue_alliance"], "Üst şampiyonu kazandı; M11 olmamalı"
 
 
+def test_schedule_match_number_matches_label():
+    """Çizelge match_number'ı bracket etiketiyle (M numarası) hizalı olmalı.
+
+    de_rounds round'a göre gruplu döndüğünden (M7 üst kademede, M5/M6'dan önce),
+    sıralamadan kaydedilirse M7->sıra 5 gibi kayar. Bu test sıra=M numarası tutar.
+    """
+    app, ds = _build_app_on_temp_db()
+    event_id = ds.create_event("DE Sıra", {"format": {"teams_per_alliance": 2}})
+    ds.set_active_event(event_id)
+    ds.save_teams([
+        {"number": str(100 + i), "name": f"T{i}", "school": "X", "city": "Y"}
+        for i in range(12)
+    ])
+    alliances = [[str(100 + 2 * i), str(100 + 2 * i + 1)] for i in range(6)]
+    client = app.test_client()
+    with client.session_transaction() as s:
+        s["user"] = "admin"
+    resp = client.post("/api/match-schedule/generate-finals", json={
+        "start_date": "2026-06-10", "start_time": "14:00",
+        "format": "double_elimination_6", "alliances": alliances, "clear_existing": True,
+    })
+    assert resp.status_code == 200, resp.get_data(as_text=True)
+
+    finals = ds.get_match_schedule(event_id=event_id, match_type="final")
+    assert len(finals) == 11
+    for m in finals:
+        label = _label_of(m)  # "M7"
+        assert label is not None, f"Etiket bulunamadı: {m.get('notes')}"
+        assert m["match_number"] == int(label[1:]), (
+            f"{label} çizelge sırası {m['match_number']} (beklenen {int(label[1:])}) — "
+            "match_number bracket etiketiyle hizalı değil"
+        )
+
+
 def test_advancement_integration_bracket_reset():
     """Alt kademe şampiyonu M10'u kazanınca gerçek endpoint M11'i (rövanş) doldurmalı."""
     app, ds = _build_app_on_temp_db()

@@ -1205,7 +1205,16 @@ def register_match_schedule_routes(bp, datastore, require_login, require_event_m
             current_time = initial_datetime
             next_number = _get_next_match_number(event_id, "final")
             bracket_id = datetime.utcnow().strftime("%Y%m%d%H%M%S")
-            for match_data in [m for r in de_rounds for m in r.get("matches", [])]:
+            # ÖNEMLİ: de_rounds round'a göre gruplu döner (Üst/Alt/Final), bu yüzden
+            # M7 (üst kademe finali) flatten sırasında M5/M6'dan (alt kademe) ÖNCE gelir.
+            # Sıralamadan kaydedersek artan match_number bracket etiketiyle kayar
+            # (M7->sıra 5, M5->sıra 6, M6->sıra 7). Oynanış sırasına (match_number) göre
+            # sıralayarak çizelge numarasını bracket etiketiyle (M numarası) hizalarız.
+            de_matches = sorted(
+                (m for r in de_rounds for m in r.get("matches", [])),
+                key=lambda m: m.get("match_number") or 0,
+            )
+            for match_data in de_matches:
                 notes = (
                     f"[playoff] bracket_id={bracket_id};"
                     f"round={match_data.get('round')};label={match_data.get('label')}"
