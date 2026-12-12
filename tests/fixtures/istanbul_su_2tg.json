@@ -1,0 +1,7968 @@
+{
+ "expected": {
+  "per_match": [
+   {
+    "blue": {
+     "autonomous_total": 0,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 0,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 2,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "climb": 25,
+       "source_entry": 0,
+       "tanks": 35
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 62,
+     "total_score": 62
+    },
+    "match_number": 1,
+    "match_type": "qualification",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 0,
+      "result": 2,
+      "total": 2
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 0,
+      "total": 0
+     }
+    },
+    "red": {
+     "autonomous_total": 10,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 4,
+       "leave_start_area": 6,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 2,
+       "bent_level_2": 12,
+       "bent_level_3": 30,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 0
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 44,
+     "total_score": 54
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 0,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 0,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 6,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 15
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 5,
+     "teleop_total": 21,
+     "total_score": 26
+    },
+    "match_number": 2,
+    "match_type": "qualification",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 0,
+      "result": 0,
+      "total": 0
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 2,
+      "total": 2
+     }
+    },
+    "red": {
+     "autonomous_total": 3,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 5,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 2,
+       "bent_level_2": 30,
+       "bent_level_3": 0,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 0
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 5,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 32,
+     "total_score": 35
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 11,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 8,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 8,
+       "bent_level_3": 30,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 0
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 38,
+     "total_score": 49
+    },
+    "match_number": 3,
+    "match_type": "qualification",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 0,
+      "result": 0,
+      "total": 0
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 2,
+      "total": 2
+     }
+    },
+    "red": {
+     "autonomous_total": 14,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 8,
+       "leave_start_area": 6,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 2,
+       "bent_level_2": 16,
+       "bent_level_3": 18,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 0
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 36,
+     "total_score": 50
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 6,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 6,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 5,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 3,
+       "bent_level_3": 0,
+       "climb": 25,
+       "source_entry": 0,
+       "tanks": 50
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 5,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 78,
+     "total_score": 84
+    },
+    "match_number": 4,
+    "match_type": "qualification",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 0,
+      "result": 2,
+      "total": 2
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 0,
+      "total": 0
+     }
+    },
+    "red": {
+     "autonomous_total": 3,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 2,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 0
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 5,
+     "teleop_total": 2,
+     "total_score": 10
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 3,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "climb": 25,
+       "source_entry": 0,
+       "tanks": 40
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 65,
+     "total_score": 68
+    },
+    "match_number": 5,
+    "match_type": "qualification",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 0,
+      "result": 0,
+      "total": 0
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 2,
+      "total": 2
+     }
+    },
+    "red": {
+     "autonomous_total": 6,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 6,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 4,
+       "bent_level_3": 4,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 55
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 63,
+     "total_score": 69
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 3,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 55,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 10,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 0
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 55,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 10,
+     "total_score": 13
+    },
+    "match_number": 6,
+    "match_type": "qualification",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 0,
+      "result": 0,
+      "total": 0
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 2,
+      "total": 2
+     }
+    },
+    "red": {
+     "autonomous_total": 0,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 0,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 10,
+       "climb": 25,
+       "source_entry": 0,
+       "tanks": 20
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 55,
+     "teleop_total": 55,
+     "total_score": 110
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 7,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 4,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 0
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 20,
+     "teleop_total": 0,
+     "total_score": 27
+    },
+    "match_number": 7,
+    "match_type": "qualification",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 0,
+      "result": 0,
+      "total": 0
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 2,
+      "total": 2
+     }
+    },
+    "red": {
+     "autonomous_total": 3,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 20,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 2,
+       "bent_level_2": 28,
+       "bent_level_3": 36,
+       "climb": 25,
+       "source_entry": 0,
+       "tanks": 0
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 20,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 91,
+     "total_score": 94
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 6,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 6,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 5,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 2,
+       "bent_level_2": 12,
+       "bent_level_3": 30,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 0
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 5,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 44,
+     "total_score": 50
+    },
+    "match_number": 8,
+    "match_type": "qualification",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 0,
+      "result": 0,
+      "total": 0
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 2,
+      "total": 2
+     }
+    },
+    "red": {
+     "autonomous_total": 3,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 13,
+       "bent_level_3": 12,
+       "climb": 25,
+       "source_entry": 0,
+       "tanks": 0
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 5,
+     "teleop_total": 50,
+     "total_score": 58
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 3,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 2,
+       "bent_level_2": 10,
+       "bent_level_3": 8,
+       "climb": 25,
+       "source_entry": 0,
+       "tanks": 0
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 45,
+     "total_score": 48
+    },
+    "match_number": 9,
+    "match_type": "qualification",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 0,
+      "result": 0,
+      "total": 0
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 2,
+      "total": 2
+     }
+    },
+    "red": {
+     "autonomous_total": 3,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "climb": 25,
+       "source_entry": 0,
+       "tanks": 50
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 75,
+     "total_score": 78
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 3,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 0
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 0,
+     "total_score": 3
+    },
+    "match_number": 10,
+    "match_type": "qualification",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 0,
+      "result": 0,
+      "total": 0
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 2,
+      "total": 2
+     }
+    },
+    "red": {
+     "autonomous_total": 6,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 6,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 2,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 60
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 62,
+     "total_score": 68
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 0,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 0,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 4,
+       "climb": 25,
+       "source_entry": 0,
+       "tanks": 40
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 5,
+     "teleop_total": 69,
+     "total_score": 74
+    },
+    "match_number": 11,
+    "match_type": "qualification",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 0,
+      "result": 2,
+      "total": 2
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 0,
+      "total": 0
+     }
+    },
+    "red": {
+     "autonomous_total": 3,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 5,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 4,
+       "bent_level_3": 6,
+       "climb": 25,
+       "source_entry": 0,
+       "tanks": 30
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 5,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 65,
+     "total_score": 68
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 11,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 8,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 4,
+       "bent_level_3": 28,
+       "climb": 25,
+       "source_entry": 0,
+       "tanks": 0
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 17,
+     "teleop_total": 57,
+     "total_score": 85
+    },
+    "match_number": 12,
+    "match_type": "qualification",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 0,
+      "result": 2,
+      "total": 2
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 0,
+      "total": 0
+     }
+    },
+    "red": {
+     "autonomous_total": 0,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 0,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 15,
+       "yellow_card": 2
+      },
+      "teleop": {
+       "bent_level_1": 2,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 35
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 17,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 37,
+     "total_score": 37
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 0,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 0,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 30,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 26,
+       "bent_level_3": 6,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 0
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 30,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 32,
+     "total_score": 32
+    },
+    "match_number": 13,
+    "match_type": "qualification",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 0,
+      "result": 0,
+      "total": 0
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 2,
+      "total": 2
+     }
+    },
+    "red": {
+     "autonomous_total": 6,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 6,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 2,
+       "bent_level_2": 11,
+       "bent_level_3": 32,
+       "climb": 25,
+       "source_entry": 0,
+       "tanks": 0
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 30,
+     "teleop_total": 70,
+     "total_score": 106
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 3,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 0
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 0,
+     "total_score": 3
+    },
+    "match_number": 14,
+    "match_type": "qualification",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 0,
+      "result": 0,
+      "total": 0
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 2,
+      "total": 2
+     }
+    },
+    "red": {
+     "autonomous_total": 6,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 6,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 8,
+       "bent_level_3": 24,
+       "climb": 25,
+       "source_entry": 0,
+       "tanks": 45
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 102,
+     "total_score": 108
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 6,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 6,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 2,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 20
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 10,
+     "teleop_total": 22,
+     "total_score": 38
+    },
+    "match_number": 15,
+    "match_type": "qualification",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 0,
+      "result": 2,
+      "total": 2
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 0,
+      "total": 0
+     }
+    },
+    "red": {
+     "autonomous_total": 3,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 10,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 0
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 10,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 0,
+     "total_score": 3
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 3,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 5,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 2,
+       "bent_level_2": 0,
+       "bent_level_3": 6,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 25
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 5,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 33,
+     "total_score": 36
+    },
+    "match_number": 16,
+    "match_type": "qualification",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 0,
+      "result": 0,
+      "total": 0
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 2,
+      "total": 2
+     }
+    },
+    "red": {
+     "autonomous_total": 3,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 2,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 35
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 5,
+     "teleop_total": 37,
+     "total_score": 45
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 0,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 0,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 45
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 45,
+     "total_score": 45
+    },
+    "match_number": 17,
+    "match_type": "qualification",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 0,
+      "result": 2,
+      "total": 2
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 0,
+      "total": 0
+     }
+    },
+    "red": {
+     "autonomous_total": 7,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 4,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 14,
+       "bent_level_3": 4,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 0
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 2,
+     "received_from_penalties": 0,
+     "teleop_total": 18,
+     "total_score": 27
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 3,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 16,
+       "bent_level_3": 48,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 0
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 15,
+     "teleop_total": 64,
+     "total_score": 82
+    },
+    "match_number": 18,
+    "match_type": "qualification",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 0,
+      "result": 2,
+      "total": 2
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 0,
+      "total": 0
+     }
+    },
+    "red": {
+     "autonomous_total": 3,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 15,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 6,
+       "bent_level_3": 24,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 40
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 15,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 70,
+     "total_score": 73
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 3,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 5,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 19,
+       "bent_level_3": 0,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 30
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 5,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 2,
+     "teleop_total": 49,
+     "total_score": 54
+    },
+    "match_number": 19,
+    "match_type": "qualification",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 0,
+      "result": 0,
+      "total": 0
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 2,
+      "total": 2
+     }
+    },
+    "red": {
+     "autonomous_total": 6,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 6,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 2
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "climb": 25,
+       "source_entry": 0,
+       "tanks": 45
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 2,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 5,
+     "teleop_total": 70,
+     "total_score": 81
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 9,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 3,
+       "bent_level_3": 0,
+       "leave_start_area": 6,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 4,
+       "bent_level_3": 36,
+       "climb": 25,
+       "source_entry": 0,
+       "tanks": 25
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 90,
+     "total_score": 99
+    },
+    "match_number": 20,
+    "match_type": "qualification",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 0,
+      "result": 2,
+      "total": 2
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 0,
+      "total": 0
+     }
+    },
+    "red": {
+     "autonomous_total": 3,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 4,
+       "bent_level_2": 24,
+       "bent_level_3": 0,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 0
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 28,
+     "total_score": 31
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 0,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 0,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 0
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 0,
+     "total_score": 0
+    },
+    "match_number": 21,
+    "match_type": "qualification",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 0,
+      "result": 1,
+      "total": 1
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 1,
+      "total": 1
+     }
+    },
+    "red": {
+     "autonomous_total": 0,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 0,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 0
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 0,
+     "total_score": 0
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 3,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 5,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 15,
+       "bent_level_3": 8,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 0
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 5,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 5,
+     "teleop_total": 23,
+     "total_score": 31
+    },
+    "match_number": 22,
+    "match_type": "qualification",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 0,
+      "result": 2,
+      "total": 2
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 0,
+      "total": 0
+     }
+    },
+    "red": {
+     "autonomous_total": 0,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 0,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 5,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 7,
+       "bent_level_3": 10,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 0
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 5,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 5,
+     "teleop_total": 17,
+     "total_score": 22
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 3,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 4,
+       "bent_level_3": 18,
+       "climb": 25,
+       "source_entry": 0,
+       "tanks": 65
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 112,
+     "total_score": 115
+    },
+    "match_number": 23,
+    "match_type": "qualification",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 0,
+      "result": 2,
+      "total": 2
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 0,
+      "total": 0
+     }
+    },
+    "red": {
+     "autonomous_total": 7,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 4,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 4,
+       "bent_level_3": 28,
+       "climb": 25,
+       "source_entry": 0,
+       "tanks": 25
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 82,
+     "total_score": 89
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 6,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 6,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 10,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 28,
+       "bent_level_3": 0,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 0
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 10,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 28,
+     "total_score": 34
+    },
+    "match_number": 24,
+    "match_type": "qualification",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 0,
+      "result": 0,
+      "total": 0
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 2,
+      "total": 2
+     }
+    },
+    "red": {
+     "autonomous_total": 3,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 30
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 10,
+     "teleop_total": 30,
+     "total_score": 43
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 12,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 6,
+       "bent_level_3": 0,
+       "leave_start_area": 6,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 4,
+       "bent_level_3": 30,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 20
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 10,
+     "teleop_total": 54,
+     "total_score": 76
+    },
+    "match_number": 25,
+    "match_type": "qualification",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 0,
+      "result": 2,
+      "total": 2
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 0,
+      "total": 0
+     }
+    },
+    "red": {
+     "autonomous_total": 6,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 6,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 10,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 2,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 30
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 10,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 32,
+     "total_score": 38
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 3,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 5,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 0
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 5,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 0,
+     "total_score": 3
+    },
+    "match_number": 26,
+    "match_type": "qualification",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 0,
+      "result": 0,
+      "total": 0
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 2,
+      "total": 2
+     }
+    },
+    "red": {
+     "autonomous_total": 3,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 20
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 5,
+     "teleop_total": 20,
+     "total_score": 28
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 6,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 6,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 12,
+       "bent_level_3": 24,
+       "climb": 25,
+       "source_entry": 0,
+       "tanks": 0
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 10,
+     "teleop_total": 61,
+     "total_score": 77
+    },
+    "match_number": 27,
+    "match_type": "qualification",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 0,
+      "result": 0,
+      "total": 0
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 2,
+      "total": 2
+     }
+    },
+    "red": {
+     "autonomous_total": 0,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 0,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 10,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 2,
+       "bent_level_2": 12,
+       "bent_level_3": 18,
+       "climb": 25,
+       "source_entry": 0,
+       "tanks": 50
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 10,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 107,
+     "total_score": 107
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 3,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 10,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 2,
+       "bent_level_2": 0,
+       "bent_level_3": 6,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 5
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 10,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 13,
+     "total_score": 16
+    },
+    "match_number": 1,
+    "match_type": "final",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 0,
+      "result": 0,
+      "total": 0
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 2,
+      "total": 2
+     }
+    },
+    "red": {
+     "autonomous_total": 10,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 4,
+       "leave_start_area": 6,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 17,
+       "bent_level_3": 30,
+       "climb": 25,
+       "source_entry": 0,
+       "tanks": 0
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 10,
+     "teleop_total": 72,
+     "total_score": 92
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 0,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 0,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 0
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 0,
+     "total_score": 0
+    },
+    "match_number": 2,
+    "match_type": "final",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 0,
+      "result": 0,
+      "total": 0
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 2,
+      "total": 2
+     }
+    },
+    "red": {
+     "autonomous_total": 11,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 8,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 4,
+       "bent_level_3": 6,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 65
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 75,
+     "total_score": 86
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 11,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 8,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 2,
+       "bent_level_2": 8,
+       "bent_level_3": 42,
+       "climb": 25,
+       "source_entry": 0,
+       "tanks": 5
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 10,
+     "teleop_total": 82,
+     "total_score": 103
+    },
+    "match_number": 3,
+    "match_type": "final",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 0,
+      "result": 2,
+      "total": 2
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 0,
+      "total": 0
+     }
+    },
+    "red": {
+     "autonomous_total": 6,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 6,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 10,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 2,
+       "bent_level_2": 3,
+       "bent_level_3": 10,
+       "climb": 25,
+       "source_entry": 0,
+       "tanks": 55
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 10,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 95,
+     "total_score": 101
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 7,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 4,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 8,
+       "bent_level_3": 18,
+       "climb": 25,
+       "source_entry": 0,
+       "tanks": 40
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 91,
+     "total_score": 98
+    },
+    "match_number": 4,
+    "match_type": "final",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 0,
+      "result": 2,
+      "total": 2
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 0,
+      "total": 0
+     }
+    },
+    "red": {
+     "autonomous_total": 3,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 8,
+       "bent_level_3": 48,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 25
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 81,
+     "total_score": 84
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 3,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 20,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 0
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 20,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 0,
+     "total_score": 3
+    },
+    "match_number": 5,
+    "match_type": "final",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 0,
+      "result": 0,
+      "total": 0
+     },
+     "red": {
+      "auto": 0,
+      "climb": 2,
+      "result": 2,
+      "total": 4
+     }
+    },
+    "red": {
+     "autonomous_total": 6,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 6,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 7,
+       "bent_level_3": 14,
+       "climb": 50,
+       "source_entry": 0,
+       "tanks": 55
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 20,
+     "teleop_total": 126,
+     "total_score": 152
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 3,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 10,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 10,
+       "climb": 0,
+       "source_entry": 0,
+       "tanks": 25
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 10,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 35,
+     "total_score": 38
+    },
+    "match_number": 6,
+    "match_type": "final",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 0,
+      "result": 0,
+      "total": 0
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 2,
+      "total": 2
+     }
+    },
+    "red": {
+     "autonomous_total": 3,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 2,
+       "bent_level_2": 3,
+       "bent_level_3": 24,
+       "climb": 25,
+       "source_entry": 0,
+       "tanks": 25
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 10,
+     "teleop_total": 79,
+     "total_score": 92
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 41,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 6,
+       "bent_level_3": 4,
+       "leave_start_area": 3,
+       "tanks": 28
+      },
+      "penalties": {
+       "major_penalty": 5,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "climb": 25,
+       "source_entry": 0,
+       "tanks": 0
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 5,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 25,
+     "total_score": 66
+    },
+    "match_number": 7,
+    "match_type": "final",
+    "ranking_points": {
+     "blue": {
+      "auto": 2,
+      "climb": 0,
+      "result": 0,
+      "total": 2
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 2,
+      "total": 2
+     }
+    },
+    "red": {
+     "autonomous_total": 6,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 3,
+       "bent_level_3": 0,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 16,
+       "bent_level_3": 22,
+       "climb": 25,
+       "source_entry": 0,
+       "tanks": 0
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 5,
+     "teleop_total": 63,
+     "total_score": 74
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 6,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 6,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 3,
+       "bent_level_3": 14,
+       "climb": 50,
+       "source_entry": 0,
+       "tanks": 55
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 122,
+     "total_score": 128
+    },
+    "match_number": 8,
+    "match_type": "final",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 2,
+      "result": 2,
+      "total": 4
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 0,
+      "total": 0
+     }
+    },
+    "red": {
+     "autonomous_total": 3,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 18,
+       "climb": 25,
+       "source_entry": 0,
+       "tanks": 35
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 4,
+     "received_from_penalties": 0,
+     "teleop_total": 78,
+     "total_score": 85
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 6,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 6,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 3,
+       "bent_level_3": 8,
+       "climb": 50,
+       "source_entry": 0,
+       "tanks": 50
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 111,
+     "total_score": 117
+    },
+    "match_number": 9,
+    "match_type": "final",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 2,
+      "result": 0,
+      "total": 2
+     },
+     "red": {
+      "auto": 0,
+      "climb": 2,
+      "result": 2,
+      "total": 4
+     }
+    },
+    "red": {
+     "autonomous_total": 11,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 8,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 2,
+       "bent_level_2": 8,
+       "bent_level_3": 18,
+       "climb": 50,
+       "source_entry": 0,
+       "tanks": 45
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 123,
+     "total_score": 134
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 11,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 8,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 8,
+       "bent_level_3": 24,
+       "climb": 50,
+       "source_entry": 0,
+       "tanks": 30
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 112,
+     "total_score": 123
+    },
+    "match_number": 10,
+    "match_type": "final",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 2,
+      "result": 2,
+      "total": 4
+     },
+     "red": {
+      "auto": 0,
+      "climb": 0,
+      "result": 0,
+      "total": 0
+     }
+    },
+    "red": {
+     "autonomous_total": 11,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 8,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 2,
+       "bent_level_2": 0,
+       "bent_level_3": 36,
+       "climb": 25,
+       "source_entry": 0,
+       "tanks": 15
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 78,
+     "total_score": 89
+    }
+   },
+   {
+    "blue": {
+     "autonomous_total": 3,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 0,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 2
+      },
+      "teleop": {
+       "bent_level_1": 0,
+       "bent_level_2": 4,
+       "bent_level_3": 12,
+       "climb": 50,
+       "source_entry": 0,
+       "tanks": 55
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 2,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 0,
+     "teleop_total": 121,
+     "total_score": 124
+    },
+    "match_number": 11,
+    "match_type": "final",
+    "ranking_points": {
+     "blue": {
+      "auto": 0,
+      "climb": 2,
+      "result": 0,
+      "total": 2
+     },
+     "red": {
+      "auto": 0,
+      "climb": 2,
+      "result": 2,
+      "total": 4
+     }
+    },
+    "red": {
+     "autonomous_total": 11,
+     "breakdown": {
+      "autonomous": {
+       "bent_level_1": 0,
+       "bent_level_2": 0,
+       "bent_level_3": 8,
+       "leave_start_area": 3,
+       "tanks": 0
+      },
+      "penalties": {
+       "major_penalty": 0,
+       "yellow_card": 0
+      },
+      "teleop": {
+       "bent_level_1": 2,
+       "bent_level_2": 11,
+       "bent_level_3": 42,
+       "climb": 50,
+       "source_entry": 0,
+       "tanks": 15
+      }
+     },
+     "disqualified": false,
+     "penalty_total": 0,
+     "received_from_opponent_actions": 0,
+     "received_from_penalties": 2,
+     "teleop_total": 120,
+     "total_score": 133
+    }
+   }
+  ],
+  "rankings": [
+   {
+    "average_score": 93.2,
+    "losses": 0,
+    "matches_played": 5,
+    "rank": 1,
+    "ranking_points_detail": {
+     "auto": 0,
+     "climb": 0,
+     "result": 10
+    },
+    "red_cards": 0,
+    "team": "202506",
+    "tie_breaker": [
+     {
+      "id": "total_sp",
+      "label": "Toplam SP",
+      "order": "desc",
+      "value": 10
+     },
+     {
+      "id": "wins",
+      "label": "Galibiyet",
+      "order": "desc",
+      "value": 5
+     },
+     {
+      "id": "average_score",
+      "label": "Ortalama Skor",
+      "order": "desc",
+      "value": 93.2
+     },
+     {
+      "id": "red_cards",
+      "label": "Kırmızı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "yellow_cards",
+      "label": "Sarı Kart",
+      "order": "asc",
+      "value": 1
+     },
+     {
+      "id": "auto_sp",
+      "label": "SP Oto",
+      "order": "desc",
+      "value": 0
+     },
+     {
+      "id": "climb_sp",
+      "label": "SP Tırmanış",
+      "order": "desc",
+      "value": 0
+     }
+    ],
+    "tie_breaker_key": [
+     10,
+     5,
+     93.2,
+     0,
+     -1,
+     0,
+     0,
+     -202506
+    ],
+    "ties": 0,
+    "total_sp": 10,
+    "wins": 5,
+    "yellow_cards": 1
+   },
+   {
+    "average_score": 82.4,
+    "losses": 1,
+    "matches_played": 5,
+    "rank": 2,
+    "ranking_points_detail": {
+     "auto": 0,
+     "climb": 0,
+     "result": 8
+    },
+    "red_cards": 0,
+    "team": "202514",
+    "tie_breaker": [
+     {
+      "id": "total_sp",
+      "label": "Toplam SP",
+      "order": "desc",
+      "value": 8
+     },
+     {
+      "id": "wins",
+      "label": "Galibiyet",
+      "order": "desc",
+      "value": 4
+     },
+     {
+      "id": "average_score",
+      "label": "Ortalama Skor",
+      "order": "desc",
+      "value": 82.4
+     },
+     {
+      "id": "red_cards",
+      "label": "Kırmızı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "yellow_cards",
+      "label": "Sarı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "auto_sp",
+      "label": "SP Oto",
+      "order": "desc",
+      "value": 0
+     },
+     {
+      "id": "climb_sp",
+      "label": "SP Tırmanış",
+      "order": "desc",
+      "value": 0
+     }
+    ],
+    "tie_breaker_key": [
+     8,
+     4,
+     82.4,
+     0,
+     0,
+     0,
+     0,
+     -202514
+    ],
+    "ties": 0,
+    "total_sp": 8,
+    "wins": 4,
+    "yellow_cards": 0
+   },
+   {
+    "average_score": 76.0,
+    "losses": 1,
+    "matches_played": 5,
+    "rank": 3,
+    "ranking_points_detail": {
+     "auto": 0,
+     "climb": 0,
+     "result": 8
+    },
+    "red_cards": 0,
+    "team": "202507",
+    "tie_breaker": [
+     {
+      "id": "total_sp",
+      "label": "Toplam SP",
+      "order": "desc",
+      "value": 8
+     },
+     {
+      "id": "wins",
+      "label": "Galibiyet",
+      "order": "desc",
+      "value": 4
+     },
+     {
+      "id": "average_score",
+      "label": "Ortalama Skor",
+      "order": "desc",
+      "value": 76.0
+     },
+     {
+      "id": "red_cards",
+      "label": "Kırmızı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "yellow_cards",
+      "label": "Sarı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "auto_sp",
+      "label": "SP Oto",
+      "order": "desc",
+      "value": 0
+     },
+     {
+      "id": "climb_sp",
+      "label": "SP Tırmanış",
+      "order": "desc",
+      "value": 0
+     }
+    ],
+    "tie_breaker_key": [
+     8,
+     4,
+     76.0,
+     0,
+     0,
+     0,
+     0,
+     -202507
+    ],
+    "ties": 0,
+    "total_sp": 8,
+    "wins": 4,
+    "yellow_cards": 0
+   },
+   {
+    "average_score": 79.6,
+    "losses": 2,
+    "matches_played": 5,
+    "rank": 4,
+    "ranking_points_detail": {
+     "auto": 0,
+     "climb": 0,
+     "result": 6
+    },
+    "red_cards": 0,
+    "team": "202502",
+    "tie_breaker": [
+     {
+      "id": "total_sp",
+      "label": "Toplam SP",
+      "order": "desc",
+      "value": 6
+     },
+     {
+      "id": "wins",
+      "label": "Galibiyet",
+      "order": "desc",
+      "value": 3
+     },
+     {
+      "id": "average_score",
+      "label": "Ortalama Skor",
+      "order": "desc",
+      "value": 79.6
+     },
+     {
+      "id": "red_cards",
+      "label": "Kırmızı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "yellow_cards",
+      "label": "Sarı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "auto_sp",
+      "label": "SP Oto",
+      "order": "desc",
+      "value": 0
+     },
+     {
+      "id": "climb_sp",
+      "label": "SP Tırmanış",
+      "order": "desc",
+      "value": 0
+     }
+    ],
+    "tie_breaker_key": [
+     6,
+     3,
+     79.6,
+     0,
+     0,
+     0,
+     0,
+     -202502
+    ],
+    "ties": 0,
+    "total_sp": 6,
+    "wins": 3,
+    "yellow_cards": 0
+   },
+   {
+    "average_score": 64.6,
+    "losses": 2,
+    "matches_played": 5,
+    "rank": 5,
+    "ranking_points_detail": {
+     "auto": 0,
+     "climb": 0,
+     "result": 6
+    },
+    "red_cards": 0,
+    "team": "202524",
+    "tie_breaker": [
+     {
+      "id": "total_sp",
+      "label": "Toplam SP",
+      "order": "desc",
+      "value": 6
+     },
+     {
+      "id": "wins",
+      "label": "Galibiyet",
+      "order": "desc",
+      "value": 3
+     },
+     {
+      "id": "average_score",
+      "label": "Ortalama Skor",
+      "order": "desc",
+      "value": 64.6
+     },
+     {
+      "id": "red_cards",
+      "label": "Kırmızı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "yellow_cards",
+      "label": "Sarı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "auto_sp",
+      "label": "SP Oto",
+      "order": "desc",
+      "value": 0
+     },
+     {
+      "id": "climb_sp",
+      "label": "SP Tırmanış",
+      "order": "desc",
+      "value": 0
+     }
+    ],
+    "tie_breaker_key": [
+     6,
+     3,
+     64.6,
+     0,
+     0,
+     0,
+     0,
+     -202524
+    ],
+    "ties": 0,
+    "total_sp": 6,
+    "wins": 3,
+    "yellow_cards": 0
+   },
+   {
+    "average_score": 61.6,
+    "losses": 2,
+    "matches_played": 5,
+    "rank": 6,
+    "ranking_points_detail": {
+     "auto": 0,
+     "climb": 0,
+     "result": 6
+    },
+    "red_cards": 0,
+    "team": "202510",
+    "tie_breaker": [
+     {
+      "id": "total_sp",
+      "label": "Toplam SP",
+      "order": "desc",
+      "value": 6
+     },
+     {
+      "id": "wins",
+      "label": "Galibiyet",
+      "order": "desc",
+      "value": 3
+     },
+     {
+      "id": "average_score",
+      "label": "Ortalama Skor",
+      "order": "desc",
+      "value": 61.6
+     },
+     {
+      "id": "red_cards",
+      "label": "Kırmızı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "yellow_cards",
+      "label": "Sarı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "auto_sp",
+      "label": "SP Oto",
+      "order": "desc",
+      "value": 0
+     },
+     {
+      "id": "climb_sp",
+      "label": "SP Tırmanış",
+      "order": "desc",
+      "value": 0
+     }
+    ],
+    "tie_breaker_key": [
+     6,
+     3,
+     61.6,
+     0,
+     0,
+     0,
+     0,
+     -202510
+    ],
+    "ties": 0,
+    "total_sp": 6,
+    "wins": 3,
+    "yellow_cards": 0
+   },
+   {
+    "average_score": 53.4,
+    "losses": 2,
+    "matches_played": 5,
+    "rank": 7,
+    "ranking_points_detail": {
+     "auto": 0,
+     "climb": 0,
+     "result": 6
+    },
+    "red_cards": 0,
+    "team": "202501",
+    "tie_breaker": [
+     {
+      "id": "total_sp",
+      "label": "Toplam SP",
+      "order": "desc",
+      "value": 6
+     },
+     {
+      "id": "wins",
+      "label": "Galibiyet",
+      "order": "desc",
+      "value": 3
+     },
+     {
+      "id": "average_score",
+      "label": "Ortalama Skor",
+      "order": "desc",
+      "value": 53.4
+     },
+     {
+      "id": "red_cards",
+      "label": "Kırmızı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "yellow_cards",
+      "label": "Sarı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "auto_sp",
+      "label": "SP Oto",
+      "order": "desc",
+      "value": 0
+     },
+     {
+      "id": "climb_sp",
+      "label": "SP Tırmanış",
+      "order": "desc",
+      "value": 0
+     }
+    ],
+    "tie_breaker_key": [
+     6,
+     3,
+     53.4,
+     0,
+     0,
+     0,
+     0,
+     -202501
+    ],
+    "ties": 0,
+    "total_sp": 6,
+    "wins": 3,
+    "yellow_cards": 0
+   },
+   {
+    "average_score": 47.4,
+    "losses": 2,
+    "matches_played": 5,
+    "rank": 8,
+    "ranking_points_detail": {
+     "auto": 0,
+     "climb": 0,
+     "result": 6
+    },
+    "red_cards": 0,
+    "team": "202509",
+    "tie_breaker": [
+     {
+      "id": "total_sp",
+      "label": "Toplam SP",
+      "order": "desc",
+      "value": 6
+     },
+     {
+      "id": "wins",
+      "label": "Galibiyet",
+      "order": "desc",
+      "value": 3
+     },
+     {
+      "id": "average_score",
+      "label": "Ortalama Skor",
+      "order": "desc",
+      "value": 47.4
+     },
+     {
+      "id": "red_cards",
+      "label": "Kırmızı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "yellow_cards",
+      "label": "Sarı Kart",
+      "order": "asc",
+      "value": 1
+     },
+     {
+      "id": "auto_sp",
+      "label": "SP Oto",
+      "order": "desc",
+      "value": 0
+     },
+     {
+      "id": "climb_sp",
+      "label": "SP Tırmanış",
+      "order": "desc",
+      "value": 0
+     }
+    ],
+    "tie_breaker_key": [
+     6,
+     3,
+     47.4,
+     0,
+     -1,
+     0,
+     0,
+     -202509
+    ],
+    "ties": 0,
+    "total_sp": 6,
+    "wins": 3,
+    "yellow_cards": 1
+   },
+   {
+    "average_score": 42.8,
+    "losses": 2,
+    "matches_played": 5,
+    "rank": 9,
+    "ranking_points_detail": {
+     "auto": 0,
+     "climb": 0,
+     "result": 6
+    },
+    "red_cards": 0,
+    "team": "202520",
+    "tie_breaker": [
+     {
+      "id": "total_sp",
+      "label": "Toplam SP",
+      "order": "desc",
+      "value": 6
+     },
+     {
+      "id": "wins",
+      "label": "Galibiyet",
+      "order": "desc",
+      "value": 3
+     },
+     {
+      "id": "average_score",
+      "label": "Ortalama Skor",
+      "order": "desc",
+      "value": 42.8
+     },
+     {
+      "id": "red_cards",
+      "label": "Kırmızı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "yellow_cards",
+      "label": "Sarı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "auto_sp",
+      "label": "SP Oto",
+      "order": "desc",
+      "value": 0
+     },
+     {
+      "id": "climb_sp",
+      "label": "SP Tırmanış",
+      "order": "desc",
+      "value": 0
+     }
+    ],
+    "tie_breaker_key": [
+     6,
+     3,
+     42.8,
+     0,
+     0,
+     0,
+     0,
+     -202520
+    ],
+    "ties": 0,
+    "total_sp": 6,
+    "wins": 3,
+    "yellow_cards": 0
+   },
+   {
+    "average_score": 39.4,
+    "losses": 2,
+    "matches_played": 5,
+    "rank": 10,
+    "ranking_points_detail": {
+     "auto": 0,
+     "climb": 0,
+     "result": 5
+    },
+    "red_cards": 0,
+    "team": "202513",
+    "tie_breaker": [
+     {
+      "id": "total_sp",
+      "label": "Toplam SP",
+      "order": "desc",
+      "value": 5
+     },
+     {
+      "id": "wins",
+      "label": "Galibiyet",
+      "order": "desc",
+      "value": 2
+     },
+     {
+      "id": "average_score",
+      "label": "Ortalama Skor",
+      "order": "desc",
+      "value": 39.4
+     },
+     {
+      "id": "red_cards",
+      "label": "Kırmızı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "yellow_cards",
+      "label": "Sarı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "auto_sp",
+      "label": "SP Oto",
+      "order": "desc",
+      "value": 0
+     },
+     {
+      "id": "climb_sp",
+      "label": "SP Tırmanış",
+      "order": "desc",
+      "value": 0
+     }
+    ],
+    "tie_breaker_key": [
+     5,
+     2,
+     39.4,
+     0,
+     0,
+     0,
+     0,
+     -202513
+    ],
+    "ties": 1,
+    "total_sp": 5,
+    "wins": 2,
+    "yellow_cards": 0
+   },
+   {
+    "average_score": 29.0,
+    "losses": 2,
+    "matches_played": 5,
+    "rank": 11,
+    "ranking_points_detail": {
+     "auto": 0,
+     "climb": 0,
+     "result": 5
+    },
+    "red_cards": 0,
+    "team": "202504",
+    "tie_breaker": [
+     {
+      "id": "total_sp",
+      "label": "Toplam SP",
+      "order": "desc",
+      "value": 5
+     },
+     {
+      "id": "wins",
+      "label": "Galibiyet",
+      "order": "desc",
+      "value": 2
+     },
+     {
+      "id": "average_score",
+      "label": "Ortalama Skor",
+      "order": "desc",
+      "value": 29.0
+     },
+     {
+      "id": "red_cards",
+      "label": "Kırmızı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "yellow_cards",
+      "label": "Sarı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "auto_sp",
+      "label": "SP Oto",
+      "order": "desc",
+      "value": 0
+     },
+     {
+      "id": "climb_sp",
+      "label": "SP Tırmanış",
+      "order": "desc",
+      "value": 0
+     }
+    ],
+    "tie_breaker_key": [
+     5,
+     2,
+     29.0,
+     0,
+     0,
+     0,
+     0,
+     -202504
+    ],
+    "ties": 1,
+    "total_sp": 5,
+    "wins": 2,
+    "yellow_cards": 0
+   },
+   {
+    "average_score": 51.0,
+    "losses": 3,
+    "matches_played": 5,
+    "rank": 12,
+    "ranking_points_detail": {
+     "auto": 0,
+     "climb": 0,
+     "result": 4
+    },
+    "red_cards": 0,
+    "team": "202508",
+    "tie_breaker": [
+     {
+      "id": "total_sp",
+      "label": "Toplam SP",
+      "order": "desc",
+      "value": 4
+     },
+     {
+      "id": "wins",
+      "label": "Galibiyet",
+      "order": "desc",
+      "value": 2
+     },
+     {
+      "id": "average_score",
+      "label": "Ortalama Skor",
+      "order": "desc",
+      "value": 51.0
+     },
+     {
+      "id": "red_cards",
+      "label": "Kırmızı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "yellow_cards",
+      "label": "Sarı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "auto_sp",
+      "label": "SP Oto",
+      "order": "desc",
+      "value": 0
+     },
+     {
+      "id": "climb_sp",
+      "label": "SP Tırmanış",
+      "order": "desc",
+      "value": 0
+     }
+    ],
+    "tie_breaker_key": [
+     4,
+     2,
+     51.0,
+     0,
+     0,
+     0,
+     0,
+     -202508
+    ],
+    "ties": 0,
+    "total_sp": 4,
+    "wins": 2,
+    "yellow_cards": 0
+   },
+   {
+    "average_score": 49.8,
+    "losses": 3,
+    "matches_played": 5,
+    "rank": 13,
+    "ranking_points_detail": {
+     "auto": 0,
+     "climb": 0,
+     "result": 4
+    },
+    "red_cards": 0,
+    "team": "202515",
+    "tie_breaker": [
+     {
+      "id": "total_sp",
+      "label": "Toplam SP",
+      "order": "desc",
+      "value": 4
+     },
+     {
+      "id": "wins",
+      "label": "Galibiyet",
+      "order": "desc",
+      "value": 2
+     },
+     {
+      "id": "average_score",
+      "label": "Ortalama Skor",
+      "order": "desc",
+      "value": 49.8
+     },
+     {
+      "id": "red_cards",
+      "label": "Kırmızı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "yellow_cards",
+      "label": "Sarı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "auto_sp",
+      "label": "SP Oto",
+      "order": "desc",
+      "value": 0
+     },
+     {
+      "id": "climb_sp",
+      "label": "SP Tırmanış",
+      "order": "desc",
+      "value": 0
+     }
+    ],
+    "tie_breaker_key": [
+     4,
+     2,
+     49.8,
+     0,
+     0,
+     0,
+     0,
+     -202515
+    ],
+    "ties": 0,
+    "total_sp": 4,
+    "wins": 2,
+    "yellow_cards": 0
+   },
+   {
+    "average_score": 44.6,
+    "losses": 3,
+    "matches_played": 5,
+    "rank": 14,
+    "ranking_points_detail": {
+     "auto": 0,
+     "climb": 0,
+     "result": 4
+    },
+    "red_cards": 0,
+    "team": "202525",
+    "tie_breaker": [
+     {
+      "id": "total_sp",
+      "label": "Toplam SP",
+      "order": "desc",
+      "value": 4
+     },
+     {
+      "id": "wins",
+      "label": "Galibiyet",
+      "order": "desc",
+      "value": 2
+     },
+     {
+      "id": "average_score",
+      "label": "Ortalama Skor",
+      "order": "desc",
+      "value": 44.6
+     },
+     {
+      "id": "red_cards",
+      "label": "Kırmızı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "yellow_cards",
+      "label": "Sarı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "auto_sp",
+      "label": "SP Oto",
+      "order": "desc",
+      "value": 0
+     },
+     {
+      "id": "climb_sp",
+      "label": "SP Tırmanış",
+      "order": "desc",
+      "value": 0
+     }
+    ],
+    "tie_breaker_key": [
+     4,
+     2,
+     44.6,
+     0,
+     0,
+     0,
+     0,
+     -202525
+    ],
+    "ties": 0,
+    "total_sp": 4,
+    "wins": 2,
+    "yellow_cards": 0
+   },
+   {
+    "average_score": 43.6,
+    "losses": 3,
+    "matches_played": 5,
+    "rank": 15,
+    "ranking_points_detail": {
+     "auto": 0,
+     "climb": 0,
+     "result": 4
+    },
+    "red_cards": 0,
+    "team": "202521",
+    "tie_breaker": [
+     {
+      "id": "total_sp",
+      "label": "Toplam SP",
+      "order": "desc",
+      "value": 4
+     },
+     {
+      "id": "wins",
+      "label": "Galibiyet",
+      "order": "desc",
+      "value": 2
+     },
+     {
+      "id": "average_score",
+      "label": "Ortalama Skor",
+      "order": "desc",
+      "value": 43.6
+     },
+     {
+      "id": "red_cards",
+      "label": "Kırmızı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "yellow_cards",
+      "label": "Sarı Kart",
+      "order": "asc",
+      "value": 1
+     },
+     {
+      "id": "auto_sp",
+      "label": "SP Oto",
+      "order": "desc",
+      "value": 0
+     },
+     {
+      "id": "climb_sp",
+      "label": "SP Tırmanış",
+      "order": "desc",
+      "value": 0
+     }
+    ],
+    "tie_breaker_key": [
+     4,
+     2,
+     43.6,
+     0,
+     -1,
+     0,
+     0,
+     -202521
+    ],
+    "ties": 0,
+    "total_sp": 4,
+    "wins": 2,
+    "yellow_cards": 1
+   },
+   {
+    "average_score": 25.0,
+    "losses": 3,
+    "matches_played": 5,
+    "rank": 16,
+    "ranking_points_detail": {
+     "auto": 0,
+     "climb": 0,
+     "result": 4
+    },
+    "red_cards": 0,
+    "team": "202511",
+    "tie_breaker": [
+     {
+      "id": "total_sp",
+      "label": "Toplam SP",
+      "order": "desc",
+      "value": 4
+     },
+     {
+      "id": "wins",
+      "label": "Galibiyet",
+      "order": "desc",
+      "value": 2
+     },
+     {
+      "id": "average_score",
+      "label": "Ortalama Skor",
+      "order": "desc",
+      "value": 25.0
+     },
+     {
+      "id": "red_cards",
+      "label": "Kırmızı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "yellow_cards",
+      "label": "Sarı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "auto_sp",
+      "label": "SP Oto",
+      "order": "desc",
+      "value": 0
+     },
+     {
+      "id": "climb_sp",
+      "label": "SP Tırmanış",
+      "order": "desc",
+      "value": 0
+     }
+    ],
+    "tie_breaker_key": [
+     4,
+     2,
+     25.0,
+     0,
+     0,
+     0,
+     0,
+     -202511
+    ],
+    "ties": 0,
+    "total_sp": 4,
+    "wins": 2,
+    "yellow_cards": 0
+   },
+   {
+    "average_score": 32.6,
+    "losses": 3,
+    "matches_played": 5,
+    "rank": 17,
+    "ranking_points_detail": {
+     "auto": 0,
+     "climb": 0,
+     "result": 3
+    },
+    "red_cards": 0,
+    "team": "202523",
+    "tie_breaker": [
+     {
+      "id": "total_sp",
+      "label": "Toplam SP",
+      "order": "desc",
+      "value": 3
+     },
+     {
+      "id": "wins",
+      "label": "Galibiyet",
+      "order": "desc",
+      "value": 1
+     },
+     {
+      "id": "average_score",
+      "label": "Ortalama Skor",
+      "order": "desc",
+      "value": 32.6
+     },
+     {
+      "id": "red_cards",
+      "label": "Kırmızı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "yellow_cards",
+      "label": "Sarı Kart",
+      "order": "asc",
+      "value": 1
+     },
+     {
+      "id": "auto_sp",
+      "label": "SP Oto",
+      "order": "desc",
+      "value": 0
+     },
+     {
+      "id": "climb_sp",
+      "label": "SP Tırmanış",
+      "order": "desc",
+      "value": 0
+     }
+    ],
+    "tie_breaker_key": [
+     3,
+     1,
+     32.6,
+     0,
+     -1,
+     0,
+     0,
+     -202523
+    ],
+    "ties": 1,
+    "total_sp": 3,
+    "wins": 1,
+    "yellow_cards": 1
+   },
+   {
+    "average_score": 60.0,
+    "losses": 4,
+    "matches_played": 5,
+    "rank": 18,
+    "ranking_points_detail": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2
+    },
+    "red_cards": 0,
+    "team": "202519",
+    "tie_breaker": [
+     {
+      "id": "total_sp",
+      "label": "Toplam SP",
+      "order": "desc",
+      "value": 2
+     },
+     {
+      "id": "wins",
+      "label": "Galibiyet",
+      "order": "desc",
+      "value": 1
+     },
+     {
+      "id": "average_score",
+      "label": "Ortalama Skor",
+      "order": "desc",
+      "value": 60.0
+     },
+     {
+      "id": "red_cards",
+      "label": "Kırmızı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "yellow_cards",
+      "label": "Sarı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "auto_sp",
+      "label": "SP Oto",
+      "order": "desc",
+      "value": 0
+     },
+     {
+      "id": "climb_sp",
+      "label": "SP Tırmanış",
+      "order": "desc",
+      "value": 0
+     }
+    ],
+    "tie_breaker_key": [
+     2,
+     1,
+     60.0,
+     0,
+     0,
+     0,
+     0,
+     -202519
+    ],
+    "ties": 0,
+    "total_sp": 2,
+    "wins": 1,
+    "yellow_cards": 0
+   },
+   {
+    "average_score": 52.4,
+    "losses": 4,
+    "matches_played": 5,
+    "rank": 19,
+    "ranking_points_detail": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2
+    },
+    "red_cards": 0,
+    "team": "202503",
+    "tie_breaker": [
+     {
+      "id": "total_sp",
+      "label": "Toplam SP",
+      "order": "desc",
+      "value": 2
+     },
+     {
+      "id": "wins",
+      "label": "Galibiyet",
+      "order": "desc",
+      "value": 1
+     },
+     {
+      "id": "average_score",
+      "label": "Ortalama Skor",
+      "order": "desc",
+      "value": 52.4
+     },
+     {
+      "id": "red_cards",
+      "label": "Kırmızı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "yellow_cards",
+      "label": "Sarı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "auto_sp",
+      "label": "SP Oto",
+      "order": "desc",
+      "value": 0
+     },
+     {
+      "id": "climb_sp",
+      "label": "SP Tırmanış",
+      "order": "desc",
+      "value": 0
+     }
+    ],
+    "tie_breaker_key": [
+     2,
+     1,
+     52.4,
+     0,
+     0,
+     0,
+     0,
+     -202503
+    ],
+    "ties": 0,
+    "total_sp": 2,
+    "wins": 1,
+    "yellow_cards": 0
+   },
+   {
+    "average_score": 31.8,
+    "losses": 4,
+    "matches_played": 5,
+    "rank": 20,
+    "ranking_points_detail": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2
+    },
+    "red_cards": 0,
+    "team": "202516",
+    "tie_breaker": [
+     {
+      "id": "total_sp",
+      "label": "Toplam SP",
+      "order": "desc",
+      "value": 2
+     },
+     {
+      "id": "wins",
+      "label": "Galibiyet",
+      "order": "desc",
+      "value": 1
+     },
+     {
+      "id": "average_score",
+      "label": "Ortalama Skor",
+      "order": "desc",
+      "value": 31.8
+     },
+     {
+      "id": "red_cards",
+      "label": "Kırmızı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "yellow_cards",
+      "label": "Sarı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "auto_sp",
+      "label": "SP Oto",
+      "order": "desc",
+      "value": 0
+     },
+     {
+      "id": "climb_sp",
+      "label": "SP Tırmanış",
+      "order": "desc",
+      "value": 0
+     }
+    ],
+    "tie_breaker_key": [
+     2,
+     1,
+     31.8,
+     0,
+     0,
+     0,
+     0,
+     -202516
+    ],
+    "ties": 0,
+    "total_sp": 2,
+    "wins": 1,
+    "yellow_cards": 0
+   },
+   {
+    "average_score": 27.6,
+    "losses": 4,
+    "matches_played": 5,
+    "rank": 21,
+    "ranking_points_detail": {
+     "auto": 0,
+     "climb": 0,
+     "result": 1
+    },
+    "red_cards": 0,
+    "team": "202512",
+    "tie_breaker": [
+     {
+      "id": "total_sp",
+      "label": "Toplam SP",
+      "order": "desc",
+      "value": 1
+     },
+     {
+      "id": "wins",
+      "label": "Galibiyet",
+      "order": "desc",
+      "value": 0
+     },
+     {
+      "id": "average_score",
+      "label": "Ortalama Skor",
+      "order": "desc",
+      "value": 27.6
+     },
+     {
+      "id": "red_cards",
+      "label": "Kırmızı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "yellow_cards",
+      "label": "Sarı Kart",
+      "order": "asc",
+      "value": 0
+     },
+     {
+      "id": "auto_sp",
+      "label": "SP Oto",
+      "order": "desc",
+      "value": 0
+     },
+     {
+      "id": "climb_sp",
+      "label": "SP Tırmanış",
+      "order": "desc",
+      "value": 0
+     }
+    ],
+    "tie_breaker_key": [
+     1,
+     0,
+     27.6,
+     0,
+     0,
+     0,
+     0,
+     -202512
+    ],
+    "ties": 1,
+    "total_sp": 1,
+    "wins": 0,
+    "yellow_cards": 0
+   }
+  ]
+ },
+ "matches": [
+  {
+   "blue_alliance": [
+    "202509",
+    "202507"
+   ],
+   "blue_score": 62,
+   "match_number": 1,
+   "match_type": "qualification",
+   "red_alliance": [
+    "202523",
+    "202514"
+   ],
+   "red_score": 54,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": false,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 1,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 1,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 7,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 1,
+     "auto_leave_r1": true,
+     "auto_leave_r2": true,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 1,
+     "teleop_bent2_correct": 3,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 5,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 0,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2,
+     "total": 2
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 0,
+     "total": 0
+    }
+   },
+   "surrogate_teams": []
+  },
+  {
+   "blue_alliance": [
+    "202525",
+    "202503"
+   ],
+   "blue_score": 26,
+   "match_number": 2,
+   "match_type": "qualification",
+   "red_alliance": [
+    "202520",
+    "202515"
+   ],
+   "red_score": 35,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": false,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 1,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 3,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 1,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 1,
+     "teleop_bent2_correct": 3,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 6,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 0,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 0,
+     "result": 0,
+     "total": 0
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2,
+     "total": 2
+    }
+   },
+   "surrogate_teams": []
+  },
+  {
+   "blue_alliance": [
+    "202512",
+    "202519"
+   ],
+   "blue_score": 49,
+   "match_number": 3,
+   "match_type": "qualification",
+   "red_alliance": [
+    "202521",
+    "202510"
+   ],
+   "red_score": 50,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 1,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 2,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 5,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 0,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 1,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": true,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 1,
+     "teleop_bent2_correct": 4,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 3,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 0,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 0,
+     "result": 0,
+     "total": 0
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2,
+     "total": 2
+    }
+   },
+   "surrogate_teams": []
+  },
+  {
+   "blue_alliance": [
+    "202506",
+    "202502"
+   ],
+   "blue_score": 84,
+   "match_number": 4,
+   "match_type": "qualification",
+   "red_alliance": [
+    "202511",
+    "202516"
+   ],
+   "red_score": 10,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": true,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 1,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 1,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 1,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 10,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": false,
+     "auto_leave_r2": true,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 1,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 0,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2,
+     "total": 2
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 0,
+     "total": 0
+    }
+   },
+   "surrogate_teams": []
+  },
+  {
+   "blue_alliance": [
+    "202524",
+    "202513"
+   ],
+   "blue_score": 68,
+   "match_number": 5,
+   "match_type": "qualification",
+   "red_alliance": [
+    "202501",
+    "202508"
+   ],
+   "red_score": 69,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 1,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 8,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": true,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 1,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 1,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 11,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 0,
+     "result": 0,
+     "total": 0
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2,
+     "total": 2
+    }
+   },
+   "surrogate_teams": []
+  },
+  {
+   "blue_alliance": [
+    "202504",
+    "202509"
+   ],
+   "blue_score": 13,
+   "match_number": 6,
+   "match_type": "qualification",
+   "red_alliance": [
+    "202507",
+    "202503"
+   ],
+   "red_score": 110,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 11,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 1,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 1,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 0,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": false,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 1,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 1,
+     "teleop_climb": 1,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 4,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 0,
+     "result": 0,
+     "total": 0
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2,
+     "total": 2
+    }
+   },
+   "surrogate_teams": []
+  },
+  {
+   "blue_alliance": [
+    "202523",
+    "202520"
+   ],
+   "blue_score": 27,
+   "match_number": 7,
+   "match_type": "qualification",
+   "red_alliance": [
+    "202514",
+    "202515"
+   ],
+   "red_score": 94,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 1,
+     "auto_leave_r1": true,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 0,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 4,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 1,
+     "teleop_bent2_correct": 4,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 4,
+     "teleop_bent3_correct": 6,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 1,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 0,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 0,
+     "result": 0,
+     "total": 0
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2,
+     "total": 2
+    }
+   },
+   "surrogate_teams": []
+  },
+  {
+   "blue_alliance": [
+    "202519",
+    "202521"
+   ],
+   "blue_score": 50,
+   "match_number": 8,
+   "match_type": "qualification",
+   "red_alliance": [
+    "202525",
+    "202502"
+   ],
+   "red_score": 58,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": true,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 1,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 1,
+     "teleop_bent2_correct": 3,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 5,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 0,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": false,
+     "auto_leave_r2": true,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 1,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 3,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 3,
+     "teleop_climb": 1,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 0,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 0,
+     "result": 0,
+     "total": 0
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2,
+     "total": 2
+    }
+   },
+   "surrogate_teams": []
+  },
+  {
+   "blue_alliance": [
+    "202512",
+    "202510"
+   ],
+   "blue_score": 48,
+   "match_number": 9,
+   "match_type": "qualification",
+   "red_alliance": [
+    "202511",
+    "202506"
+   ],
+   "red_score": 78,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 1,
+     "teleop_bent2_correct": 1,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 2,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 2,
+     "teleop_climb": 1,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 0,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 1,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 10,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 0,
+     "result": 0,
+     "total": 0
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2,
+     "total": 2
+    }
+   },
+   "surrogate_teams": []
+  },
+  {
+   "blue_alliance": [
+    "202516",
+    "202508"
+   ],
+   "blue_score": 3,
+   "match_number": 10,
+   "match_type": "qualification",
+   "red_alliance": [
+    "202501",
+    "202504"
+   ],
+   "red_score": 68,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 0,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": true,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 1,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 12,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 0,
+     "result": 0,
+     "total": 0
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2,
+     "total": 2
+    }
+   },
+   "surrogate_teams": []
+  },
+  {
+   "blue_alliance": [
+    "202513",
+    "202507"
+   ],
+   "blue_score": 74,
+   "match_number": 11,
+   "match_type": "qualification",
+   "red_alliance": [
+    "202524",
+    "202503"
+   ],
+   "red_score": 68,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": false,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 1,
+     "teleop_climb": 1,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 8,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 1,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 1,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 1,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 1,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 6,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2,
+     "total": 2
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 0,
+     "total": 0
+    }
+   },
+   "surrogate_teams": []
+  },
+  {
+   "blue_alliance": [
+    "202520",
+    "202519"
+   ],
+   "blue_score": 85,
+   "match_number": 12,
+   "match_type": "qualification",
+   "red_alliance": [
+    "202509",
+    "202523"
+   ],
+   "red_score": 37,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 1,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": false,
+     "auto_leave_r2": true,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 1,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 4,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 1,
+     "teleop_climb": 1,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 0,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": false,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 3,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 1,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 7,
+     "yellow_card": 1
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2,
+     "total": 2
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 0,
+     "total": 0
+    }
+   },
+   "surrogate_teams": []
+  },
+  {
+   "blue_alliance": [
+    "202515",
+    "202525"
+   ],
+   "blue_score": 32,
+   "match_number": 13,
+   "match_type": "qualification",
+   "red_alliance": [
+    "202514",
+    "202502"
+   ],
+   "red_score": 106,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": false,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 6,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 5,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 2,
+     "teleop_bent3_correct": 1,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 0,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": true,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 1,
+     "teleop_bent2_correct": 2,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 1,
+     "teleop_bent3_correct": 4,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 2,
+     "teleop_climb": 1,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 0,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 0,
+     "result": 0,
+     "total": 0
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2,
+     "total": 2
+    }
+   },
+   "surrogate_teams": []
+  },
+  {
+   "blue_alliance": [
+    "202521",
+    "202508"
+   ],
+   "blue_score": 3,
+   "match_number": 14,
+   "match_type": "qualification",
+   "red_alliance": [
+    "202510",
+    "202506"
+   ],
+   "red_score": 108,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 0,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": true,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 2,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 4,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 1,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 9,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 0,
+     "result": 0,
+     "total": 0
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2,
+     "total": 2
+    }
+   },
+   "surrogate_teams": []
+  },
+  {
+   "blue_alliance": [
+    "202501",
+    "202516"
+   ],
+   "blue_score": 38,
+   "match_number": 15,
+   "match_type": "qualification",
+   "red_alliance": [
+    "202512",
+    "202511"
+   ],
+   "red_score": 3,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": true,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 1,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 4,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 2,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 0,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2,
+     "total": 2
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 0,
+     "total": 0
+    }
+   },
+   "surrogate_teams": []
+  },
+  {
+   "blue_alliance": [
+    "202504",
+    "202503"
+   ],
+   "blue_score": 36,
+   "match_number": 16,
+   "match_type": "qualification",
+   "red_alliance": [
+    "202524",
+    "202523"
+   ],
+   "red_score": 45,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 1,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 1,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 1,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 5,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 1,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 7,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 0,
+     "result": 0,
+     "total": 0
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2,
+     "total": 2
+    }
+   },
+   "surrogate_teams": []
+  },
+  {
+   "blue_alliance": [
+    "202507",
+    "202520"
+   ],
+   "blue_score": 45,
+   "match_number": 17,
+   "match_type": "qualification",
+   "red_alliance": [
+    "202513",
+    "202519"
+   ],
+   "red_score": 27,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": false,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 1,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 9,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 1,
+     "auto_leave_r1": false,
+     "auto_leave_r2": true,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 2,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 2,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 1,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 0,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2,
+     "total": 2
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 0,
+     "total": 0
+    }
+   },
+   "surrogate_teams": []
+  },
+  {
+   "blue_alliance": [
+    "202509",
+    "202514"
+   ],
+   "blue_score": 82,
+   "match_number": 18,
+   "match_type": "qualification",
+   "red_alliance": [
+    "202502",
+    "202508"
+   ],
+   "red_score": 73,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": false,
+     "auto_leave_r2": true,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 4,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 8,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 0,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 3,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 2,
+     "teleop_bent3_correct": 2,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 3,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 8,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2,
+     "total": 2
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 0,
+     "total": 0
+    }
+   },
+   "surrogate_teams": []
+  },
+  {
+   "blue_alliance": [
+    "202515",
+    "202501"
+   ],
+   "blue_score": 54,
+   "match_number": 19,
+   "match_type": "qualification",
+   "red_alliance": [
+    "202506",
+    "202521"
+   ],
+   "red_score": 81,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": false,
+     "auto_leave_r2": true,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 1,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 4,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 1,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 6,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": true,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 1,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 9,
+     "yellow_card": 1
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 0,
+     "result": 0,
+     "total": 0
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2,
+     "total": 2
+    }
+   },
+   "surrogate_teams": []
+  },
+  {
+   "blue_alliance": [
+    "202510",
+    "202524"
+   ],
+   "blue_score": 99,
+   "match_number": 20,
+   "match_type": "qualification",
+   "red_alliance": [
+    "202525",
+    "202516"
+   ],
+   "red_score": 31,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 1,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": true,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 1,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 6,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 1,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 5,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 2,
+     "teleop_bent2_correct": 6,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 0,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2,
+     "total": 2
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 0,
+     "total": 0
+    }
+   },
+   "surrogate_teams": []
+  },
+  {
+   "blue_alliance": [
+    "202504",
+    "202523"
+   ],
+   "blue_score": 0,
+   "match_number": 21,
+   "match_type": "qualification",
+   "red_alliance": [
+    "202512",
+    "202513"
+   ],
+   "red_score": 0,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": false,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 0,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": false,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 0,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 0,
+     "result": 1,
+     "total": 1
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 1,
+     "total": 1
+    }
+   },
+   "surrogate_teams": []
+  },
+  {
+   "blue_alliance": [
+    "202511",
+    "202502"
+   ],
+   "blue_score": 31,
+   "match_number": 22,
+   "match_type": "qualification",
+   "red_alliance": [
+    "202503",
+    "202520"
+   ],
+   "red_score": 22,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 1,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 5,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 2,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 0,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": false,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 1,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 1,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 1,
+     "teleop_bent3_correct": 1,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 1,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 0,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2,
+     "total": 2
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 0,
+     "total": 0
+    }
+   },
+   "surrogate_teams": [
+    "202502"
+   ]
+  },
+  {
+   "blue_alliance": [
+    "202508",
+    "202506"
+   ],
+   "blue_score": 115,
+   "match_number": 23,
+   "match_type": "qualification",
+   "red_alliance": [
+    "202519",
+    "202507"
+   ],
+   "red_score": 89,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 1,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 3,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 1,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 13,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 1,
+     "auto_leave_r1": true,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 1,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 4,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 1,
+     "teleop_climb": 1,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 5,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2,
+     "total": 2
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 0,
+     "total": 0
+    }
+   },
+   "surrogate_teams": [
+    "202508"
+   ]
+  },
+  {
+   "blue_alliance": [
+    "202521",
+    "202515"
+   ],
+   "blue_score": 34,
+   "match_number": 24,
+   "match_type": "qualification",
+   "red_alliance": [
+    "202509",
+    "202524"
+   ],
+   "red_score": 43,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": true,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 2,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 7,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 0,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 6,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 0,
+     "result": 0,
+     "total": 0
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2,
+     "total": 2
+    }
+   },
+   "surrogate_teams": []
+  },
+  {
+   "blue_alliance": [
+    "202514",
+    "202525"
+   ],
+   "blue_score": 76,
+   "match_number": 25,
+   "match_type": "qualification",
+   "red_alliance": [
+    "202501",
+    "202512"
+   ],
+   "red_score": 38,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 1,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": true,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 1,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 5,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 4,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": true,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 2,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 1,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 6,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2,
+     "total": 2
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 0,
+     "total": 0
+    }
+   },
+   "surrogate_teams": []
+  },
+  {
+   "blue_alliance": [
+    "202510",
+    "202511"
+   ],
+   "blue_score": 3,
+   "match_number": 26,
+   "match_type": "qualification",
+   "red_alliance": [
+    "202504",
+    "202513"
+   ],
+   "red_score": 28,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": false,
+     "auto_leave_r2": true,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 1,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 0,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 4,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 0,
+     "result": 0,
+     "total": 0
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2,
+     "total": 2
+    }
+   },
+   "surrogate_teams": []
+  },
+  {
+   "blue_alliance": [
+    "202516",
+    "202502"
+   ],
+   "blue_score": 77,
+   "match_number": 27,
+   "match_type": "qualification",
+   "red_alliance": [
+    "202507",
+    "202508"
+   ],
+   "red_score": 107,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": true,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 3,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 4,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 1,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 0,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": false,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 2,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 1,
+     "teleop_bent2_correct": 3,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 3,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 1,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 10,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 0,
+     "result": 0,
+     "total": 0
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2,
+     "total": 2
+    }
+   },
+   "surrogate_teams": [
+    "202507"
+   ]
+  },
+  {
+   "blue_alliance": [
+    "202501",
+    "202503"
+   ],
+   "blue_score": 16,
+   "match_number": 1,
+   "match_type": "final",
+   "red_alliance": [
+    "202524",
+    "202510"
+   ],
+   "red_score": 92,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 2,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 1,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 1,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 1,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 1,
+     "auto_leave_r1": true,
+     "auto_leave_r2": true,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 2,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 3,
+     "teleop_bent3_correct": 5,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 1,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 0,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 0,
+     "result": 0,
+     "total": 0
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2,
+     "total": 2
+    }
+   },
+   "surrogate_teams": []
+  },
+  {
+   "blue_alliance": [
+    "202509",
+    "202513"
+   ],
+   "blue_score": 0,
+   "match_number": 2,
+   "match_type": "final",
+   "red_alliance": [
+    "202507",
+    "202519"
+   ],
+   "red_score": 86,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": false,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 0,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 1,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": false,
+     "auto_leave_r2": true,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 1,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 1,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 13,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 0,
+     "result": 0,
+     "total": 0
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2,
+     "total": 2
+    }
+   },
+   "surrogate_teams": []
+  },
+  {
+   "blue_alliance": [
+    "202524",
+    "202510"
+   ],
+   "blue_score": 103,
+   "match_number": 3,
+   "match_type": "final",
+   "red_alliance": [
+    "202506",
+    "202502"
+   ],
+   "red_score": 101,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 1,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 1,
+     "teleop_bent2_correct": 2,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 7,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 1,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 1,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": true,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 2,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 1,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 1,
+     "teleop_bent3_correct": 1,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 1,
+     "teleop_climb": 1,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 11,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2,
+     "total": 2
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 0,
+     "total": 0
+    }
+   },
+   "surrogate_teams": []
+  },
+  {
+   "blue_alliance": [
+    "202507",
+    "202519"
+   ],
+   "blue_score": 98,
+   "match_number": 4,
+   "match_type": "final",
+   "red_alliance": [
+    "202514",
+    "202523"
+   ],
+   "red_score": 84,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 1,
+     "auto_leave_r1": true,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 2,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 3,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 1,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 8,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 2,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 8,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 5,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2,
+     "total": 2
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 0,
+     "total": 0
+    }
+   },
+   "surrogate_teams": []
+  },
+  {
+   "blue_alliance": [
+    "202509",
+    "202513"
+   ],
+   "blue_score": 3,
+   "match_number": 5,
+   "match_type": "final",
+   "red_alliance": [
+    "202506",
+    "202502"
+   ],
+   "red_score": 152,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 4,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 0,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": true,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 1,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 1,
+     "teleop_bent3_correct": 1,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 2,
+     "teleop_climb": 2,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 11,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 0,
+     "result": 0,
+     "total": 0
+    },
+    "red": {
+     "auto": 0,
+     "climb": 2,
+     "result": 2,
+     "total": 4
+    }
+   },
+   "surrogate_teams": []
+  },
+  {
+   "blue_alliance": [
+    "202501",
+    "202503"
+   ],
+   "blue_score": 38,
+   "match_number": 6,
+   "match_type": "final",
+   "red_alliance": [
+    "202514",
+    "202523"
+   ],
+   "red_score": 92,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 2,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 1,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 1,
+     "teleop_climb": 0,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 5,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 1,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 1,
+     "teleop_bent3_correct": 4,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 1,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 5,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 0,
+     "result": 0,
+     "total": 0
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2,
+     "total": 2
+    }
+   },
+   "surrogate_teams": []
+  },
+  {
+   "blue_alliance": [
+    "202507",
+    "202519"
+   ],
+   "blue_score": 66,
+   "match_number": 7,
+   "match_type": "final",
+   "red_alliance": [
+    "202524",
+    "202510"
+   ],
+   "red_score": 74,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 1,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 1,
+     "auto_leave_r1": true,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 4,
+     "major_penalty": 1,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 1,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 0,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 1,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": false,
+     "auto_leave_r2": true,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 4,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 3,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 1,
+     "teleop_climb": 1,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 0,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 2,
+     "climb": 0,
+     "result": 0,
+     "total": 2
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 2,
+     "total": 2
+    }
+   },
+   "surrogate_teams": []
+  },
+  {
+   "blue_alliance": [
+    "202506",
+    "202502"
+   ],
+   "blue_score": 128,
+   "match_number": 8,
+   "match_type": "final",
+   "red_alliance": [
+    "202514",
+    "202523"
+   ],
+   "red_score": 85,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": true,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 1,
+     "teleop_bent2_wrong": 1,
+     "teleop_bent3_correct": 1,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 2,
+     "teleop_climb": 2,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 11,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 3,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 1,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 7,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 2,
+     "result": 2,
+     "total": 4
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 0,
+     "total": 0
+    }
+   },
+   "surrogate_teams": []
+  },
+  {
+   "blue_alliance": [
+    "202506",
+    "202502"
+   ],
+   "blue_score": 117,
+   "match_number": 9,
+   "match_type": "final",
+   "red_alliance": [
+    "202507",
+    "202519"
+   ],
+   "red_score": 134,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": true,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 1,
+     "teleop_bent3_correct": 0,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 2,
+     "teleop_climb": 2,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 10,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 1,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": false,
+     "auto_leave_r2": true,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 1,
+     "teleop_bent2_correct": 2,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 3,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 2,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 9,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 2,
+     "result": 0,
+     "total": 2
+    },
+    "red": {
+     "auto": 0,
+     "climb": 2,
+     "result": 2,
+     "total": 4
+    }
+   },
+   "surrogate_teams": []
+  },
+  {
+   "blue_alliance": [
+    "202507",
+    "202519"
+   ],
+   "blue_score": 123,
+   "match_number": 10,
+   "match_type": "final",
+   "red_alliance": [
+    "202524",
+    "202510"
+   ],
+   "red_score": 89,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 1,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 2,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 4,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 2,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 6,
+     "yellow_card": 0
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 1,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": false,
+     "auto_leave_r2": true,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 1,
+     "teleop_bent2_correct": 0,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 6,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 1,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 3,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 2,
+     "result": 2,
+     "total": 4
+    },
+    "red": {
+     "auto": 0,
+     "climb": 0,
+     "result": 0,
+     "total": 0
+    }
+   },
+   "surrogate_teams": []
+  },
+  {
+   "blue_alliance": [
+    "202507",
+    "202519"
+   ],
+   "blue_score": 124,
+   "match_number": 11,
+   "match_type": "final",
+   "red_alliance": [
+    "202524",
+    "202510"
+   ],
+   "red_score": 133,
+   "scoring_data": {
+    "blue": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 0,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": true,
+     "auto_leave_r2": false,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 0,
+     "teleop_bent2_correct": 1,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 0,
+     "teleop_bent3_correct": 2,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 2,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 11,
+     "yellow_card": 1
+    },
+    "red": {
+     "auto_bent1_opponent": 0,
+     "auto_bent1_own": 0,
+     "auto_bent2_correct": 0,
+     "auto_bent2_opponent": 0,
+     "auto_bent2_wrong": 0,
+     "auto_bent3_correct": 1,
+     "auto_bent3_opponent": 0,
+     "auto_bent3_wrong": 0,
+     "auto_leave_r1": false,
+     "auto_leave_r2": true,
+     "auto_tank_opponent": 0,
+     "auto_tank_own": 0,
+     "major_penalty": 0,
+     "red_card_r1": false,
+     "red_card_r2": false,
+     "teleop_bent1_opponent": 0,
+     "teleop_bent1_own": 1,
+     "teleop_bent2_correct": 2,
+     "teleop_bent2_opponent": 0,
+     "teleop_bent2_wrong": 1,
+     "teleop_bent3_correct": 7,
+     "teleop_bent3_opponent": 0,
+     "teleop_bent3_wrong": 0,
+     "teleop_climb": 2,
+     "teleop_source_entry": 0,
+     "teleop_tank_opponent": 0,
+     "teleop_tank_own": 3,
+     "yellow_card": 0
+    }
+   },
+   "status": "completed",
+   "stored_ranking_points": {
+    "blue": {
+     "auto": 0,
+     "climb": 2,
+     "result": 0,
+     "total": 2
+    },
+    "red": {
+     "auto": 0,
+     "climb": 2,
+     "result": 2,
+     "total": 4
+    }
+   },
+   "surrogate_teams": []
+  }
+ ],
+ "source_event": 136
+}

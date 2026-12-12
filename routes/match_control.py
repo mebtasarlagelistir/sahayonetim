@@ -45,6 +45,9 @@ def _normalize_match_source(value: str | None) -> str:
     return "schedule"
 
 
+from src.core.games import get_game_for_event, rank_event_teams
+
+
 def _build_match_key(event_id: int, match_id: int, match_source: str) -> str:
     return f"{event_id}_{match_source}_{match_id}"
 
@@ -105,24 +108,7 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
         ]
         if not qualification_matches:
             return []
-        from src.core.scoring.ranking_points import RankingPointsCalculator
-        for m in qualification_matches:
-            scoring_data = m.get("scoring_data") if isinstance(m.get("scoring_data"), dict) else {}
-            rp = scoring_data.get("ranking_points")
-            if not rp:
-                rp = RankingPointsCalculator.calculate_ranking_points(
-                    match_type=m.get("match_type", "qualification"),
-                    red_score=int(m.get("red_score") or 0),
-                    blue_score=int(m.get("blue_score") or 0),
-                    scoring_data=scoring_data,
-                    red_alliance=m.get("red_alliance") or [],
-                    blue_alliance=m.get("blue_alliance") or [],
-                )
-                scoring_data["ranking_points"] = rp
-                m["scoring_data"] = scoring_data
-        from src.core.scoring.team_rankings import TeamRankingsCalculator
-        rankings_calculator = TeamRankingsCalculator()
-        return rankings_calculator.calculate_team_rankings(qualification_matches)
+        return rank_event_teams(datastore, event_id, qualification_matches)
 
     def _get_playoff_structure(event_data: dict, total_teams: int):
         """
@@ -150,21 +136,104 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
             "has_finals": semifinal_count >= 2,
         }
 
-    def _determine_winner(match):
+    def _playoff_winner_side(match, event_id=None):
+        """
+        Play-off maçının kazanan tarafı: 'red' | 'blue' | None.
+
+        Eşit skorda oyunun beraberlik kuralı uygulanır (Geri Dönüştür: az ceza →
+        OKS puanı → pota puanı). Kural da eşitliği bozamazsa None döner; maç
+        tekrarlanmalıdır.
+        """
         red_score = match.get("red_score")
         blue_score = match.get("blue_score")
         if red_score is None or blue_score is None:
-            return None, None
+            return None
         try:
             red_score = int(red_score)
             blue_score = int(blue_score)
         except (TypeError, ValueError):
-            return None, None
-        if red_score == blue_score:
-            return None, None
-        if red_score > blue_score:
+            return None
+        scoring_data = match.get("scoring_data") if isinstance(match.get("scoring_data"), dict) else {}
+        game = get_game_for_event(datastore, event_id if event_id is not None else match.get("event_id"))
+        return game.playoff_winner(red_score, blue_score, scoring_data)
+
+    def _determine_winner(match, event_id=None):
+        side = _playoff_winner_side(match, event_id)
+        if side == "red":
             return match.get("red_alliance") or [], match.get("blue_alliance") or []
-        return match.get("blue_alliance") or [], match.get("red_alliance") or []
+        if side == "blue":
+            return match.get("blue_alliance") or [], match.get("red_alliance") or []
+        return None, None
+
+    def _finalize_match_fields(event_id, match_info, match_source, scoring_data=None,
+                               red_score=None, blue_score=None, team_statuses=None,
+                               live=None, with_sp=True):
+        """
+        Maç kaydına yazılacak nihai alanları üretir: red_score, blue_score, scoring_data.
+
+        - Sunucu-yetkili oyunlarda (Geri Dönüştür) toplamlar puan verisinden hesaplanır;
+          istemcinin gönderdiği toplam kullanılmaz. Eksik ittifak verisi canlı skordan,
+          o da yoksa kayıttan tamamlanır; takım durumları kayıtta saklanır.
+        - SP her zaman KAYDEDİLEN nihai skordan ve kaydedilen puan verisinden hesaplanır.
+          Böylece skor sonradan düzeltildiğinde SP bayat kalmaz.
+        """
+        game = get_game_for_event(datastore, event_id)
+        match_info = match_info or {}
+        stored = match_info.get("scoring_data") if isinstance(match_info.get("scoring_data"), dict) else {}
+        live = live if isinstance(live, dict) else {}
+        fields = {}
+        sd = dict(scoring_data) if isinstance(scoring_data, dict) else None
+
+        if game.server_authoritative:
+            base = sd or {}
+            merged = {}
+            for side in ("red", "blue"):
+                src = base.get(side)
+                if not isinstance(src, dict) or not src:
+                    src = live.get(side) or stored.get(side) or {}
+                merged[side] = game.sanitize(dict(src))
+            statuses = team_statuses if isinstance(team_statuses, dict) and team_statuses else (
+                base.get("team_statuses") or live.get("team_statuses") or stored.get("team_statuses")
+            )
+            if statuses:
+                merged["team_statuses"] = statuses
+            meta = base.get("referee_meta") or live.get("referee_meta") or stored.get("referee_meta")
+            if meta:
+                merged["referee_meta"] = meta
+            calc = game.calculate_match(merged)
+            fields["red_score"] = calc["red"]["total_score"]
+            fields["blue_score"] = calc["blue"]["total_score"]
+            sd = merged
+        else:
+            if red_score is not None:
+                fields["red_score"] = int(red_score)
+            if blue_score is not None:
+                fields["blue_score"] = int(blue_score)
+            if sd is None and stored and with_sp and fields:
+                # Yalnızca toplam değişti: SP'yi yeniden hesaplamak için kayıtlı veriyi kullan
+                sd = dict(stored)
+
+        if sd is not None:
+            if with_sp:
+                def _final(side):
+                    value = fields.get(f"{side}_score", match_info.get(f"{side}_score"))
+                    try:
+                        return int(value or 0)
+                    except (TypeError, ValueError):
+                        return 0
+                match_type = "practice" if match_source == "practice" else (
+                    (match_info.get("match_type") or "qualification").strip() or "qualification"
+                )
+                sd["ranking_points"] = game.calculate_ranking_points(
+                    match_type=match_type,
+                    red_score=_final("red"),
+                    blue_score=_final("blue"),
+                    scoring_data=sd,
+                    red_alliance=match_info.get("red_alliance") or [],
+                    blue_alliance=match_info.get("blue_alliance") or [],
+                )
+            fields["scoring_data"] = sd
+        return fields
 
     def _update_playoff_match_alliance(match_obj, slot: str, teams: list):
         """
@@ -289,9 +358,9 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
             lose_to = round_meta.get("lose_to")
             gf = round_meta.get("gf")
             if win_to or gf:
-                winner, loser = _determine_winner(match)
+                winner, loser = _determine_winner(match, event_id)
                 if not winner:
-                    return {"status": "skipped", "message": "Playoff ilerlemedi: skorlar eşit veya eksik."}
+                    return {"status": "skipped", "message": "Playoff ilerlemedi: skor eksik ya da eşitlik bozulamadı (maç tekrarlanmalı)."}
 
                 def _find_by_label(lbl):
                     return next(
@@ -353,9 +422,9 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
 
             if round_key and round_key in ("quarterfinal", "semifinal"):
                 if round_key == "quarterfinal":
-                    winner, _loser = _determine_winner(match)
+                    winner, _loser = _determine_winner(match, event_id)
                     if not winner:
-                        return {"status": "skipped", "message": "Playoff ilerlemedi: skorlar eşit veya eksik."}
+                        return {"status": "skipped", "message": "Playoff ilerlemedi: skor eksik ya da eşitlik bozulamadı (maç tekrarlanmalı)."}
                     semifinal_matches = meta_by_round.get("semifinal", [])
                     if not semifinal_matches:
                         return {"status": "skipped", "message": "Playoff ilerlemedi: yarı final maçları bulunamadı."}
@@ -389,9 +458,9 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
                     return {"status": "skipped", "message": "Playoff ilerlemedi: hedef maç dolu."}
 
                 # semifinal -> final/third
-                winner, loser = _determine_winner(match)
+                winner, loser = _determine_winner(match, event_id)
                 if not winner or not loser:
-                    return {"status": "skipped", "message": "Playoff ilerlemedi: skorlar eşit veya eksik."}
+                    return {"status": "skipped", "message": "Playoff ilerlemedi: skor eksik ya da eşitlik bozulamadı (maç tekrarlanmalı)."}
                 final_matches = meta_by_round.get("final", [])
                 third_matches = meta_by_round.get("third_place", [])
                 if not final_matches or not third_matches:
@@ -431,9 +500,9 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
                 return {"status": "skipped", "message": "Playoff ilerlemedi: eşleşme bulunamadı."}
 
             if index < quarter_count:
-                winner, _loser = _determine_winner(match)
+                winner, _loser = _determine_winner(match, event_id)
                 if not winner:
-                    return {"status": "skipped", "message": "Playoff ilerlemedi: skorlar eşit veya eksik."}
+                    return {"status": "skipped", "message": "Playoff ilerlemedi: skor eksik ya da eşitlik bozulamadı (maç tekrarlanmalı)."}
                 sf_index = index // 2
                 target_index = quarter_count + sf_index
                 if target_index >= len(playoff_matches):
@@ -446,9 +515,9 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
                 return {"status": "skipped", "message": "Playoff ilerlemedi: hedef maç dolu."}
 
             if index < quarter_count + semifinal_count and has_finals:
-                winner, loser = _determine_winner(match)
+                winner, loser = _determine_winner(match, event_id)
                 if not winner or not loser:
-                    return {"status": "skipped", "message": "Playoff ilerlemedi: skorlar eşit veya eksik."}
+                    return {"status": "skipped", "message": "Playoff ilerlemedi: skor eksik ya da eşitlik bozulamadı (maç tekrarlanmalı)."}
                 sf_index = index - quarter_count
                 third_index = quarter_count + semifinal_count
                 final_index = third_index + 1
@@ -648,7 +717,7 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
             match_source = _normalize_match_source(data.get("match_source"))
             
             if not match_id:
-                logger.warning(f"Maç başlatma hatası: match_id eksik (kullanıcı: {session.get('username', 'unknown')})")
+                logger.warning(f"Maç başlatma hatası: match_id eksik (kullanıcı: {session.get('user', 'unknown')})")
                 return jsonify({"error": "match_id gerekli"}), 400
             
             event_id = datastore.get_active_event_id()
@@ -667,13 +736,13 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
             )
             if active_matches:
                 active_match = active_matches[0]
-                logger.warning(f"Maç başlatma hatası: Zaten aktif maç var - Maç {active_match['match_number']} (kullanıcı: {session.get('username', 'unknown')})")
+                logger.warning(f"Maç başlatma hatası: Zaten aktif maç var - Maç {active_match['match_number']} (kullanıcı: {session.get('user', 'unknown')})")
                 return jsonify({
                     "error": f"Zaten aktif bir maç var: Maç {active_match['match_number']} (Saha {active_match.get('field_number', '?')})"
                 }), 409  # Conflict - aynı anda birden fazla maç başlatılamaz
             if practice_active:
                 active_match = practice_active[0]
-                logger.warning(f"Maç başlatma hatası: Zaten aktif deneme maçı var - Maç {active_match.get('match_number', '?')} (kullanıcı: {session.get('username', 'unknown')})")
+                logger.warning(f"Maç başlatma hatası: Zaten aktif deneme maçı var - Maç {active_match.get('match_number', '?')} (kullanıcı: {session.get('user', 'unknown')})")
                 return jsonify({
                     "error": f"Zaten aktif bir deneme maçı var: {active_match.get('match_number', 'Deneme')} (Saha {active_match.get('field_number', '?')})"
                 }), 409
@@ -688,7 +757,7 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
             match = next((m for m in matches if m["id"] == match_id), None)
             
             if not match:
-                logger.warning(f"Maç başlatma hatası: Maç bulunamadı (match_id: {match_id}, kullanıcı: {session.get('username', 'unknown')})")
+                logger.warning(f"Maç başlatma hatası: Maç bulunamadı (match_id: {match_id}, kullanıcı: {session.get('user', 'unknown')})")
                 return jsonify({"error": "Maç bulunamadı"}), 404
             
             # Tüm robotlar için hazırlık durumu zorunlu: Hazır, DQ, RY veya Bypass
@@ -719,9 +788,12 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
                     scoring_data["team_statuses"] = {}
                 scoring_data["team_statuses"].update(team_statuses)
                 
-                # Surrogate teams listesi oluştur (RY durumundaki robotlar için)
+                # Surrogate teams listesi oluştur (RY durumundaki robotlar için).
+                # Yalnızca "Robot Yok"u yedek sayan oyunlarda (İstanbul ve Su). Geri Dönüştür'de
+                # maça çıkmayan takım yedek değildir: maç oynanmış sayılır ve takım 0 SP alır.
                 surrogate_teams = []
-                for alliance, teams in team_statuses.items():
+                no_show_is_surrogate = get_game_for_event(datastore, event_id).no_show_is_surrogate
+                for alliance, teams in (team_statuses.items() if no_show_is_surrogate else []):
                     if isinstance(teams, dict):
                         for robot_key, status in teams.items():
                             if status == "ry":
@@ -753,7 +825,7 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
                 if surrogate_teams:
                     match["surrogate_teams"] = updated_surrogate
                 
-                logger.info(f"Robot durumları kaydedildi: match_id={match_id}, team_statuses={team_statuses} (kullanıcı: {session.get('username', 'unknown')})")
+                logger.info(f"Robot durumları kaydedildi: match_id={match_id}, team_statuses={team_statuses} (kullanıcı: {session.get('user', 'unknown')})")
             
             # Merkezi MatchStateManager ile maçı aktif duruma al
             match_state_manager.set_match_active(
@@ -771,7 +843,7 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
             realtime_manager.cleanup_match(match_key)
             realtime_manager.register_match(match_key)
             
-            logger.info(f"Maç başlatıldı: Maç {match.get('match_number', '?')} (match_id: {match_id}, kullanıcı: {session.get('username', 'unknown')})")
+            logger.info(f"Maç başlatıldı: Maç {match.get('match_number', '?')} (match_id: {match_id}, kullanıcı: {session.get('user', 'unknown')})")
             
             # Güncel maç bilgisini al; skorları realtime'dan (artık boş) al ki yanıt önceki maçın puanlarını taşımasın
             active_match = match_state_manager.get_active_match(event_id)
@@ -816,15 +888,14 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
                 blue_score = 0
                 if current_scores:
                     try:
-                        from src.core.scoring import ScoreCalculator
-                        calc = ScoreCalculator()
                         red_data = current_scores.get("red") or {}
                         blue_data = current_scores.get("blue") or {}
                         if red_data or blue_data:
-                            if red_data:
-                                red_score = calc.calculate_alliance_score("red", red_data, blue_data).get("total_score", 0)
-                            if blue_data:
-                                blue_score = calc.calculate_alliance_score("blue", blue_data, red_data).get("total_score", 0)
+                            calc = get_game_for_event(datastore, event_id).calculate_match(
+                                {"red": red_data, "blue": blue_data}
+                            )
+                            red_score = calc["red"].get("total_score", 0)
+                            blue_score = calc["blue"].get("total_score", 0)
                     except Exception as calc_err:
                         logger.warning(f"Audience skor hesaplama (start_match): {calc_err}")
                 socketio.emit("scores_update", {
@@ -873,7 +944,7 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
                 "match": match
             })
         except Exception as e:
-            logger.error(f"Maç başlatma hatası: {str(e)} (match_id: {data.get('match_id')}, kullanıcı: {session.get('username', 'unknown')})", exc_info=True)
+            logger.error(f"Maç başlatma hatası: {str(e)} (match_id: {data.get('match_id')}, kullanıcı: {session.get('user', 'unknown')})", exc_info=True)
             return jsonify({"error": "Maç başlatılırken bir hata oluştu"}), 500
     
     @bp.route("/api/match-control/team-status", methods=["POST"])
@@ -931,7 +1002,7 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
             match_source = _normalize_match_source(data.get("match_source"))
             
             if not match_id:
-                logger.warning(f"Maç durdurma hatası: match_id eksik (kullanıcı: {session.get('username', 'unknown')})")
+                logger.warning(f"Maç durdurma hatası: match_id eksik (kullanıcı: {session.get('user', 'unknown')})")
                 return jsonify({"error": "match_id gerekli"}), 400
             
             event_id = datastore.get_active_event_id()
@@ -960,14 +1031,14 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
                 match["source"] = match_source
                 match["match_type"] = match.get("match_type", "qualification")
             
-            logger.info(f"Maç durduruldu: match_id: {match_id} (kullanıcı: {session.get('username', 'unknown')})")
+            logger.info(f"Maç durduruldu: match_id: {match_id} (kullanıcı: {session.get('user', 'unknown')})")
             
             return jsonify({
                 "ok": True,
                 "match": match
             })
         except Exception as e:
-            logger.error(f"Maç durdurma hatası: {str(e)} (match_id: {data.get('match_id')}, kullanıcı: {session.get('username', 'unknown')})", exc_info=True)
+            logger.error(f"Maç durdurma hatası: {str(e)} (match_id: {data.get('match_id')}, kullanıcı: {session.get('user', 'unknown')})", exc_info=True)
             return jsonify({"error": "Maç durdurulurken bir hata oluştu"}), 500
     
     @bp.route("/api/match-control/reset-active", methods=["POST"])
@@ -1127,11 +1198,11 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
             match_source = _normalize_match_source(data.get("match_source"))
             
             if not match_id or not new_state:
-                logger.warning(f"Maç durumu güncelleme hatası: match_id veya state eksik (kullanıcı: {session.get('username', 'unknown')})")
+                logger.warning(f"Maç durumu güncelleme hatası: match_id veya state eksik (kullanıcı: {session.get('user', 'unknown')})")
                 return jsonify({"error": "match_id ve state gerekli"}), 400
             
             if new_state not in MATCH_TIMINGS:
-                logger.warning(f"Maç durumu güncelleme hatası: Geçersiz durum '{new_state}' (match_id: {match_id}, kullanıcı: {session.get('username', 'unknown')})")
+                logger.warning(f"Maç durumu güncelleme hatası: Geçersiz durum '{new_state}' (match_id: {match_id}, kullanıcı: {session.get('user', 'unknown')})")
                 return jsonify({"error": f"Geçersiz durum: {new_state}"}), 400
             
             event_id = datastore.get_active_event_id()
@@ -1148,7 +1219,7 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
                 time_remaining=MATCH_TIMINGS[new_state]
             )
             
-            logger.info(f"Maç durumu güncellendi: match_id={match_id}, state={new_state} (kullanıcı: {session.get('username', 'unknown')})")
+            logger.info(f"Maç durumu güncellendi: match_id={match_id}, state={new_state} (kullanıcı: {session.get('user', 'unknown')})")
             
             # Güncel durumu al
             active_match = match_state_manager.get_active_match(event_id)
@@ -1177,7 +1248,7 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
                 "time_remaining": MATCH_TIMINGS[new_state],
             })
         except Exception as e:
-            logger.error(f"Maç durumu güncelleme hatası: {str(e)} (match_id: {data.get('match_id')}, state: {data.get('state')}, kullanıcı: {session.get('username', 'unknown')})", exc_info=True)
+            logger.error(f"Maç durumu güncelleme hatası: {str(e)} (match_id: {data.get('match_id')}, state: {data.get('state')}, kullanıcı: {session.get('user', 'unknown')})", exc_info=True)
             return jsonify({"error": "Maç durumu güncellenirken bir hata oluştu"}), 500
 
     @bp.route("/api/match-control/preview", methods=["POST"])
@@ -1285,37 +1356,49 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
             match_source = _normalize_match_source(data.get("match_source"))
             
             if not match_id:
-                logger.warning(f"Skor güncelleme hatası: match_id eksik (kullanıcı: {session.get('username', 'unknown')})")
+                logger.warning(f"Skor güncelleme hatası: match_id eksik (kullanıcı: {session.get('user', 'unknown')})")
                 return jsonify({"error": "match_id gerekli"}), 400
             
-            # Skorları güncelle
-            update_data = {}
-            if red_score is not None:
-                update_data["red_score"] = int(red_score)
-            if blue_score is not None:
-                update_data["blue_score"] = int(blue_score)
-            if isinstance(scoring_data, dict):
-                update_data["scoring_data"] = scoring_data
+            # Skorları güncelle. Tamamlanmış maçta skor düzeltilirse SP de yeniden hesaplanır;
+            # sunucu-yetkili oyunda toplamlar puan verisinden gelir.
+            event_id = datastore.get_active_event_id()
+            match_info = None
+            if event_id:
+                if match_source == "practice":
+                    all_matches = datastore.get_practice_matches(event_id=event_id)
+                else:
+                    all_matches = datastore.get_match_schedule(event_id=event_id)
+                match_info = next((m for m in all_matches if m["id"] == match_id), None)
+            update_data = _finalize_match_fields(
+                event_id,
+                match_info,
+                match_source,
+                scoring_data=scoring_data,
+                red_score=red_score,
+                blue_score=blue_score,
+                with_sp=bool(match_info) and (match_info.get("status") == "completed"),
+            )
             if notes is not None:
                 update_data["notes"] = str(notes)
-            
+
             if update_data:
                 if match_source == "practice":
                     datastore.update_practice_match(match_id=match_id, **update_data)
                 else:
                     datastore.update_match(match_id=match_id, **update_data)
-                logger.info(f"Skor güncellendi: match_id={match_id}, red={update_data.get('red_score')}, blue={update_data.get('blue_score')} (kullanıcı: {session.get('username', 'unknown')})")
+                logger.info(f"Skor güncellendi: match_id={match_id}, red={update_data.get('red_score')}, blue={update_data.get('blue_score')} (kullanıcı: {session.get('user', 'unknown')})")
             
             return jsonify({"ok": True})
         except (ValueError, TypeError) as e:
-            logger.warning(f"Skor güncelleme hatası: Geçersiz skor değeri - {str(e)} (match_id: {data.get('match_id')}, kullanıcı: {session.get('username', 'unknown')})")
+            logger.warning(f"Skor güncelleme hatası: Geçersiz skor değeri - {str(e)} (match_id: {data.get('match_id')}, kullanıcı: {session.get('user', 'unknown')})")
             return jsonify({"error": "Geçersiz skor değeri"}), 400
         except Exception as e:
-            logger.error(f"Skor güncelleme hatası: {str(e)} (match_id: {data.get('match_id')}, kullanıcı: {session.get('username', 'unknown')})", exc_info=True)
+            logger.error(f"Skor güncelleme hatası: {str(e)} (match_id: {data.get('match_id')}, kullanıcı: {session.get('user', 'unknown')})", exc_info=True)
             return jsonify({"error": "Skor güncellenirken bir hata oluştu"}), 500
     
     @bp.route("/api/match-control/score/detailed", methods=["POST"])
     @require_login
+    @require_event_manager
     def update_detailed_score():
         """
         Detaylı puanlama verilerini günceller (modüler puanlama sistemi kullanır).
@@ -1348,7 +1431,7 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
             match_id = data.get("match_id")
             alliance = data.get("alliance")  # "red" veya "blue"
             scoring_data = data.get("scoring_data", {})
-            updated_by = session.get("username", "unknown")
+            updated_by = session.get("user", "unknown")
             match_source = _normalize_match_source(data.get("match_source"))
             
             if not match_id or not alliance:
@@ -1451,7 +1534,7 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
                 "alliance": alliance
             })
         except Exception as e:
-            logger.error(f"Detaylı skor güncelleme hatası: {str(e)} (match_id: {data.get('match_id')}, alliance: {data.get('alliance')}, kullanıcı: {session.get('username', 'unknown')})", exc_info=True)
+            logger.error(f"Detaylı skor güncelleme hatası: {str(e)} (match_id: {data.get('match_id')}, alliance: {data.get('alliance')}, kullanıcı: {session.get('user', 'unknown')})", exc_info=True)
             return jsonify({"error": "Skor güncellenirken bir hata oluştu"}), 500
     
     # ============================================================================
@@ -1689,7 +1772,7 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
             advance_result = None
             
             if not match_id:
-                logger.warning(f"Maç tamamlama hatası: match_id eksik (kullanıcı: {session.get('username', 'unknown')})")
+                logger.warning(f"Maç tamamlama hatası: match_id eksik (kullanıcı: {session.get('user', 'unknown')})")
                 return jsonify({"error": "match_id gerekli"}), 400
             
             event_id = datastore.get_active_event_id()
@@ -1697,46 +1780,30 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
                 logger.warning("Maç tamamlama hatası: Aktif etkinlik yok")
                 return jsonify({"error": "Aktif etkinlik yok"}), 400
             
-            # Skorları ve durumu güncelle
-            update_data = {"status": "completed"}
-            if red_score is not None:
-                update_data["red_score"] = int(red_score)
-            if blue_score is not None:
-                update_data["blue_score"] = int(blue_score)
-            
-            # Maç bilgisini al (match_type için)
+            # Maç bilgisini al (match_type ve ittifaklar için)
             if match_source == "practice":
                 matches = datastore.get_practice_matches(event_id=event_id)
             else:
                 matches = datastore.get_match_schedule(event_id=event_id)
             match_info = next((m for m in matches if m["id"] == match_id), None)
 
-            # Detaylı skorlama verilerini ekle
-            scoring_data = data.get("scoring_data")
-            if isinstance(scoring_data, dict):
-                update_data["scoring_data"] = scoring_data
-                
-                # Sıralama Puanları (SP) hesapla (sadece sıralama maçları için)
-                if match_info:
-                    match_type = match_info.get("match_type", "qualification")
-                    match_key = _build_match_key(event_id, match_id, match_source)
-                    realtime_manager = get_realtime_manager()
-                    
-                    # SP hesapla (tek bir yerde - modüler yapı)
-                    sp_result = realtime_manager.calculate_and_store_ranking_points(
-                        match_key=match_key,
-                        match_type=match_type,
-                        red_alliance=match_info.get("red_alliance", []),
-                        blue_alliance=match_info.get("blue_alliance", [])
-                    )
-                    
-                    # SP'yi scoring_data'ya ekle
-                    if sp_result:
-                        if "ranking_points" not in scoring_data:
-                            scoring_data["ranking_points"] = {}
-                        scoring_data["ranking_points"] = sp_result
-                        update_data["scoring_data"] = scoring_data
-            
+            # Nihai skor, puan verisi ve SP (oyun kurallarına göre, tek yerde).
+            # SP kaydedilen nihai skordan hesaplanır; bellekteki canlı durumdan değil.
+            match_key = _build_match_key(event_id, match_id, match_source)
+            realtime_manager = get_realtime_manager()
+            update_data = {"status": "completed"}
+            update_data.update(_finalize_match_fields(
+                event_id,
+                match_info,
+                match_source,
+                scoring_data=data.get("scoring_data"),
+                red_score=red_score,
+                blue_score=blue_score,
+                team_statuses=data.get("team_statuses"),
+                live=realtime_manager.get_current_scores(match_key),
+                with_sp=match_info is not None,
+            ))
+
             # Takım durumlarını ekle (surrogate teams)
             team_statuses = data.get("team_statuses")
             if isinstance(team_statuses, dict):
@@ -1783,7 +1850,7 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
                 match["source"] = match_source
                 match["match_type"] = match.get("match_type", "qualification")
             
-            logger.info(f"Maç tamamlandı: match_id={match_id}, red={update_data.get('red_score')}, blue={update_data.get('blue_score')} (kullanıcı: {session.get('username', 'unknown')})")
+            logger.info(f"Maç tamamlandı: match_id={match_id}, red={update_data.get('red_score')}, blue={update_data.get('blue_score')} (kullanıcı: {session.get('user', 'unknown')})")
             
             return jsonify({
                 "ok": True,
@@ -1791,10 +1858,10 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
                 "playoff_advance": advance_result if match_source != "practice" else None,
             })
         except (ValueError, TypeError) as e:
-            logger.warning(f"Maç tamamlama hatası: Geçersiz skor değeri - {str(e)} (match_id: {data.get('match_id')}, kullanıcı: {session.get('username', 'unknown')})")
+            logger.warning(f"Maç tamamlama hatası: Geçersiz skor değeri - {str(e)} (match_id: {data.get('match_id')}, kullanıcı: {session.get('user', 'unknown')})")
             return jsonify({"error": "Geçersiz skor değeri"}), 400
         except Exception as e:
-            logger.error(f"Maç tamamlama hatası: {str(e)} (match_id: {data.get('match_id')}, kullanıcı: {session.get('username', 'unknown')})", exc_info=True)
+            logger.error(f"Maç tamamlama hatası: {str(e)} (match_id: {data.get('match_id')}, kullanıcı: {session.get('user', 'unknown')})", exc_info=True)
             return jsonify({"error": "Maç tamamlanırken bir hata oluştu"}), 500
     
     @bp.route("/api/match-control/audience-display")
@@ -2022,27 +2089,9 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
             })
 
         # Eksik SP verisini mevcut scoring_data'dan hesapla (raporun doğru görünmesi için)
-        from src.core.scoring.ranking_points import RankingPointsCalculator
-        for m in qualification_matches:
-            scoring_data = m.get("scoring_data") if isinstance(m.get("scoring_data"), dict) else {}
-            rp = scoring_data.get("ranking_points")
-            if not rp:
-                rp = RankingPointsCalculator.calculate_ranking_points(
-                    match_type=m.get("match_type", "qualification"),
-                    red_score=int(m.get("red_score") or 0),
-                    blue_score=int(m.get("blue_score") or 0),
-                    scoring_data=scoring_data,
-                    red_alliance=m.get("red_alliance") or [],
-                    blue_alliance=m.get("blue_alliance") or [],
-                )
-                scoring_data["ranking_points"] = rp
-                m["scoring_data"] = scoring_data
-
-        from src.core.scoring.team_rankings import TeamRankingsCalculator
         from src.core.tournament.bracket_generator import BracketGenerator
 
-        rankings_calculator = TeamRankingsCalculator()
-        rankings = rankings_calculator.calculate_team_rankings(qualification_matches) if qualification_matches else []
+        rankings = rank_event_teams(datastore, event_id, qualification_matches) if qualification_matches else []
         # Sıralama yoksa ama playoff maçları varsa devam et (bracket maçlardan çizilir)
         if not rankings and not playoff_matches:
             return jsonify({
@@ -2108,15 +2157,14 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
                 """Tamamlanmış maç için kazananı döner: 'red' | 'blue' | 'tie' | None."""
                 if (match_obj.get("status") or "") != "completed":
                     return None
+                side = _playoff_winner_side(match_obj, event_id)
+                if side:
+                    return side
                 try:
-                    rs = int(match_obj.get("red_score") or 0)
-                    bs = int(match_obj.get("blue_score") or 0)
+                    int(match_obj.get("red_score") or 0)
+                    int(match_obj.get("blue_score") or 0)
                 except (TypeError, ValueError):
                     return None
-                if rs > bs:
-                    return "red"
-                if bs > rs:
-                    return "blue"
                 return "tie"
 
             round_map = {}

@@ -11,6 +11,7 @@ import random
 
 from flask import Blueprint, jsonify, request
 
+from src.core.games import get_game_for_event, rank_event_teams
 from src.core.scheduling import generate_partner_balanced_fixture
 from src.core.scheduling.fixture import assign_distributed_surrogates
 
@@ -111,41 +112,8 @@ def register_match_schedule_routes(bp, datastore, require_login, require_event_m
             m for m in completed_matches
             if (m.get("match_type") or "qualification").strip() == "qualification"
         ]
-        from src.core.scoring.ranking_points import RankingPointsCalculator
-        def _normalize_rp(rp: dict) -> dict:
-            if not isinstance(rp, dict):
-                return {}
-            normalized = {}
-            for side in ("red", "blue"):
-                side_rp = rp.get(side, {}) or {}
-                result = int(side_rp.get("result") or 0)
-                climb = int(side_rp.get("climb") or 0)
-                auto = int(side_rp.get("auto") or 0)
-                total = int(side_rp.get("total") or 0)
-                computed_total = result + climb + auto
-                if total != computed_total:
-                    total = computed_total
-                normalized[side] = {
-                    "result": result,
-                    "climb": climb,
-                    "auto": auto,
-                    "total": total,
-                }
-            return normalized
-        for m in qualification_matches:
-            scoring_data = m.get("scoring_data") if isinstance(m.get("scoring_data"), dict) else {}
-            rp = scoring_data.get("ranking_points")
-            if not rp:
-                rp = RankingPointsCalculator.calculate_ranking_points(
-                    match_type=m.get("match_type", "qualification"),
-                    red_score=int(m.get("red_score") or 0),
-                    blue_score=int(m.get("blue_score") or 0),
-                    scoring_data=scoring_data,
-                    red_alliance=m.get("red_alliance") or [],
-                    blue_alliance=m.get("blue_alliance") or [],
-                )
-            scoring_data["ranking_points"] = _normalize_rp(rp)
-            m["scoring_data"] = scoring_data
+        game = get_game_for_event(datastore, event_id)
+        game.ensure_ranking_points(qualification_matches, normalize=True)
         completed_list = [
             {
                 "match_number": m.get("match_number"),
@@ -285,12 +253,15 @@ def register_match_schedule_routes(bp, datastore, require_login, require_event_m
                 "completed_count": 0,
             })
 
-        from src.core.scoring.team_rankings import TeamRankingsCalculator
-        calculator = TeamRankingsCalculator()
-        rankings = calculator.calculate_team_rankings(qualification_matches, mode="current")
-        legacy_rankings = calculator.calculate_team_rankings(qualification_matches, mode="legacy")
+        game = get_game_for_event(datastore, event_id)
+        rankings = rank_event_teams(datastore, event_id, qualification_matches, mode="current")
+        legacy_rankings = rank_event_teams(datastore, event_id, qualification_matches, mode="legacy")
 
         return jsonify({
+            "game": game.id,
+            "sp_columns": game.sp_columns,
+            "tiebreakers": game.tiebreaker_labels(),
+            "uses_lottery": game.uses_lottery,
             "rankings": rankings,
             "legacy_rankings": legacy_rankings,
             "completed_matches": completed_list,
@@ -1086,7 +1057,7 @@ def register_match_schedule_routes(bp, datastore, require_login, require_event_m
         4. Final maçlarını veritabanına kaydeder
         
         Modüler yapı:
-        - SP toplama: TeamRankingsCalculator modülü
+        - SP toplama: etkinliğin oyun paketi (src/core/games)
         - Bracket oluşturma: BracketGenerator modülü
         - Storage: MatchScheduleStorage modülü
         
@@ -1109,7 +1080,6 @@ def register_match_schedule_routes(bp, datastore, require_login, require_event_m
             "bracket_info": {...}             # Bracket bilgileri
         }
         """
-        from src.core.scoring.team_rankings import TeamRankingsCalculator
         from src.core.tournament.bracket_generator import BracketGenerator
         
         data = request.get_json(force=True) or {}
@@ -1302,25 +1272,8 @@ def register_match_schedule_routes(bp, datastore, require_login, require_event_m
             return jsonify({"error": "Tamamlanmış sıralama maçı bulunamadı"}), 400
         
         # Eksik SP verisini scoring_data üzerinden hesapla (sıralama ile aynı algoritma)
-        from src.core.scoring.ranking_points import RankingPointsCalculator
-        for m in qualification_matches:
-            scoring_data = m.get("scoring_data") if isinstance(m.get("scoring_data"), dict) else {}
-            rp = scoring_data.get("ranking_points")
-            if not rp:
-                rp = RankingPointsCalculator.calculate_ranking_points(
-                    match_type=m.get("match_type", "qualification"),
-                    red_score=int(m.get("red_score") or 0),
-                    blue_score=int(m.get("blue_score") or 0),
-                    scoring_data=scoring_data,
-                    red_alliance=m.get("red_alliance") or [],
-                    blue_alliance=m.get("blue_alliance") or [],
-                )
-                scoring_data["ranking_points"] = rp
-                m["scoring_data"] = scoring_data
-
         # SP puanlarını topla ve takımları sırala
-        rankings_calculator = TeamRankingsCalculator()
-        rankings = rankings_calculator.calculate_team_rankings(qualification_matches)
+        rankings = rank_event_teams(datastore, event_id, qualification_matches)
         
         if not rankings:
             return jsonify({"error": "Takım sıralaması hesaplanamadı"}), 400

@@ -74,16 +74,67 @@ class EventsStorage:
     def get_events(self) -> List[Dict[str, Any]]:
         """
         Tüm etkinlikleri listeler.
-        
+
         Returns:
             List[Dict]: Etkinlik listesi
-            [{"id": 1, "name": "Etkinlik Adı", "active": true}, ...]
+            [{"id": 1, "name": "Etkinlik Adı", "active": true, "game": "...", "season": "..."}, ...]
         """
+        from ..games import game_id_from_event_data, get_game
+
         with self._get_connection() as conn:
-            rows = conn.execute("SELECT id, name, active FROM events ORDER BY id").fetchall()
-        return [
-            {"id": row[0], "name": row[1], "active": bool(row[2])} for row in rows
-        ]
+            rows = conn.execute("SELECT id, name, active, data FROM events ORDER BY id").fetchall()
+        events = []
+        for row in rows:
+            try:
+                data = json.loads(row[3] or "{}")
+            except json.JSONDecodeError:
+                data = {}
+            game = get_game(game_id_from_event_data(data))
+            events.append({
+                "id": row[0],
+                "name": row[1],
+                "active": bool(row[2]),
+                "game": game.id,
+                "game_name": game.name,
+                "season": game.season,
+                "dates": data.get("dates") or {},
+            })
+        return events
+
+    def get_event_data(self, event_id: int) -> Dict[str, Any] | None:
+        """Belirli bir etkinliğin verisi (varsayılanlarla birleştirilmiş); yoksa None."""
+        with self._get_connection() as conn:
+            row = conn.execute("SELECT data FROM events WHERE id = ?", (event_id,)).fetchone()
+        if not row:
+            return None
+        try:
+            data = json.loads(row[0] or "{}")
+        except json.JSONDecodeError:
+            data = {}
+        return _merge_defaults(data, default_config_dict()["event"])
+
+    def get_event_game_id(self, event_id: int | None = None) -> str:
+        """Etkinliğin oyun kimliği; event_id yoksa aktif etkinlik. Alan yoksa eski oyun."""
+        from ..games import LEGACY_GAME_ID, game_id_from_event_data
+
+        if event_id is None:
+            event_id = self.get_active_event_id()
+        if event_id is None:
+            return LEGACY_GAME_ID
+        return game_id_from_event_data(self.get_event_data(int(event_id)))
+
+    def event_has_scores(self, event_id: int) -> bool:
+        """Etkinlikte puanı girilmiş/tamamlanmış maç var mı (oyun değişikliğini kilitlemek için)."""
+        with self._get_connection() as conn:
+            for table in ("match_schedule", "practice_matches"):
+                row = conn.execute(
+                    f"SELECT 1 FROM {table} WHERE event_id = ? AND (status = 'completed' "
+                    "OR (scoring_data IS NOT NULL AND scoring_data NOT IN ('', '{}'))) LIMIT 1",
+                    (event_id,),
+                ).fetchone()
+                if row:
+                    return True
+        return False
     
     def get_event_id_by_name(self, name: str) -> int | None:
         """

@@ -169,11 +169,11 @@ def register_referee_panel_routes(bp, datastore, require_login, socketio=None, r
             match_source = _normalize_match_source(data.get("match_source"))
             
             if not match_id or not alliance:
-                logger.warning(f"Hakem skor güncelleme hatası: match_id veya alliance eksik (kullanıcı: {session.get('username', 'unknown')})")
+                logger.warning(f"Hakem skor güncelleme hatası: match_id veya alliance eksik (kullanıcı: {session.get('user', 'unknown')})")
                 return jsonify({"error": "match_id ve alliance gerekli"}), 400
             
             if alliance not in ["red", "blue"]:
-                logger.warning(f"Hakem skor güncelleme hatası: Geçersiz alliance '{alliance}' (kullanıcı: {session.get('username', 'unknown')})")
+                logger.warning(f"Hakem skor güncelleme hatası: Geçersiz alliance '{alliance}' (kullanıcı: {session.get('user', 'unknown')})")
                 return jsonify({"error": "alliance 'red' veya 'blue' olmalı"}), 400
             
             event_id = datastore.get_active_event_id()
@@ -182,7 +182,7 @@ def register_referee_panel_routes(bp, datastore, require_login, socketio=None, r
                 return jsonify({"error": "Aktif etkinlik yok"}), 400
             
             # Kullanıcı bilgisi
-            updated_by = session.get("username", "unknown")
+            updated_by = session.get("user", "unknown")
             
             # Maçı doğrula
             if match_source == "practice":

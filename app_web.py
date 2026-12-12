@@ -234,6 +234,11 @@ def create_app() -> Flask:
     app.secret_key = _load_secret_key(base_path)
     datastore = DataStore(base_path=base_path)
     datastore.migrate_from_config(config.data)
+
+    # Canlı skor hesabı maçın etkinliğindeki oyunu kullanır (events.data["game"]).
+    from src.core.games import get_game_for_event
+    from src.core.scoring.realtime import get_realtime_manager
+    get_realtime_manager().set_game_resolver(lambda ev_id: get_game_for_event(datastore, ev_id))
     
     # Flask-SocketIO'yu başlat
     # CORS ayarları: Tüm origin'lere izin ver (aynı ağdaki cihazlar için)
@@ -282,29 +287,50 @@ def create_app() -> Flask:
     @app.get("/js/scoring_constants.js")
     def scoring_constants_js():
         """
-        Puanlama sabitlerini backend'den üretilen bir JavaScript dosyası olarak servis eder.
+        Aktif etkinliğin oyununa ait puanlama sabitlerini JavaScript olarak servis eder.
 
-        window.SCORING_CONSTANTS değişkenini ScoringConfig.to_frontend_constants()
-        ile doldurur. Böylece puan değerleri YALNIZCA src/core/scoring/config.py'de
-        tanımlanır; frontend (constants.js) elle senkron tutulmak zorunda kalmaz.
+        window.SCORING_CONSTANTS: oyunun puan sabitleri (İstanbul ve Su için eski
+        düz anahtarlar, değişmeden). window.GAME_INFO: oyun kimliği, adı, sezonu
+        ve maç süreleri. Puan değerleri yalnızca oyun paketinde tanımlıdır
+        (src/core/games/, İstanbul ve Su için src/core/scoring/config.py).
 
-        Bu dosya, puanlama JS'lerinden (match_control_scoring.js,
-        referee_panel_scoring.js) ÖNCE <script src> ile senkron yüklenmelidir.
+        Bu dosya, puanlama JS'lerinden ÖNCE <script src> ile senkron yüklenmelidir.
         """
-        from src.core.scoring.config import ScoringConfig
+        from src.core.games import get_game_for_event
         import json as _json
 
-        constants = ScoringConfig.to_frontend_constants()
+        game = get_game_for_event(datastore)
+        info = {**game.info(), "timings": dict(game.timings), "sp_columns": list(game.sp_columns)}
         body = (
             "/* OTOMATİK ÜRETİLDİ — düzenlemeyin.\n"
-            "   Kaynak: src/core/scoring/config.py (ScoringConfig.to_frontend_constants).\n"
-            "   Puan değerlerini değiştirmek için config.py'yi düzenleyin. */\n"
-            "window.SCORING_CONSTANTS = " + _json.dumps(constants, indent=2) + ";\n"
+            "   Kaynak: src/core/games/ (aktif etkinliğin oyunu: " + game.id + ").\n"
+            "   Puan değerlerini değiştirmek için oyun paketini düzenleyin. */\n"
+            "window.GAME_INFO = " + _json.dumps(info, ensure_ascii=False, indent=2) + ";\n"
+            "window.SCORING_CONSTANTS = " + _json.dumps(game.frontend_constants(), ensure_ascii=False, indent=2) + ";\n"
         )
         resp = Response(body, mimetype="application/javascript")
-        # Puanlar değişince eski değerin önbellekten gelmemesi için cache kapalı.
+        # Puanlar veya aktif etkinlik değişince eski değer önbellekten gelmesin.
         resp.headers["Cache-Control"] = "no-store"
         return resp
+
+    @app.get("/api/games")
+    @require_login
+    def list_games_api():
+        """Yazılımın bildiği oyunlar (sezonlar), en yeni önce."""
+        from src.core.games import list_games
+        return jsonify(list_games())
+
+    @app.get("/api/game/schema")
+    def game_schema_api():
+        """
+        Aktif etkinliğin (ya da ?event_id= ile verilen etkinliğin) oyun tanımı:
+        kimlik, süreler, SP sütunları, eşitlik bozma sırası ve puan formu şeması.
+        Seyirci ekranı da sürelere ihtiyaç duyduğu için giriş gerektirmez.
+        """
+        from src.core.games import get_game_for_event
+        event_id = request.args.get("event_id", type=int)
+        game = get_game_for_event(datastore, event_id)
+        return jsonify(game.public_schema())
 
     # ============================================================================
     # SAYFA ROUTE'LARI (HTML Sayfaları)
@@ -554,11 +580,16 @@ def create_app() -> Flask:
             
         Not: Oluşturulan etkinlik otomatik olarak aktif yapılır.
         """
+        from src.core.games import get_game, is_known_game, CURRENT_GAME_ID
         data = request.get_json(force=True) or {}
         name = str(data.get("name", "")).strip() or "Yeni Etkinlik"
-        event_id = datastore.create_event(name)
+        game_id = str(data.get("game") or "").strip() or CURRENT_GAME_ID
+        if not is_known_game(game_id):
+            return jsonify({"error": f"Bilinmeyen oyun: {game_id}"}), 400
+        game = get_game(game_id)
+        event_id = datastore.create_event(name, {"game": game.id, "season": game.season})
         datastore.set_active_event(event_id)
-        return jsonify({"id": event_id})
+        return jsonify({"id": event_id, "game": game.id, "game_name": game.name, "season": game.season})
 
     @app.post("/api/events/active")
     @require_login
@@ -707,6 +738,20 @@ def create_app() -> Flask:
             if not str(data.get("code", "")).strip():
                 data.pop("code", None)
             existing = datastore.get_event()
+            # Oyun turnuva açılırken seçilir. Puan girildikten sonra değiştirilemez;
+            # aksi halde kayıtlı maçlar başka oyunun kurallarıyla okunur.
+            from src.core.games import get_game, is_known_game
+            requested_game = data.pop("game", None)
+            active_id = datastore.get_active_event_id()
+            current_game = datastore.get_event_game_id(active_id)
+            if requested_game and requested_game != current_game:
+                if not is_known_game(requested_game):
+                    return jsonify({"error": f"Bilinmeyen oyun: {requested_game}"}), 400
+                if datastore.event_has_scores(active_id):
+                    return jsonify({"error": "Bu turnuvada maç oynanmış; oyun değiştirilemez."}), 400
+                data["game"] = requested_game
+                data["season"] = get_game(requested_game).season
+                get_realtime_manager().clear_game_cache()
             merged = _deep_merge(existing, data)
             datastore.save_event(merged)
             return jsonify({"ok": True})
@@ -776,16 +821,20 @@ def create_app() -> Flask:
         Seyirci ekranı için aktif etkinlik adı/kodu (giriş gerektirmez).
         Maç kontrol ile aynı etkinlik: get_active_event_id() tek kaynaktır.
         """
+        from src.core.games import get_game
         event_id = datastore.get_active_event_id()
         if event_id is None:
             return jsonify({"name": "", "code": "", "id": None})
         event_data = datastore.get_event()
+        game = get_game(datastore.get_event_game_id(event_id))
+        game_fields = {"game": game.id, "game_name": game.name, "season": game.season}
         if not event_data:
-            return jsonify({"name": "", "code": "", "id": event_id})
+            return jsonify({"name": "", "code": "", "id": event_id, **game_fields})
         return jsonify({
             "id": event_id,
             "name": event_data.get("name") or "",
             "code": event_data.get("code") or "",
+            **game_fields,
         })
 
     @app.get("/api/public/rankings")
@@ -807,30 +856,19 @@ def create_app() -> Flask:
             if (m.get("match_type") or "qualification").strip() == "qualification"
         ]
 
-        # Eksik SP verisini mevcut scoring_data'dan hesapla
-        from src.core.scoring.ranking_points import RankingPointsCalculator
-        for m in qualification_matches:
-            scoring_data = m.get("scoring_data") if isinstance(m.get("scoring_data"), dict) else {}
-            rp = scoring_data.get("ranking_points")
-            if not rp:
-                rp = RankingPointsCalculator.calculate_ranking_points(
-                    match_type=m.get("match_type", "qualification"),
-                    red_score=int(m.get("red_score") or 0),
-                    blue_score=int(m.get("blue_score") or 0),
-                    scoring_data=scoring_data,
-                    red_alliance=m.get("red_alliance") or [],
-                    blue_alliance=m.get("blue_alliance") or [],
-                )
-                scoring_data["ranking_points"] = rp
-                m["scoring_data"] = scoring_data
-
         if not qualification_matches:
             return jsonify({"rankings": [], "completed_count": 0})
 
-        from src.core.scoring.team_rankings import TeamRankingsCalculator
-        calculator = TeamRankingsCalculator()
-        rankings = calculator.calculate_team_rankings(qualification_matches)
-        return jsonify({"rankings": rankings, "completed_count": len(qualification_matches)})
+        # Eksik SP verisi etkinliğin oyununa göre tamamlanır ve sıralama hesaplanır
+        from src.core.games import get_game_for_event, rank_event_teams
+        game = get_game_for_event(datastore, event_id)
+        rankings = rank_event_teams(datastore, event_id, qualification_matches)
+        return jsonify({
+            "rankings": rankings,
+            "completed_count": len(qualification_matches),
+            "game": game.id,
+            "sp_columns": game.sp_columns,
+        })
 
     @app.get("/api/public/inspection-status")
     def get_inspection_status_public():
@@ -1579,9 +1617,25 @@ def create_app() -> Flask:
     # SocketIO instance'ını döndür (route modüllerinde kullanmak için)
     return app, socketio
 
-# Flask CLI ve gunicorn için module-level değişkenler
-application, socketio_instance = create_app()
-app = application  # Flask CLI için alias
+# Flask CLI ve gunicorn için module-level değişkenler.
+# Uygulama ilk istendiğinde kurulur (PEP 562 modül __getattr__): `import app_web`
+# tek başına veritabanına dokunmaz; testler create_app()'i geçici dizinle çağırabilir.
+_APP_PAIR = None
+
+
+def _get_app_pair():
+    global _APP_PAIR
+    if _APP_PAIR is None:
+        _APP_PAIR = create_app()
+    return _APP_PAIR
+
+
+def __getattr__(name):
+    if name in ("application", "app"):
+        return _get_app_pair()[0]
+    if name == "socketio_instance":
+        return _get_app_pair()[1]
+    raise AttributeError(f"module 'app_web' has no attribute {name!r}")
 
 if __name__ == "__main__":
     """
@@ -1601,6 +1655,8 @@ if __name__ == "__main__":
         # Üretim (eventlet ile)
         gunicorn -k eventlet -w 1 -b 0.0.0.0:5001 app_web:application
     """
+    application, socketio_instance = _get_app_pair()
+
     # Ortam tespiti
     flask_env = os.environ.get("FLASK_ENV", "development").lower()
     is_production = flask_env == "production"

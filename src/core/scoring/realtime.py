@@ -22,8 +22,7 @@ from typing import Dict, Set, Callable, Optional
 from datetime import datetime
 import json
 import logging
-from .calculator import ScoreCalculator
-from .ranking_points import RankingPointsCalculator
+from src.core.games import LEGACY_GAME_ID, get_game
 
 # Logger oluştur
 logger = logging.getLogger(__name__)
@@ -50,8 +49,38 @@ class RealtimeScoreManager:
         # Güncelleme callback'leri
         self._update_callbacks: Dict[str, Callable] = {}
         
-        # Skor hesaplayıcı (modüler yapı - tek bir instance)
-        self._score_calculator = ScoreCalculator()
+        # Maçın oyununu bulan fonksiyon: event_id -> GameDefinition.
+        # app_web.create_app() set_game_resolver ile datastore'a bağlar.
+        self._game_resolver: Optional[Callable] = None
+        self._game_by_key: Dict[str, object] = {}
+
+    def set_game_resolver(self, resolver: Optional[Callable]) -> None:
+        """event_id alıp oyun tanımı döndüren fonksiyonu ayarlar."""
+        self._game_resolver = resolver
+        self._game_by_key.clear()
+
+    def clear_game_cache(self) -> None:
+        """Etkinliğin oyunu değiştiğinde maç-oyun önbelleğini boşaltır."""
+        self._game_by_key.clear()
+
+    def get_game(self, match_key: str):
+        """Maç anahtarındaki etkinliğin oyunu (anahtar: '<event_id>_<kaynak>_<maç>')."""
+        game = self._game_by_key.get(match_key)
+        if game is not None:
+            return game
+        game = None
+        if self._game_resolver is not None:
+            try:
+                event_id = int(str(match_key).split("_", 1)[0])
+                game = self._game_resolver(event_id)
+            except (TypeError, ValueError):
+                game = None
+            except Exception as exc:
+                logger.warning("Maç oyunu bulunamadı (%s): %s", match_key, exc)
+        if game is None:
+            game = get_game(LEGACY_GAME_ID)
+        self._game_by_key[match_key] = game
+        return game
     
     def register_match(self, match_key: str) -> None:
         """
@@ -133,7 +162,7 @@ class RealtimeScoreManager:
         # Sunucu tarafı doğrulama: sayısal alanları sınırla (negatif veya
         # sınır-dışı değerler skoru bozmasın/şişirmesin). HTML min/max yalnızca
         # istemci tarafıdır; tahrif edilmiş/bozuk istekler buradan geçemez.
-        scoring_data = self._sanitize_scoring_data(scoring_data)
+        scoring_data = self.get_game(match_key).sanitize(scoring_data)
 
         self._active_scores[match_key][alliance] = scoring_data
         self._active_scores[match_key]["last_updated"] = datetime.now().isoformat()
@@ -151,38 +180,6 @@ class RealtimeScoreManager:
         
         # Tüm bağlı cihazlara bildir
         self._broadcast_update(match_key, alliance, scoring_data)
-
-    # Üst sınırı olan sayısal alanlar (config.py max_robots ile uyumlu).
-    # leave_start_area/climb gibi robot-sınırlı alanlar en fazla 2 robot.
-    _MAX_LIMITS = {
-        "teleop_climb": 2,
-    }
-
-    def _sanitize_scoring_data(self, scoring_data: Dict) -> Dict:
-        """
-        Puanlama verisindeki üst-seviye sayısal alanları güvenli aralığa çeker.
-
-        - Negatif sayılar 0'a sabitlenir.
-        - Üst sınırı tanımlı alanlar (örn. teleop_climb) sınırına çekilir.
-        - Boolean alanlar (kart/leave) ve dict/list/string alanlar (team_statuses,
-          ranking_points vb.) olduğu gibi korunur.
-        """
-        if not isinstance(scoring_data, dict):
-            return scoring_data
-        sanitized = dict(scoring_data)
-        for key, value in scoring_data.items():
-            # bool, int'in alt sınıfıdır; kart/leave gibi boolean alanlara dokunma
-            if isinstance(value, bool):
-                continue
-            if isinstance(value, (int, float)):
-                v = value
-                if v < 0:
-                    v = 0
-                limit = self._MAX_LIMITS.get(key)
-                if limit is not None and v > limit:
-                    v = limit
-                sanitized[key] = v
-        return sanitized
 
     def update_team_statuses_only(self, match_key: str, team_statuses: Dict) -> None:
         """
@@ -264,23 +261,10 @@ class RealtimeScoreManager:
         # Her iki ittifak için skorları hesapla
         # ÖNEMLİ: Rakip opponent aksiyonlarının hesaplanabilmesi için,
         # HER İKİ tarafın skorları HER ZAMAN hesaplanmalı (data boş olsa bile)
-        calculated_scores = {}
-        
-        # Kırmızı skoru hesapla (mavi opponent aksiyonları dahil)
-        red_result = self._score_calculator.calculate_alliance_score(
-            alliance="red",
-            scoring_data=red_data,
-            opponent_scoring_data=blue_data
+        # Puan kuralları maçın etkinliğindeki oyundan gelir.
+        calculated_scores = self.get_game(match_key).calculate_match(
+            {"red": red_data, "blue": blue_data}
         )
-        calculated_scores["red"] = red_result
-        
-        # Mavi skoru hesapla (kırmızı opponent aksiyonları dahil)
-        blue_result = self._score_calculator.calculate_alliance_score(
-            alliance="blue",
-            scoring_data=blue_data,
-            opponent_scoring_data=red_data
-        )
-        calculated_scores["blue"] = blue_result
         
         # Hesaplanmış skorları sakla
         self._active_scores[match_key]["calculated_scores"] = calculated_scores
@@ -324,7 +308,7 @@ class RealtimeScoreManager:
         }
         
         # SP hesapla
-        sp_result = RankingPointsCalculator.calculate_ranking_points(
+        sp_result = self.get_game(match_key).calculate_ranking_points(
             match_type=match_type,
             red_score=red_score,
             blue_score=blue_score,
@@ -407,6 +391,7 @@ class RealtimeScoreManager:
             del self._connected_clients[match_key]
         if match_key in self._update_callbacks:
             del self._update_callbacks[match_key]
+        self._game_by_key.pop(match_key, None)
     
     def cleanup_all_matches(self, event_id: int) -> None:
         """

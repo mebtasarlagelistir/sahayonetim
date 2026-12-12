@@ -14,7 +14,7 @@ from typing import Dict, Any
 from flask import jsonify, render_template, request
 from flask_socketio import emit, join_room, leave_room
 
-from src.core.scoring import ScoreCalculator
+from src.core.games import get_game_for_event
 
 logger = logging.getLogger(__name__)
 
@@ -28,6 +28,14 @@ _global_preview: Dict[str, Any] = {
     "override_until": None,
     "override_payload": None,
 }
+
+
+def _alliance_totals(datastore, event_id, red_data, blue_data):
+    """Etkinliğin oyununa göre (kırmızı, mavi) toplam skor."""
+    calc = get_game_for_event(datastore, event_id).calculate_match(
+        {"red": red_data or {}, "blue": blue_data or {}}
+    )
+    return calc["red"].get("total_score", 0), calc["blue"].get("total_score", 0)
 
 
 def _get_global_screen_settings(datastore) -> Dict[str, Any]:
@@ -587,21 +595,7 @@ def register_screen_routes(bp, datastore, require_login, require_event_manager, 
                                     
                                     if red_data or blue_data:
                                         try:
-                                            calculator = ScoreCalculator()
-                                            if red_data:
-                                                red_result = calculator.calculate_alliance_score(
-                                                    alliance="red",
-                                                    scoring_data=red_data,
-                                                    opponent_scoring_data=blue_data
-                                                )
-                                                red_score = red_result["total_score"]
-                                            if blue_data:
-                                                blue_result = calculator.calculate_alliance_score(
-                                                    alliance="blue",
-                                                    scoring_data=blue_data,
-                                                    opponent_scoring_data=red_data
-                                                )
-                                                blue_score = blue_result["total_score"]
+                                            red_score, blue_score = _alliance_totals(datastore, event_id, red_data, blue_data)
                                         except Exception as calc_err:
                                             logger.warning(f"Audience skor hesaplama hatası: {str(calc_err)}")
                                     
@@ -698,10 +692,7 @@ def register_screen_routes(bp, datastore, require_login, require_event_manager, 
                                 red_score = blue_score = 0
                                 if red_data or blue_data:
                                     try:
-                                        if red_data:
-                                            red_score = ScoreCalculator().calculate_alliance_score("red", red_data, blue_data).get("total_score", 0)
-                                        if blue_data:
-                                            blue_score = ScoreCalculator().calculate_alliance_score("blue", blue_data, red_data).get("total_score", 0)
+                                        red_score, blue_score = _alliance_totals(datastore, event_id, red_data, blue_data)
                                     except Exception as calc_err:
                                         logger.warning("Audience subscribe skor hesaplama: %s", calc_err)
                                 socketio.emit("scores_update", {
