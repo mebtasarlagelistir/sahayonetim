@@ -72,6 +72,9 @@ class GameDefinition:
     # Sıralama/rapor ekranlarında gösterilecek SP bileşenleri.
     sp_columns: List[Dict[str, str]] = []
 
+    # Sıralama eşitliği kurayla bozulabiliyor mu (kura sonuçları etkinlik verisinde saklanır)
+    uses_lottery: bool = False
+
     # True: toplam skorlar yalnızca sunucuda, kaydedilen puan verisinden hesaplanır
     # (istemcinin gönderdiği toplam kullanılmaz) ve takım durumları maç kaydında saklanır.
     server_authoritative: bool = False
@@ -89,16 +92,29 @@ class GameDefinition:
             "description": self.description,
         }
 
-    def public_schema(self) -> Dict[str, Any]:
-        """Frontend'e giden oyun tanımı (/api/game/schema)."""
+    def client_info(self) -> Dict[str, Any]:
+        """Her sayfaya giden kısa oyun bilgisi (window.GAME_INFO ve şablonlar)."""
         return {
             **self.info(),
             "timings": dict(self.timings),
             "sp_columns": list(self.sp_columns),
+            "server_authoritative": self.server_authoritative,
+            "uses_lottery": self.uses_lottery,
+        }
+
+    def public_schema(self) -> Dict[str, Any]:
+        """Frontend'e giden oyun tanımı (/api/game/schema)."""
+        return {
+            **self.client_info(),
             "tiebreakers": self.tiebreaker_labels(),
             "scoring_schema": self.scoring_schema(),
+            "breakdown_labels": self.breakdown_labels(),
             "constants": self.frontend_constants(),
         }
+
+    def breakdown_labels(self) -> Dict[str, Dict[str, str]]:
+        """calculate_alliance()['breakdown'] anahtarlarının ekranda görünen adları."""
+        return {}
 
     # ---------------------------------------------------------------- puanlama
     def scoring_schema(self) -> Optional[Dict[str, Any]]:
@@ -163,9 +179,6 @@ class GameDefinition:
             m["scoring_data"] = scoring_data
 
     # --------------------------------------------------------------- sıralama
-    # Sıralama eşitliği kurayla bozulabiliyor mu (kura sonuçları etkinlik verisinde saklanır)
-    uses_lottery: bool = False
-
     def rank_teams(
         self,
         qualification_matches: List[Dict[str, Any]],

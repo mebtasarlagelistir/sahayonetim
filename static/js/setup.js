@@ -1169,21 +1169,9 @@ async function initializeSetup() {
   // ardından Etkinlik adımını açıp adı/detayları orada düzenlet (dashboard ile tutarlı).
   const newEventBtn = qs("new_event");
   if (newEventBtn) {
-    newEventBtn.addEventListener("click", async () => {
-      if (newEventBtn.disabled) return;
-      newEventBtn.disabled = true;
-      try {
-        await apiPost("/api/events", { name: "Yeni Etkinlik" });
-        showToast("Yeni etkinlik oluşturuldu. Adı ve detayları aşağıdan düzenleyin.", "success");
-        if (typeof loadEvents === "function") await loadEvents();
-        // Etkinlik adımına geç (ad, kod, tarih, konum buradan girilir)
-        if (typeof loadStep === "function") await loadStep("event");
-        if (typeof checkAllStepStatuses === "function") await checkAllStepStatuses();
-      } catch (err) {
-        showToast(`Hata: ${err.message}`, "error");
-      } finally {
-        newEventBtn.disabled = false;
-      }
+    // Yeni turnuva, oyunun (sezonun) seçildiği sayfada açılır.
+    newEventBtn.addEventListener("click", () => {
+      window.location.href = "/select-event?new=1";
     });
   }
   

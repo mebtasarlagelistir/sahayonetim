@@ -56,6 +56,7 @@ async function loadEvent() {
     if (qs("event_code")) qs("event_code").value = data.code || "";
     originalEventCode = data.code || ""; // Store original code for change detection
     if (qs("season")) qs("season").value = data.season || "";
+    loadGameInfoIntoForm();
     if (qs("start_date")) qs("start_date").value = data.dates?.start || "";
     if (qs("end_date")) qs("end_date").value = data.dates?.end || "";
     if (qs("timezone")) qs("timezone").value = data.dates?.timezone || "Europe/Istanbul";
@@ -273,6 +274,44 @@ function updateMatchCycle() {
 }
 
 /**
+ * Aktif turnuvanın oyununu (ve sezonunu) Etkinlik formunda ve başlıktaki rozetlerde gösterir.
+ * Oyun turnuva açılırken seçilir; burada yalnızca gösterilir.
+ *
+ * API: GET /api/public/event-info
+ */
+async function loadGameInfoIntoForm() {
+  try {
+    const info = await apiGet("/api/public/event-info");
+    if (qs("game_name")) qs("game_name").value = info.game_name || "";
+    if (qs("season") && info.season) qs("season").value = info.season;
+    window.ACTIVE_GAME = { id: info.game, name: info.game_name, season: info.season };
+  } catch (err) {
+    console.warn("Oyun bilgisi yüklenemedi:", err);
+  }
+}
+
+/**
+ * Etkinlik seçicinin yanına aktif turnuvanın oyun rozetini yerleştirir.
+ */
+function renderGameBadge(selector, activeEvent) {
+  if (!selector || !selector.parentElement) return;
+  let badge = document.getElementById("game_badge");
+  if (!badge) {
+    badge = document.createElement("span");
+    badge.id = "game_badge";
+    badge.className = "game-badge";
+    selector.parentElement.insertAdjacentElement("afterend", badge);
+  }
+  if (activeEvent && activeEvent.game_name) {
+    badge.textContent = `${activeEvent.season} · ${activeEvent.game_name}`;
+    badge.title = "Bu turnuvanın oyunu";
+    badge.style.display = "";
+  } else {
+    badge.style.display = "none";
+  }
+}
+
+/**
  * Tüm etkinlikleri yükler ve dropdown'a ekler
  * 
  * API: GET /api/events
@@ -326,7 +365,8 @@ async function loadEvents() {
       console.log(`loadEvents: Etkinlik ${index + 1} işleniyor:`, event);
       const option = document.createElement("option");
       option.value = String(event.id);
-      option.textContent = event.name || `Etkinlik ${event.id}`;
+      const label = event.name || `Etkinlik ${event.id}`;
+      option.textContent = event.game_name ? `${label} (${event.game_name})` : label;
       if (event.active) {
         option.selected = true;
         hasActive = true;
@@ -339,6 +379,8 @@ async function loadEvents() {
     console.log(`loadEvents: Dropdown'daki option sayısı:`, selector.options.length);
     console.log("loadEvents: Dropdown'daki option'lar:", Array.from(selector.options).map(opt => ({ value: opt.value, text: opt.textContent })));
     
+    renderGameBadge(selector, eventsArray.find((event) => event.active));
+
     // Dropdown'ın görünür olduğunu kontrol et
     const computedStyle = window.getComputedStyle(selector);
     console.log("loadEvents: Dropdown görünür mü?", computedStyle.display !== "none" && computedStyle.visibility !== "hidden");

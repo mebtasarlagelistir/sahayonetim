@@ -929,6 +929,7 @@ async function showScoreEditResults() {
   }
   try {
     if (typeof buildMatchResultsPayloadForMatch === "function") {
+      if (window.GameForm && window.GameForm.active) await window.GameForm.refresh();
       const payload = buildMatchResultsPayloadForMatch(scoreEditSelected);
       await apiPost("/api/screens/preview", {
         view: "match",

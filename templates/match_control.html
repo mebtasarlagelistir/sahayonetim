@@ -1,4 +1,5 @@
 <!doctype html>
+{% import "games/_schema_form.html" as gf %}
 <html lang="tr">
   <head>
     <meta charset="utf-8" />
@@ -169,6 +170,11 @@
                 <!-- Takım durumları buraya eklenecek -->
               </div>
 
+              {% if game_schema %}
+              <!-- Oyun şemasından üretilen form ve sunucudan gelen puan dökümü -->
+              {{ gf.scoring_form(game_schema, "blue_") }}
+              {{ gf.breakdown(game_breakdown_labels, active_game.sp_columns, "blue") }}
+              {% else %}
               <!-- Saha Özeti -->
               <div class="field-summary">
                 <div class="field-summary-item">Bent 1: <span id="blue_field_bent1">0</span></div>
@@ -487,6 +493,7 @@
                   <div class="breakdown-item breakdown-total"><span>TOPLAM SKOR:</span> <span id="blue_total_score">0</span></div>
                 </div>
               </div>
+              {% endif %}
             </div>
 
             <!-- Kırmızı İttifak Detaylı Skorlama -->
@@ -501,6 +508,11 @@
                 <!-- Takım durumları buraya eklenecek -->
               </div>
 
+              {% if game_schema %}
+              <!-- Oyun şemasından üretilen form ve sunucudan gelen puan dökümü -->
+              {{ gf.scoring_form(game_schema, "red_") }}
+              {{ gf.breakdown(game_breakdown_labels, active_game.sp_columns, "red") }}
+              {% else %}
               <!-- Saha Özeti -->
               <div class="field-summary">
                 <div class="field-summary-item">Bent 1: <span id="red_field_bent1">0</span></div>
@@ -819,6 +831,7 @@
                   <div class="breakdown-item breakdown-total"><span>TOPLAM SKOR:</span> <span id="red_total_score">0</span></div>
                 </div>
               </div>
+              {% endif %}
             </div>
             </div>
           </div>
@@ -1057,6 +1070,8 @@
        <script src="/static/js/match_control_screens.js"></script>
        <script src="/static/js/match_control_events.js"></script>
        <script src="/static/js/match_control.js"></script>
+       <!-- Şemadan form (sunucu-yetkili oyunlar): yukarıdaki oyuna özgü fonksiyonların yerine geçer -->
+       <script src="/static/js/game_form.js"></script>
        
        <!-- Ödül Töreni Modülü -->
        <script src="/static/js/ceremony.js"></script>

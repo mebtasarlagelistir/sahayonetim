@@ -271,6 +271,25 @@ def create_app() -> Flask:
         strategy="fixed-window"
     )
 
+    @app.context_processor
+    def inject_active_game():
+        """
+        Şablonlara aktif turnuvanın oyununu verir:
+        - active_game: kimlik, ad, sezon, süreler, SP sütunları
+        - game_schema: puan formu şeması (None ise oyunun elle yazılmış formu kullanılır)
+        - game_breakdown_labels: puan dökümü satır adları
+        """
+        from src.core.games import LEGACY_GAME_ID, get_game, get_game_for_event
+        try:
+            game = get_game_for_event(datastore)
+        except Exception:
+            game = get_game(LEGACY_GAME_ID)
+        return {
+            "active_game": game.client_info(),
+            "game_schema": game.scoring_schema(),
+            "game_breakdown_labels": game.breakdown_labels(),
+        }
+
     # Decorator'ları oluştur
     decorators = create_decorators(datastore)
     require_login = decorators["require_login"]
@@ -300,7 +319,7 @@ def create_app() -> Flask:
         import json as _json
 
         game = get_game_for_event(datastore)
-        info = {**game.info(), "timings": dict(game.timings), "sp_columns": list(game.sp_columns)}
+        info = game.client_info()
         body = (
             "/* OTOMATİK ÜRETİLDİ — düzenlemeyin.\n"
             "   Kaynak: src/core/games/ (aktif etkinliğin oyunu: " + game.id + ").\n"
@@ -319,6 +338,42 @@ def create_app() -> Flask:
         """Yazılımın bildiği oyunlar (sezonlar), en yeni önce."""
         from src.core.games import list_games
         return jsonify(list_games())
+
+    @app.post("/api/game/calculate")
+    @require_login
+    def game_calculate_api():
+        """
+        Verilen puan verisinin skorunu, dökümünü ve SP'sini hesaplar; hiçbir şey kaydetmez.
+
+        Maç Kontrol ve Skor Düzenle ekranları dökümü buradan alır; böylece puan
+        kuralları yalnızca oyun paketinde durur.
+
+        Body: {scoring_data: {red, blue, team_statuses}, match_type, red_alliance, blue_alliance}
+        """
+        from src.core.games import get_game_for_event
+        body = request.get_json(silent=True) or {}
+        game = get_game_for_event(datastore)
+        raw = body.get("scoring_data") if isinstance(body.get("scoring_data"), dict) else {}
+        sd = {
+            side: game.sanitize(dict(raw.get(side))) if isinstance(raw.get(side), dict) else {}
+            for side in ("red", "blue")
+        }
+        if isinstance(raw.get("team_statuses"), dict):
+            sd["team_statuses"] = raw["team_statuses"]
+        calc = game.calculate_match(sd)
+        red_total = calc["red"].get("total_score", 0)
+        blue_total = calc["blue"].get("total_score", 0)
+        match_type = str(body.get("match_type") or "qualification")
+        ranking_points = game.calculate_ranking_points(
+            match_type, red_total, blue_total, sd,
+            body.get("red_alliance") or [], body.get("blue_alliance") or [],
+        )
+        return jsonify({
+            "game": game.id,
+            "calculated_scores": calc,
+            "ranking_points": ranking_points,
+            "winner": game.playoff_winner(red_total, blue_total, sd),
+        })
 
     @app.get("/api/game/schema")
     def game_schema_api():
@@ -355,12 +410,25 @@ def create_app() -> Flask:
             return redirect(url_for("login"))
         
         role_lower = role.lower()
-        # Admin ve etkinlik yöneticisi dashboard sayfasına erişebilir
-        if role_lower == "admin" or "etkinlik_yoneticisi" in role_lower or "yonetici" in role_lower:
-            return redirect(url_for("dashboard"))
-        
+        # Admin girişten sonra oyunu ve turnuvayı seçer. Etkinlik yöneticisi ve diğer
+        # roller kendi etkinliklerine bağlıdır; oyunu aktif turnuvadan alırlar.
+        if role_lower == "admin":
+            return redirect(url_for("select_event_page"))
+
         # Diğer kullanıcılar dashboard sayfasında rol bazlı içerik görecek
         return redirect(url_for("dashboard"))
+
+    @app.get("/select-event")
+    @require_login
+    def select_event_page():
+        """
+        Oyun (sezon) ve turnuva seçimi. Yalnızca admin: turnuvalar arasında geçer
+        ya da seçtiği oyunla yeni turnuva açar. Diğer roller dashboard'a döner.
+        """
+        role = datastore.get_user_role(session.get("user")) or ""
+        if role.lower() != "admin":
+            return redirect(url_for("dashboard"))
+        return render_template("select_event.html")
 
     @app.get("/dashboard")
     @require_login
@@ -478,6 +546,23 @@ def create_app() -> Flask:
         except Exception as e:
             return jsonify({"error": str(e)}), 500
 
+    def _login_context() -> dict:
+        """Giriş ekranında gösterilen aktif turnuva ve oyunu döndürür."""
+        from src.core.games import get_game
+        try:
+            event_id = datastore.get_active_event_id()
+            if event_id is None:
+                return {}
+            game = get_game(datastore.get_event_game_id(event_id))
+            return {
+                "active_event_name": (datastore.get_event() or {}).get("name") or "",
+                "active_game_name": game.name,
+                "active_game_season": game.season,
+            }
+        except Exception as exc:
+            logger.warning("Giriş ekranı etkinlik bilgisi okunamadı: %s", exc)
+            return {}
+
     @app.get("/login")
     def login():
         """
@@ -487,7 +572,7 @@ def create_app() -> Flask:
         """
         if session.get("user"):
             return redirect(url_for("index"))
-        return render_template("login.html")
+        return render_template("login.html", **_login_context())
 
     @app.post("/login")
     @limiter.limit(RateLimitConstants.LOGIN_LIMIT)  # Brute force koruması
@@ -503,7 +588,9 @@ def create_app() -> Flask:
         if datastore.authenticate_user(username, password):
             session["user"] = username
             return redirect(url_for("index"))
-        return render_template("login.html", error="Geçersiz kullanıcı adı veya şifre.")
+        return render_template(
+            "login.html", error="Geçersiz kullanıcı adı veya şifre.", **_login_context()
+        )
 
     @app.get("/qr/<token>")
     @limiter.limit(RateLimitConstants.LOGIN_LIMIT)  # Brute force koruması (login ile aynı)
@@ -753,6 +840,8 @@ def create_app() -> Flask:
                 data["season"] = get_game(requested_game).season
                 get_realtime_manager().clear_game_cache()
             merged = _deep_merge(existing, data)
+            # Sezon her zaman oyundan gelir (formdaki alan yalnızca gösterim içindir)
+            merged["season"] = get_game(merged.get("game") or current_game).season
             datastore.save_event(merged)
             return jsonify({"ok": True})
         except Exception as e:

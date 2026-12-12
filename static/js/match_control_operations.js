@@ -415,7 +415,10 @@ async function completeMatch() {
   }
   
   // Detaylı skorlama sisteminden skorları al
-  if (typeof calculateScoreBreakdown === "function") {
+  if (window.GameForm && window.GameForm.active) {
+    // Sunucu-yetkili oyun: onay kutusundaki toplamlar için güncel hesabı bekle
+    await window.GameForm.refresh();
+  } else if (typeof calculateScoreBreakdown === "function") {
     calculateScoreBreakdown();
   }
   const redScore = parseInt(qs("red_total_score")?.textContent || 0);

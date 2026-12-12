@@ -130,21 +130,9 @@ function setupMatchControlEventSwitcher() {
   
   const newEventBtn = qs("new_event");
   if (newEventBtn) {
-    newEventBtn.addEventListener("click", async () => {
-      const name = window.prompt("Etkinlik adı", "Yeni Etkinlik");
-      if (!name) return;
-      try {
-        await apiPost("/api/events", { name });
-        showToast("Yeni etkinlik oluşturuldu", "success");
-        if (typeof loadEvents === "function") await loadEvents();
-        if (typeof updateEventStatus === "function") {
-          const eventData = await apiGet("/api/event");
-          updateEventStatus(eventData);
-        }
-      } catch (err) {
-        console.error("Create event error:", err);
-        showToast(`Hata: ${err.message}`, "error");
-      }
+    // Yeni turnuva, oyunun (sezonun) seçildiği sayfada açılır.
+    newEventBtn.addEventListener("click", () => {
+      window.location.href = "/select-event?new=1";
     });
   }
   
@@ -531,7 +519,10 @@ function setupEventListeners() {
       // Kırmızı kart durumunda uyarı göster
       if (checkbox.checked) {
         const alliance = checkbox.id.includes("blue") ? "Mavi" : "Kırmızı";
-        showToast(`${alliance} ittifakında kırmızı kart verildi - Diskalifiye`, "warning");
+        const effect = (window.GAME_INFO && window.GAME_INFO.server_authoritative)
+          ? "takım bu maçta 0 SP alır, robot durdurulur"
+          : "Diskalifiye";
+        showToast(`${alliance} ittifakında kırmızı kart verildi - ${effect}`, "warning");
       }
     });
   });

@@ -1,4 +1,5 @@
 <!doctype html>
+{% import "games/_schema_form.html" as gf %}
 <html lang="tr">
   <head>
     <meta charset="utf-8" />
@@ -53,7 +54,16 @@
       <div class="card scoring-panel" id="scoring_panel" style="display: none;">
         <h3 id="alliance_title">İttifak Seçilmedi</h3>
         
-        <!-- Kompakt Puanlama Formu -->
+        <!-- Puanlama Formu: oyunun şeması varsa ondan üretilir (Geri Dönüştür);
+             yoksa İstanbul ve Su'nun elle yazılmış formu kullanılır. -->
+        {% if game_schema %}
+        {{ gf.scoring_form(game_schema, "ref_") }}
+        <div class="gf-live-summary" id="ref_live_summary" hidden>
+          <span>OKS <strong id="ref_live_auto">0</strong></span>
+          <span>SKS <strong id="ref_live_teleop">0</strong></span>
+          <span>Toplam <strong id="ref_live_total">0</strong></span>
+        </div>
+        {% else %}
         <div class="referee-scoring-form">
           <div class="scoring-section auto-section">
             <h4>OTONOM (OKS) - İlk 30 Saniye</h4>
@@ -297,6 +307,7 @@
             </div>
           </div>
         </div>
+        {% endif %}
 
         <!-- Kaydet Butonu -->
         <div class="referee-actions">
@@ -321,9 +332,12 @@
     <script src="/static/js/utils.js"></script>
     <script src="/static/js/constants.js"></script>
     <script src="/static/js/endgame_banner.js"></script>
+    <!-- Oyun bilgisi ve puan sabitleri (aktif turnuvanın oyunu) -->
+    <script src="/js/scoring_constants.js"></script>
     <script src="/static/js/network_utils.js"></script>
     <script src="/static/js/users.js"></script>
     <script src="/static/js/dashboard.js"></script>
+    <script src="/static/js/game_form.js"></script>
     <!-- Match Core (diğer modüllerden ÖNCE yüklenmeli) -->
     <script src="/static/js/match_core.js"></script>
     <!-- Referee Panel Modülleri (sıralama önemli) -->

@@ -171,7 +171,8 @@ class GeriDonusturGame(GameDefinition):
                             {"key": "pota_balls", "type": "counter", "label": "Potadaki top", "points": t["pota"],
                              "max": RULES["max_balls"], "limit_by": "ball_allowance"},
                             {"key": "ball_allowance", "type": "computed", "label": "Top hakkı",
-                             "hint": f"Maç boyunca her {RULES['bottles_per_ball']} GDT şişesi = 1 top"},
+                             "hint": f"Maç boyunca her {RULES['bottles_per_ball']} GDT şişesi = 1 top",
+                             "formula": self._ball_formula()},
                         ]},
                         {"title": "Maç sonu", "fields": [
                             {"key": "teleop_park", "type": "per_robot", "label": "Park", "points": t["park"]},
@@ -195,6 +196,25 @@ class GeriDonusturGame(GameDefinition):
                     ],
                 },
             ],
+        }
+
+    @staticmethod
+    def _ball_formula() -> Dict[str, Any]:
+        """Top hakkının tablette anında gösterilmesi için bildirimsel formül (ball_allowance ile aynı)."""
+        formula: Dict[str, Any] = {
+            "sum": ["auto_gdt", "teleop_gdt"],
+            "div": RULES["bottles_per_ball"],
+            "max": RULES["max_balls"],
+        }
+        if OPEN_QUESTIONS["auto_bonus_gives_ball"]:
+            formula["bonus_if"] = {"field": "auto_gdt", "gte": RULES["sp"]["auto_bonus_min"], "add": 1}
+        return formula
+
+    def breakdown_labels(self) -> Dict[str, Dict[str, str]]:
+        return {
+            "autonomous": {"leave": "Alandan ayrılma", "park": "Otonom park", "gdt": "GDT şişesi"},
+            "teleop": {"gdt": "GDT şişesi", "atm": "ATM şişesi", "pota": "Potadaki top", "park": "Park"},
+            "penalties": {key: rule["label"] for key, rule in RULES["penalties"].items()},
         }
 
     def frontend_constants(self) -> Dict[str, Any]:

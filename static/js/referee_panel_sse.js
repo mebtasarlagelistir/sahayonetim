@@ -129,6 +129,12 @@ function startRealtimeUpdates(matchId, matchSource) {
             updateSubmitStatus();
           }
         }
+
+        // Sunucunun hesapladığı ittifak özeti ve uyarılar (şemadan üretilen form)
+        if (window.GameForm && window.GameForm.active && scores && assignedAlliance) {
+          const calc = (scores.calculated_scores || {})[assignedAlliance];
+          if (calc) window.GameForm.showLiveSummary("ref_", calc);
+        }
       } catch (err) {
         console.error("WebSocket scores error:", err);
       }

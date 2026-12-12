@@ -122,6 +122,11 @@ function applyScoringDataToForm(scoringData) {
   if (typeof loadRefereeRobotStatuses === "function") {
     loadRefereeRobotStatuses(scoringData);
   }
+
+  // Şemadan üretilen formda türetilmiş göstergeleri (ör. top hakkı) güncelle
+  if (window.GameForm && window.GameForm.active) {
+    window.GameForm.refreshComputed("ref_");
+  }
 }
 
 /**

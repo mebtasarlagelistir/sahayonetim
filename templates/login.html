@@ -10,6 +10,12 @@
     <main class="login-container">
       <section class="card login-card">
         <h2>Giriş</h2>
+        {% if active_game_name %}
+        <p class="login-event">
+          <strong>{{ active_event_name or "Turnuva adı girilmemiş" }}</strong>
+          {{ active_game_season }} · {{ active_game_name }}
+        </p>
+        {% endif %}
         {% if error %}
         <p class="error">{{ error }}</p>
         {% endif %}

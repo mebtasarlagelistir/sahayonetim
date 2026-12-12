@@ -207,6 +207,7 @@ async function sendMatchResultsToScreens() {
   
   try {
     if (typeof buildMatchResultsPayloadForMatch === "function") {
+      if (window.GameForm && window.GameForm.active) await window.GameForm.refresh();
       const payload = buildMatchResultsPayloadForMatch(currentMatch);
       await apiPost("/api/screens/preview", {
         view: "match",

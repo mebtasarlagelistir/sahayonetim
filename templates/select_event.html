@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MEMSKOR - Oyun ve Turnuva Seçimi</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body data-page="select-event">
+    <header class="header">
+      <div class="header-top">
+        <div class="header-left">
+          <h1>MEMSKOR</h1>
+          <span class="select-event-subtitle">Oyun ve turnuva seçimi</span>
+        </div>
+        <div class="actions">
+          <a href="/dashboard" class="button btn-small">Dashboard</a>
+          <a href="/logout" class="button btn-small">Çıkış</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="select-event-layout">
+      <p class="select-event-intro">
+        Çalışacağınız oyunu ve turnuvayı seçin. Hakem tabletleri, puanlar, sıralama, final maçları,
+        teftiş ve ödüller seçilen turnuvanın oyununa göre gelir. Bütün tabletler ve ekranlar aynı
+        turnuvayı görür.
+      </p>
+      <div id="select_event_games" class="select-event-games">
+        <p class="placeholder">Yükleniyor…</p>
+      </div>
+      <p class="select-event-footer">
+        Başka bir bilgisayarda tutulmuş turnuvayı açmak için
+        <a href="/setup#step-archive">arşivden yükleyin</a>.
+      </p>
+    </main>
+
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/network_utils.js"></script>
+    <script src="/static/js/select_event.js"></script>
+  </body>
+</html>

@@ -1,0 +1,113 @@
+{#
+  Oyun şemasından puan giriş formu ve puan dökümü üretir.
+
+  Şema oyun paketinden gelir (GameDefinition.scoring_schema()); bu dosyada puan
+  değeri ya da kural yoktur. Alan kimlikleri "<önek><anahtar>" biçimindedir
+  (hakem tableti: ref_, Maç Kontrol: red_/blue_, baş hakem: head_red_/head_blue_);
+  mevcut toplama/uygulama kodu kimlikten öneki atarak anahtarı bulur.
+
+  Kullanım:
+    {% import "games/_schema_form.html" as gf %}
+    {{ gf.scoring_form(game_schema, "ref_") }}
+    {{ gf.breakdown(game_breakdown_labels, active_game.sp_columns, "red") }}
+#}
+
+{% macro points_tag(field) -%}
+  {%- if field.points -%}
+    <span class="gf-points{% if field.to_opponent %} gf-points-opponent{% endif %}">
+      {%- if field.to_opponent %}karşıya {% endif %}+{{ field.points }}
+    </span>
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro scoring_form(schema, prefix) %}
+<div class="game-form referee-scoring-form" data-game-form data-prefix="{{ prefix }}">
+  {% for section in schema.sections %}
+  <div class="scoring-section {{ section.css }}" data-section="{{ section.id }}">
+    <h4 class="section-title">{{ section.title }}</h4>
+    {% for group in section.groups %}
+    <div class="scoring-group gf-group">
+      <div class="group-header">{{ group.title }}</div>
+      {% for field in group.fields %}
+        {% if field.type == "per_robot" %}
+        <div class="gf-field gf-robots{% if field.warn %} gf-warn{% endif %}">
+          <div class="gf-label">{{ field.label }} {{ points_tag(field) }}</div>
+          <div class="robot-checkbox-grid">
+            {% for i in range(1, schema.robots_per_alliance + 1) %}
+            <label class="robot-checkbox">
+              <input type="checkbox" id="{{ prefix }}{{ field.key }}_r{{ i }}" data-points="{{ field.points or 0 }}" data-game-field="{{ field.key }}_r{{ i }}" />
+              <span data-robot-label="{{ i }}">Robot {{ i }}</span>
+            </label>
+            {% endfor %}
+          </div>
+          {% if field.hint %}<div class="gf-hint">{{ field.hint }}</div>{% endif %}
+        </div>
+        {% elif field.type == "counter" %}
+        <div class="gf-field gf-counter{% if field.to_opponent %} gf-opponent{% endif %}">
+          <div class="score-control-compact">
+            <span class="score-label-compact gf-label">{{ field.label }} {{ points_tag(field) }}</span>
+            <button type="button" class="btn-score-minus" data-field="{{ prefix }}{{ field.key }}" data-points="{{ field.points or 0 }}" aria-label="{{ field.label }} azalt">−</button>
+            <input type="number" inputmode="numeric" id="{{ prefix }}{{ field.key }}" value="0" min="0"{% if field.max is defined %} max="{{ field.max }}"{% endif %}{% if field.limit_by %} data-limit-by="{{ field.limit_by }}"{% endif %} data-points="{{ field.points or 0 }}" data-game-field="{{ field.key }}" class="score-field-compact" aria-label="{{ field.label }}" />
+            <button type="button" class="btn-score-plus" data-field="{{ prefix }}{{ field.key }}" data-points="{{ field.points or 0 }}" aria-label="{{ field.label }} artır">+</button>
+          </div>
+          {% if field.hint %}<div class="gf-hint">{{ field.hint }}</div>{% endif %}
+        </div>
+        {% elif field.type == "computed" %}
+        <div class="gf-field gf-computed" data-computed="{{ field.key }}" data-formula='{{ (field.formula or {}) | tojson }}'>
+          <span class="gf-label">{{ field.label }}</span>
+          <output class="gf-computed-value" id="{{ prefix }}computed_{{ field.key }}">0</output>
+          {% if field.hint %}<div class="gf-hint">{{ field.hint }}</div>{% endif %}
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+  <div class="gf-warnings" data-game-warnings hidden></div>
+</div>
+{% endmacro %}
+
+{# Maç Kontrol puan dökümü. Değerleri static/js/game_form.js sunucu hesabından doldurur. #}
+{% macro breakdown(labels, sp_columns, alliance) %}
+<div class="score-breakdown" data-game-breakdown="{{ alliance }}">
+  <div class="breakdown-header">Puan Dökümü</div>
+  <div class="breakdown-list" id="{{ alliance }}_score_breakdown">
+    <div class="breakdown-section">
+      <div class="breakdown-item breakdown-subheader"><span>OTONOM (OKS)</span></div>
+      {% for key, label in (labels.autonomous or {}).items() %}
+      <div class="breakdown-item"><span>{{ label }}:</span> <span id="{{ alliance }}_bd_autonomous_{{ key }}">0</span></div>
+      {% endfor %}
+      <div class="breakdown-item breakdown-subtotal"><span>OTONOM TOPLAM:</span> <span id="{{ alliance }}_auto_total">0</span></div>
+    </div>
+    <div class="breakdown-section">
+      <div class="breakdown-item breakdown-subheader"><span>SÜRÜCÜ KONTROLLÜ (SKS)</span></div>
+      {% for key, label in (labels.teleop or {}).items() %}
+      <div class="breakdown-item"><span>{{ label }}:</span> <span id="{{ alliance }}_bd_teleop_{{ key }}">0</span></div>
+      {% endfor %}
+      <div class="breakdown-item breakdown-subtotal"><span>SKS TOPLAM:</span> <span id="{{ alliance }}_teleop_total">0</span></div>
+    </div>
+    <div class="breakdown-section">
+      <div class="breakdown-item breakdown-subheader"><span>KARŞIDAN GELEN</span></div>
+      <div class="breakdown-item"><span>Rakibin cezalarından:</span> <span id="{{ alliance }}_received_penalties">0</span></div>
+      <div class="breakdown-item"><span>Rakibin getirdiği şişelerden:</span> <span id="{{ alliance }}_received_actions">0</span></div>
+    </div>
+    <div class="breakdown-section">
+      <div class="breakdown-item breakdown-subheader"><span>VERDİĞİ CEZA (karşıya yazılır)</span></div>
+      {% for key, label in (labels.penalties or {}).items() %}
+      <div class="breakdown-item"><span>{{ label }}:</span> <span id="{{ alliance }}_bd_penalties_{{ key }}">0</span></div>
+      {% endfor %}
+      <div class="breakdown-item breakdown-subtotal"><span>CEZA TOPLAM:</span> <span id="{{ alliance }}_penalty_total">0</span></div>
+    </div>
+    <div class="breakdown-section">
+      <div class="breakdown-item breakdown-subheader"><span>SIRALAMA PUANI (SP)</span></div>
+      {% for col in sp_columns %}
+      <div class="breakdown-item"><span>{{ col.label }}:</span> <span id="{{ alliance }}_ranking_{{ col.id }}">0</span></div>
+      {% endfor %}
+      <div class="breakdown-item breakdown-subtotal"><span>SP TOPLAM:</span> <span id="{{ alliance }}_ranking_total">0</span></div>
+      <div class="breakdown-item gf-sp-note" id="{{ alliance }}_ranking_note" hidden></div>
+    </div>
+    <div class="breakdown-item breakdown-total"><span>TOPLAM SKOR:</span> <span id="{{ alliance }}_total_score">0</span></div>
+  </div>
+</div>
+{% endmacro %}

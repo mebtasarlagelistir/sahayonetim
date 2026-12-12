@@ -6359,3 +6359,316 @@ body[data-referee-mode="blue"] #active_match_card {
     -webkit-tap-highlight-color: transparent;
   }
 }
+
+/* ==========================================================================
+   Oyun ve turnuva seçimi (/select-event) + oyun rozeti
+   ========================================================================== */
+.select-event-subtitle {
+  color: #5a6272;
+  font-size: 14px;
+}
+
+.select-event-layout {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+}
+
+.select-event-intro,
+.select-event-footer {
+  color: #5a6272;
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0 0 16px;
+}
+
+.select-event-footer {
+  margin-top: 8px;
+}
+
+.select-event-game.is-current {
+  border-color: #3f51b5;
+  box-shadow: 0 0 0 1px #3f51b5;
+}
+
+.select-event-game-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.select-event-game-head h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.select-event-season {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: #3f51b5;
+}
+
+.select-event-current-badge,
+.select-event-active-badge,
+.game-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.select-event-current-badge,
+.game-badge {
+  background: #e8eaf6;
+  color: #283593;
+}
+
+.select-event-active-badge {
+  background: #e6f4ea;
+  color: #1e6b34;
+}
+
+.select-event-game-desc {
+  color: #5a6272;
+  font-size: 13px;
+  margin: 6px 0 12px;
+}
+
+.select-event-list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  border-top: 1px solid #e1e4ee;
+}
+
+.select-event-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 4px;
+  border-bottom: 1px solid #e1e4ee;
+}
+
+.select-event-row.is-active {
+  background: #f6f8ff;
+}
+
+.select-event-row-main {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.select-event-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.select-event-dates {
+  color: #5a6272;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.select-event-row button {
+  flex-shrink: 0;
+}
+
+button.select-event-secondary {
+  background: #ffffff;
+  color: #3f51b5;
+  border: 1px solid #3f51b5;
+}
+
+button.select-event-secondary:hover {
+  background: #e8eaf6;
+}
+
+.select-event-new {
+  display: flex;
+  gap: 8px;
+}
+
+.select-event-new input {
+  flex: 1;
+  min-width: 0;
+}
+
+.login-event {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border: 1px solid #e1e4ee;
+  border-radius: 6px;
+  background: #fafbff;
+  font-size: 13px;
+  color: #5a6272;
+}
+
+.login-event strong {
+  display: block;
+  color: #1f2328;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.game-badge {
+  margin-left: 4px;
+}
+
+@media (max-width: 560px) {
+  .select-event-row,
+  .select-event-new {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* ==========================================================================
+   Şemadan üretilen puan formu (templates/games/_schema_form.html)
+   ========================================================================== */
+.game-form .gf-group {
+  margin-bottom: 14px;
+}
+
+.game-form .gf-field {
+  margin-bottom: 10px;
+}
+
+.game-form .gf-field:last-child {
+  margin-bottom: 0;
+}
+
+.game-form .gf-label {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1f2328;
+  line-height: 1.3;
+}
+
+.game-form .gf-robots > .gf-label {
+  margin-bottom: 8px;
+}
+
+.game-form .score-control-compact .gf-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.game-form .score-field-compact {
+  width: 72px;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.game-form .btn-score-plus,
+.game-form .btn-score-minus {
+  flex-shrink: 0;
+}
+
+.gf-points {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 7px;
+  border-radius: 10px;
+  background: #e6f4ea;
+  color: #1e6b34;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.gf-points.gf-points-opponent {
+  background: #fdecea;
+  color: #a12a22;
+}
+
+.gf-hint {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #5a6272;
+}
+
+.gf-warn .robot-checkbox input[type="checkbox"] {
+  accent-color: #d14343;
+}
+
+.gf-warn .robot-checkbox input[type="checkbox"]:checked + span {
+  color: #b3261e;
+}
+
+.gf-computed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+}
+
+.gf-computed .gf-hint {
+  flex-basis: 100%;
+  margin-top: 0;
+}
+
+.gf-computed-value {
+  font-size: 26px;
+  font-weight: 800;
+  color: #283593;
+  font-variant-numeric: tabular-nums;
+}
+
+.gf-over-limit .score-field-compact {
+  border-color: #d14343;
+  background: #fff5f5;
+}
+
+.gf-warnings {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #f5c2bf;
+  background: #fdecea;
+  color: #8a1c16;
+  font-size: 13px;
+}
+
+.gf-warnings p {
+  margin: 0 0 4px;
+}
+
+.gf-warnings p:last-child {
+  margin-bottom: 0;
+}
+
+.gf-live-summary {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  justify-content: space-around;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #1f2328;
+  color: #ffffff;
+  font-size: 14px;
+}
+
+.gf-live-summary strong {
+  margin-left: 4px;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.gf-sp-note {
+  color: #a12a22;
+  font-size: 12px;
+}

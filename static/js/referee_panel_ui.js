@@ -49,6 +49,10 @@ async function loadMatchForReferee() {
     if (teamsEl) {
       const teamList = assignedAlliance === "red" ? currentMatch.red_alliance : currentMatch.blue_alliance;
       teamsEl.textContent = `Takımlar: ${(teamList || []).join(", ") || "-"}`;
+      // Şemadan üretilen formda "Robot 1/2" yerine takım numaraları görünsün
+      if (window.GameForm && window.GameForm.active) {
+        window.GameForm.setTeams("ref_", teamList || []);
+      }
     }
     
     // Puanlama panelini göster

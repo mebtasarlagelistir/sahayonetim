@@ -343,23 +343,9 @@ function setupEventSwitcher() {
   console.log("dashboard.js: new_event butonu bulundu mu?", !!newEventBtn);
   if (newEventBtn) {
     console.log("dashboard.js: new_event butonuna click listener ekleniyor...");
-    newEventBtn.addEventListener("click", async () => {
-      console.log("dashboard.js: new_event butonuna tıklandı");
-      // Çift tıklamayı engelle
-      if (newEventBtn.disabled) return;
-      newEventBtn.disabled = true;
-      try {
-        // Etkinliği varsayılan adla oluştur; backend otomatik aktif yapar.
-        // Detaylı kurulum (ad, kod, tarih, konum) Kurulum sayfasında yapılır.
-        await apiPost("/api/events", { name: "Yeni Etkinlik" });
-        showToast("Yeni etkinlik oluşturuldu, kuruluma yönlendiriliyorsunuz...", "success");
-        // Yeni etkinliği kurmak için Kurulum sayfasının Etkinlik adımına git
-        window.location.href = "/setup#step-event";
-      } catch (err) {
-        console.error("Create event error:", err);
-        showToast(`Hata: ${err.message}`, "error");
-        newEventBtn.disabled = false;
-      }
+    // Yeni turnuva, oyunun (sezonun) seçildiği sayfada açılır.
+    newEventBtn.addEventListener("click", () => {
+      window.location.href = "/select-event?new=1";
     });
   }
 
