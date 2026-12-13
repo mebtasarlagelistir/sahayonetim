@@ -88,9 +88,22 @@ def test_auto_bonus_ball_is_open_question_default_off(game):
     assert game.ball_allowance(5, auto_gdt=5) == 1
 
 
-def test_pota_over_allowance_warns(game):
+def test_pota_over_allowance_is_not_scored(game):
+    """Kılavuz 2.4.1.2: hatalı sokulan topla kazanılan pota puanı sayılmaz."""
+    # 4 şişe → top hakkı 0: potadaki top puan getirmez, uyarı çıkar
     s = score(game, {"teleop_gdt": 4, "pota_balls": 1})["red"]
     assert any("top hakkı" in w for w in s["extras"]["warnings"])
+    assert s["breakdown"]["teleop"]["pota"] == 0 and s["total_score"] == 8
+    assert (s["extras"]["pota_balls_counted"], s["extras"]["pota_balls_excess"]) == (0, 1)
+    # 12 şişe → 2 top hakkı; potada 5 top: yalnız 2'si sayılır
+    s = score(game, {"auto_gdt": 2, "teleop_gdt": 10, "pota_balls": 5})["red"]
+    assert s["breakdown"]["teleop"]["pota"] == 20 and s["extras"]["pota_points"] == 20
+    assert (s["extras"]["pota_balls_counted"], s["extras"]["pota_balls_excess"]) == (2, 3)
+    assert s["total_score"] == 8 + 20 + 20
+    # Hak sınırında kesinti ve uyarı yok
+    s = score(game, {"teleop_gdt": 10, "pota_balls": 2})["red"]
+    assert s["breakdown"]["teleop"]["pota"] == 20 and s["extras"]["pota_balls_excess"] == 0
+    assert not any("top hakkı" in w for w in s["extras"]["warnings"])
 
 
 def test_sanitize_limits(game):
@@ -233,8 +246,10 @@ def test_playoff_tiebreak(game):
     sd3 = {"red": {"auto_gdt": 1}, "blue": {"teleop_gdt": 2}}
     assert game.playoff_winner(4, 4, sd3) == "red"
     # OKS eşit → pota puanı yüksek olan
-    sd4 = {"red": {"pota_balls": 1}, "blue": {"teleop_gdt": 5}}
-    assert game.playoff_winner(10, 10, sd4) == "red"
+    sd4 = {"red": {"teleop_gdt": 5, "pota_balls": 1}, "blue": {"teleop_gdt": 10}}
+    c4 = game.calculate_match(sd4)
+    assert c4["red"]["total_score"] == c4["blue"]["total_score"] == 20
+    assert game.playoff_winner(20, 20, sd4) == "red"
     # Hepsi eşit → tekrar
     assert game.playoff_winner(15, 15, sd) is None
 

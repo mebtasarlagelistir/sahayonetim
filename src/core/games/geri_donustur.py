@@ -176,7 +176,8 @@ class GeriDonusturGame(GameDefinition):
                         ]},
                         {"title": "İleri dönüşüm", "fields": [
                             {"key": "pota_balls", "type": "counter", "label": "Potadaki top", "points": t["pota"],
-                             "max": RULES["max_balls"], "limit_by": "ball_allowance"},
+                             "max": RULES["max_balls"], "limit_by": "ball_allowance",
+                             "hint": "Top hakkını aşan topun puanı sayılmaz"},
                             {"key": "ball_allowance", "type": "computed", "label": "Top hakkı",
                              "hint": f"Maç boyunca her {RULES['bottles_per_ball']} GDT şişesi = 1 top",
                              "formula": self._ball_formula()},
@@ -260,7 +261,11 @@ class GeriDonusturGame(GameDefinition):
             warnings.append(f"GDT şişesi toplamı {total_gdt}; bir ittifakın en fazla {RULES['max_bottles']} şişesi var.")
         allowance = self.ball_allowance(total_gdt, d["auto_gdt"])
         if d["pota_balls"] > allowance:
-            warnings.append(f"Potada {d['pota_balls']} top var, top hakkı {allowance}. Fazla sürülen top kuralını kontrol edin.")
+            excess = d["pota_balls"] - allowance
+            warnings.append(
+                f"Potada {d['pota_balls']} top var, top hakkı {allowance}. Hakkı aşan {excess} topun pota puanı "
+                f"sayılmadı. Hatalı top besleme cezasını (sarı kart ihlali, +5) ayrıca işaretleyin."
+            )
         for i in ROBOTS:
             if d[f"auto_park_r{i}"] and not d[f"auto_leave_r{i}"]:
                 warnings.append(f"R{i} otonom park işaretli ama alandan ayrılma işaretli değil; park puanı verilmez.")
@@ -286,10 +291,15 @@ class GeriDonusturGame(GameDefinition):
             "park": park_robots * a["park"],
             "gdt": o["auto_gdt"] * a["gdt"],
         }
+        # Kılavuz 2.4.1.2: hatalı sokulan topla kazanılan pota puanı sayılmaz. Potadaki
+        # toplardan yalnızca top hakkı kadarı puan getirir (girilen sayı olduğu gibi saklanır).
+        total_gdt = o["auto_gdt"] + o["teleop_gdt"]
+        allowance = self.ball_allowance(total_gdt, o["auto_gdt"])
+        pota_counted = min(o["pota_balls"], allowance)
         teleop = {
             "gdt": o["teleop_gdt"] * t["gdt"],
             "atm": o["atm_bottles"] * t["atm"],
-            "pota": o["pota_balls"] * t["pota"],
+            "pota": pota_counted * t["pota"],
             "park": sum(1 for i in ROBOTS if o[f"teleop_park_r{i}"]) * t["park"],
         }
         penalties_given = {k: o[k] * r["points"] for k, r in RULES["penalties"].items()}
@@ -299,7 +309,6 @@ class GeriDonusturGame(GameDefinition):
         auto_total = sum(auto.values())
         teleop_total = sum(teleop.values())
         total = auto_total + teleop_total + received_from_penalties + received_from_opponent
-        total_gdt = o["auto_gdt"] + o["teleop_gdt"]
 
         return {
             "autonomous_total": auto_total,
@@ -316,7 +325,9 @@ class GeriDonusturGame(GameDefinition):
             },
             "extras": {
                 "total_gdt": total_gdt,
-                "ball_allowance": self.ball_allowance(total_gdt, o["auto_gdt"]),
+                "ball_allowance": allowance,
+                "pota_balls_counted": pota_counted,
+                "pota_balls_excess": o["pota_balls"] - pota_counted,
                 "pota_points": teleop["pota"],
                 "score_without_penalties": total - received_from_penalties,
                 "red_cards": [i for i in ROBOTS if o[f"red_card_r{i}"]],
