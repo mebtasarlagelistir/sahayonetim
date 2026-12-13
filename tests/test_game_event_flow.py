@@ -69,7 +69,7 @@ def _qual(ds, event_id, number, red, blue):
 READY = {"red": {"r1": "ready", "r2": "ready"}, "blue": {"r1": "ready", "r2": "ready"}}
 
 
-def _play(client, match_id, red, blue, statuses=None, complete_body=None):
+def _play(client, match_id, red, blue, statuses=None, complete_body=None, approve=True, expect_status=None):
     statuses = statuses or READY
     r = client.post("/api/match-control/start", json={
         "match_id": match_id, "match_source": "schedule", "team_statuses": statuses,
@@ -80,9 +80,21 @@ def _play(client, match_id, red, blue, statuses=None, complete_body=None):
             "match_id": match_id, "alliance": alliance, "scoring_data": data, "match_source": "schedule",
         })
         assert r.status_code == 200, r.get_data(as_text=True)
+    if approve:
+        # Hakemler girişi bitirir, Baş Hakem onaylar (onaysız resmi maç tamamlanmaz)
+        for alliance in ("red", "blue"):
+            r = client.post("/api/referee/submit", json={
+                "match_id": match_id, "alliance": alliance, "match_source": "schedule",
+            })
+            assert r.status_code == 200, r.get_data(as_text=True)
+        r = client.post("/api/referee/approve", json={"match_id": match_id, "match_source": "schedule"})
+        assert r.status_code == 200, r.get_data(as_text=True)
     body = {"match_id": match_id, "match_source": "schedule", "team_statuses": statuses}
     body.update(complete_body or {})
     r = client.post("/api/match-control/complete", json=body)
+    if expect_status is not None:
+        assert r.status_code == expect_status, r.get_data(as_text=True)
+        return r.get_json()
     assert r.status_code == 200, r.get_data(as_text=True)
     return r.get_json()
 
@@ -411,3 +423,39 @@ def test_results_preview_survives_screen_heartbeat():
     client.post("/api/screens/preview", json={"view": "match", "mode": "live"})
     client.post("/api/screens/heartbeat", json={"screen_id": sid, "view": "match"})
     assert client.get(f"/api/screens/view?screen_id={sid}").get_json()["preview_payload"] is None
+
+
+# ------------------------------------------------------------------ Baş Hakem onayı kapısı
+def test_complete_requires_head_referee_approval():
+    app, ds = _build_app_on_temp_db()
+    client = _client(app)
+    ev = _new_event(client, "GD Onay", GD)
+    _teams(ds, 4)
+    mid = _qual(ds, ev["id"], 1, ["100", "101"], ["102", "103"])
+    red, blue = {"teleop_gdt": 5}, {"teleop_gdt": 1}
+
+    # Onay yok, gerekçe yok → maç tamamlanmaz
+    body = _play(client, mid, red, blue, approve=False, expect_status=409)
+    assert body["approval_required"] is True
+    assert _match(ds, ev["id"], mid)["status"] != "completed"
+
+    check = client.get(f"/api/match-control/approval-check?match_id={mid}&match_source=schedule").get_json()
+    assert check == {"required": True, "approved": False, "red_submitted": False, "blue_submitted": False}
+
+    # Baş Hakem kararıyla, gerekçe yazılarak tamamlanır; gerekçe maç kaydında kalır
+    r = client.post("/api/match-control/complete", json={
+        "match_id": mid, "match_source": "schedule", "team_statuses": READY,
+        "approval_override_reason": "Mavi tablet bozuldu",
+    })
+    assert r.status_code == 200, r.get_data(as_text=True)
+    m = _match(ds, ev["id"], mid)
+    assert (m["status"], m["red_score"], m["blue_score"]) == ("completed", 10, 2)
+    override = m["scoring_data"]["referee_meta"]["head"]["approval_override"]
+    assert override["reason"] == "Mavi tablet bozuldu" and override["user"] == "admin"
+
+    # Onaylı maçta gerekçe istenmez
+    mid2 = _qual(ds, ev["id"], 2, ["100", "102"], ["101", "103"])
+    _play(client, mid2, red, blue)
+    m2 = _match(ds, ev["id"], mid2)
+    assert m2["status"] == "completed"
+    assert "approval_override" not in m2["scoring_data"]["referee_meta"]["head"]

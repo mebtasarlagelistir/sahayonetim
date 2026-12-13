@@ -1760,6 +1760,50 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
     # - /api/match-control/score/realtime/<match_id> - KALDIRILDI
     # - /api/public/match/realtime - KALDIRILDI
     
+    def _head_approval_state(event_id, match_info, match_source, match_key):
+        """
+        Baş Hakem onayı durumu: (gerekli mi, onaylandı mı, hakem meta verisi).
+        Onay yalnız resmi maçlarda ve oyun tanımı istiyorsa gerekir.
+        """
+        game = get_game_for_event(datastore, event_id)
+        required = match_source != "practice" and bool(getattr(game, "requires_head_approval", False))
+        stored = (match_info or {}).get("scoring_data")
+        meta = dict((stored if isinstance(stored, dict) else {}).get("referee_meta") or {})
+        live = get_realtime_manager().get_current_scores(match_key) or {}
+        if isinstance(live.get("referee_meta"), dict):
+            meta.update(live["referee_meta"])
+        head = meta.get("head") if isinstance(meta.get("head"), dict) else {}
+        return required, head.get("approved") is True, meta
+
+    @bp.route("/api/match-control/approval-check")
+    @require_login
+    @require_event_manager
+    def approval_check():
+        """Maç tamamlanmadan önce Baş Hakem onayının gerekip gerekmediğini ve verilip verilmediğini döndürür."""
+        event_id = datastore.get_active_event_id()
+        if not event_id:
+            return jsonify({"error": "Aktif etkinlik yok"}), 400
+        match_source = _normalize_match_source(request.args.get("match_source"))
+        try:
+            match_id = int(request.args.get("match_id"))
+        except (TypeError, ValueError):
+            return jsonify({"error": "match_id gerekli"}), 400
+        if match_source == "practice":
+            matches = datastore.get_practice_matches(event_id=event_id)
+        else:
+            matches = datastore.get_match_schedule(event_id=event_id)
+        match_info = next((m for m in matches if m["id"] == match_id), None)
+        if not match_info:
+            return jsonify({"error": "Maç bulunamadı"}), 404
+        required, approved, meta = _head_approval_state(
+            event_id, match_info, match_source, _build_match_key(event_id, match_id, match_source))
+        return jsonify({
+            "required": required,
+            "approved": approved,
+            "red_submitted": bool((meta.get("red") or {}).get("submitted")),
+            "blue_submitted": bool((meta.get("blue") or {}).get("submitted")),
+        })
+
     @bp.route("/api/match-control/complete", methods=["POST"])
     @require_login
     @require_event_manager
@@ -1803,6 +1847,28 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
             # SP kaydedilen nihai skordan hesaplanır; bellekteki canlı durumdan değil.
             match_key = _build_match_key(event_id, match_id, match_source)
             realtime_manager = get_realtime_manager()
+
+            # Baş Hakem onayı kapısı: onaysız resmi maç yalnız gerekçe yazılarak tamamlanır.
+            if match_info is not None:
+                required, approved, meta = _head_approval_state(event_id, match_info, match_source, match_key)
+                if required and not approved:
+                    reason = str(data.get("approval_override_reason") or "").strip()
+                    if len(reason) < 5:
+                        logger.warning("Maç tamamlama engellendi (Baş Hakem onayı yok): match_id=%s", match_id)
+                        return jsonify({
+                            "error": "Baş Hakem maçı onaylamadı. Onaysız tamamlamak için gerekçe yazılmalı.",
+                            "approval_required": True,
+                        }), 409
+                    from datetime import datetime
+                    head = dict(meta.get("head") or {})
+                    head["approval_override"] = {
+                        "reason": reason[:500],
+                        "user": session.get("user", "?"),
+                        "at": datetime.now().isoformat(timespec="seconds"),
+                    }
+                    realtime_manager.update_referee_meta(match_key, {"head": head})
+                    logger.warning("Maç Baş Hakem onayı olmadan tamamlanıyor: match_id=%s gerekçe=%s", match_id, reason)
+
             update_data = {"status": "completed"}
             update_data.update(_finalize_match_fields(
                 event_id,

@@ -79,6 +79,10 @@ class GameDefinition:
     # (istemcinin gönderdiği toplam kullanılmaz) ve takım durumları maç kaydında saklanır.
     server_authoritative: bool = False
 
+    # True: resmi maç, Baş Hakem puanlama yazılımında onaylamadan tamamlanamaz
+    # (tablet arızası gibi durumda gerekçe yazılarak aşılır; gerekçe maç kaydında saklanır).
+    requires_head_approval: bool = False
+
     # True: maç başında "Robot Yok" işaretlenen takım yedek (surrogate) sayılır ve o maç
     # sıralamasına hiç girmez. False: maç oynanmış sayılır, SP'yi oyun kuralı belirler.
     no_show_is_surrogate: bool = False

@@ -489,6 +489,32 @@ async function completeMatch() {
     teamStatuses = collectTeamStatuses();
   }
   
+  // Baş Hakem onayı kapısı: onay yoksa maç yalnız gerekçe yazılarak tamamlanır.
+  let approvalOverrideReason = "";
+  try {
+    const check = await apiGet("/api/match-control/approval-check", {
+      match_id: currentMatch.id,
+      match_source: currentMatch.source || "schedule"
+    });
+    if (check && check.required && !check.approved) {
+      const waiting = [];
+      if (!check.red_submitted) waiting.push("kırmızı hakem girişini bitirmedi");
+      if (!check.blue_submitted) waiting.push("mavi hakem girişini bitirmedi");
+      const reason = window.prompt(
+        "Baş Hakem bu maçı henüz onaylamadı" + (waiting.length ? " (" + waiting.join(", ") + ")" : "") + ".\n\n" +
+        "Maç, Baş Hakem onayından sonra tamamlanır. Tablet arızası gibi bir durumda Baş Hakem kararıyla " +
+        "onaysız tamamlamak için gerekçeyi yazın (vazgeçmek için İptal):", "");
+      if (reason === null) return;
+      if (reason.trim().length < 5) {
+        showToast("Gerekçe yazılmadı; maç tamamlanmadı", "warning");
+        return;
+      }
+      approvalOverrideReason = reason.trim();
+    }
+  } catch (err) {
+    console.warn("Baş Hakem onayı denetlenemedi:", err);
+  }
+
   if (!confirm(`Maçı tamamlamak istediğinizden emin misiniz?\nKırmızı: ${redScore} - Mavi: ${blueScore}`)) {
     return;
   }
@@ -505,7 +531,8 @@ async function completeMatch() {
       blue_score: blueScore,
       match_source: currentMatch.source || "schedule",
       scoring_data: scoringData,
-      team_statuses: teamStatuses
+      team_statuses: teamStatuses,
+      approval_override_reason: approvalOverrideReason
     });
     
     // Backend'den dönen güncel maç bilgisini kullan
@@ -647,7 +674,7 @@ async function completeMatch() {
 
   } catch (err) {
     console.error("Complete match error:", err);
-    showToast("Maç tamamlanırken hata oluştu", "error");
+    showToast((err && err.message && !/^HTTP /.test(err.message)) ? err.message : "Maç tamamlanırken hata oluştu", "error");
   } finally {
     // Buton loading state'i kaldır
     if (btnComplete && typeof setButtonLoading === "function") {
