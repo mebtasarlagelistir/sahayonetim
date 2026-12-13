@@ -324,7 +324,7 @@ def main() -> None:
     # --- 2. Etkinlik + aktif ---
     log("2. Etkinlik oluşturuluyor ve aktif yapılıyor...")
     event_name = f"Test 27 Takım {datetime.now().strftime('%Y-%m-%d %H:%M')}"
-    r = session.post(BASE_URL + "/api/events", json={"name": event_name, "code": "T27", "season": "2025-2026"}, timeout=10)
+    r = session.post(BASE_URL + "/api/events", json={"name": event_name, "code": "T27", "season": "2025-2026", "game": "istanbul_su_2025"}, timeout=10)
     if r.status_code not in (200, 201):
         log(f"Etkinlik oluşturulamadı: {r.status_code}", ok=False)
         return

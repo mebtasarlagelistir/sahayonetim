@@ -134,7 +134,7 @@ def main() -> None:
     event_name = f"Test Etkinlik {datetime.now().strftime('%Y-%m-%d %H:%M')}"
     r = session.post(
         BASE_URL + "/api/events",
-        json={"name": event_name, "code": "TST", "season": "2025-2026"},
+        json={"name": event_name, "code": "TST", "season": "2025-2026", "game": "istanbul_su_2025"},
         timeout=10,
     )
     if r.status_code not in (200, 201):

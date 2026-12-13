@@ -215,6 +215,9 @@ def register_screen_routes(bp, datastore, require_login, require_event_manager, 
             "follow_global": follow_global,
             "override_view": existing.get("override_view"),
             "override_until": existing.get("override_until"),
+            # Önizleme/sonuç içeriği de korunmalı; yoksa bir sonraki heartbeat'te (5 sn)
+            # içerik düşer ve seyirci ekranı sonucu süresi dolmadan kapatır.
+            "override_payload": existing.get("override_payload"),
             "overlay_enabled": bool(data.get("overlay_enabled", False)),
             "last_seen": time.time(),
             "user_agent": request.headers.get("User-Agent", ""),

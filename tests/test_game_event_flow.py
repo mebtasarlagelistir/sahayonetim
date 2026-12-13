@@ -390,3 +390,24 @@ def test_ranking_lottery_is_drawn_once_and_kept():
     # Eski oyunda kura yok
     _new_event(client, "IS Kura", IS)
     assert client.post("/api/match-schedule/rankings/lottery", json={}).status_code == 400
+
+
+def test_results_preview_survives_screen_heartbeat():
+    """Seyirci ekranı heartbeat'i (5 sn) sonuç önizlemesinin içeriğini düşürmemeli."""
+    app, ds = _build_app_on_temp_db()
+    client = _client(app)
+    _new_event(client, "GD Ekran", GD)
+    sid = "screen_test_hb"
+    assert client.post("/api/screens/heartbeat", json={"screen_id": sid, "view": "match"}).status_code == 200
+    payload = {"type": "results", "match": {"match_number": 1, "match_type": "final"},
+               "results": {"red_score": 20, "blue_score": 20, "decided_by_rule": True, "winner_side": "blue"}}
+    r = client.post("/api/screens/preview", json={"view": "match", "mode": "preview", "duration_seconds": 45, "payload": payload})
+    assert r.status_code == 200, r.get_data(as_text=True)
+    for _ in range(2):
+        assert client.post("/api/screens/heartbeat", json={"screen_id": sid, "view": "match"}).status_code == 200
+        view = client.get(f"/api/screens/view?screen_id={sid}").get_json()
+        assert view["preview_payload"] and view["preview_payload"]["results"]["winner_side"] == "blue"
+    # "Maçı Göster" (canlı mod) önizlemeyi kapatır
+    client.post("/api/screens/preview", json={"view": "match", "mode": "live"})
+    client.post("/api/screens/heartbeat", json={"screen_id": sid, "view": "match"})
+    assert client.get(f"/api/screens/view?screen_id={sid}").get_json()["preview_payload"] is None

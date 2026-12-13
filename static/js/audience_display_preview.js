@@ -302,8 +302,19 @@ function applyResultsPayload(payload) {
   const matchMeta = qs("audience_match_meta");
   const nextMatch = qs("audience_next_match");
 
-  if (stateLabel) stateLabel.textContent = "Maç Sonucu";
-  if (timerValue) timerValue.textContent = "BİTTİ";
+  // Üst bar seyircinin gördüğü tek sonuç alanıdır (ayrıntı paneli chroma alanının altında kalır).
+  // Play-off beraberliğinde kazananı ya da tekrarı burada da göster (yalnız payload'da varsa).
+  let barLabel = "Maç Sonucu";
+  let barValue = "BİTTİ";
+  if (results.needs_replay) {
+    barLabel = "Berabere";
+    barValue = "TEKRAR";
+  } else if (results.decided_by_rule && (results.winner_side === "red" || results.winner_side === "blue")) {
+    barLabel = "Eşitlik kuralıyla kazanan";
+    barValue = results.winner_side === "red" ? "KIRMIZI" : "MAVİ";
+  }
+  if (stateLabel) stateLabel.textContent = barLabel;
+  if (timerValue) timerValue.textContent = barValue;
   if (redScore) redScore.textContent = results.red_score ?? 0;
   if (blueScore) blueScore.textContent = results.blue_score ?? 0;
   if (redTeams) redTeams.textContent = (match.red_alliance || []).join(", ") || "-";

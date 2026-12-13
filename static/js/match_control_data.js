@@ -26,6 +26,24 @@
 })();
 
 /**
+ * Maç kaydında gerçekten girilmiş skor var mı?
+ *
+ * "Maçı Sıfırla" (ör. play-off tekrarı) skoru 0-0 ve puan verisini boş kaydeder.
+ * Bu durum "skor var" sayılmaz; yoksa sıfırlanan maç listede ve yüklemede
+ * "tamamlandı" görünür ve yeniden başlatılamaz.
+ */
+function matchHasRecordedScores(match) {
+  if (!match) return false;
+  const hasValue = (match.red_score !== null && match.red_score !== undefined) ||
+                   (match.blue_score !== null && match.blue_score !== undefined);
+  if (!hasValue) return false;
+  const anyPoint = Number(match.red_score) > 0 || Number(match.blue_score) > 0;
+  const sd = match.scoring_data;
+  const hasData = !!sd && typeof sd === "object" && Object.keys(sd).length > 0;
+  return anyPoint || hasData;
+}
+
+/**
  * MatchCore instance'ını güvenli şekilde alır
  * @returns {Object|null} MatchCore instance veya null
  */
@@ -151,8 +169,7 @@ async function loadScheduleMatches() {
     
     listContainer.innerHTML = matches.map(match => {
       // ÖNEMLİ: Eğer skorlar varsa ama status "scheduled" ise, "completed" olarak işaretle
-      const hasScores = (match.red_score !== null && match.red_score !== undefined) || 
-                        (match.blue_score !== null && match.blue_score !== undefined);
+      const hasScores = matchHasRecordedScores(match);
       let effectiveStatus = match.status;
       if (hasScores && match.status === "scheduled") {
         // Skorlar var ama status "scheduled" - muhtemelen "completed" olmalı
@@ -750,8 +767,7 @@ async function selectMatch(matchId, matches = null) {
   // ÖNEMLİ: Maçın mevcut durumunu kontrol et
   // Eğer skorlar varsa ama status "scheduled" ise, durumu düzelt
   let matchStatus = match.status || "preview";
-  const hasScores = (match.red_score !== null && match.red_score !== undefined) || 
-                    (match.blue_score !== null && match.blue_score !== undefined);
+  const hasScores = matchHasRecordedScores(match);
   
   if (hasScores && matchStatus === "scheduled") {
     // Skorlar var ama status "scheduled" - muhtemelen "completed" olmalı
@@ -930,8 +946,7 @@ async function selectPracticeMatch(match) {
   // ÖNEMLİ: Maçın mevcut durumunu kontrol et
   // Eğer skorlar varsa ama status "scheduled" ise, durumu düzelt
   let matchStatus = match.status || "preview";
-  const hasScores = (match.red_score !== null && match.red_score !== undefined) || 
-                    (match.blue_score !== null && match.blue_score !== undefined);
+  const hasScores = matchHasRecordedScores(match);
   
   if (hasScores && matchStatus === "scheduled") {
     // Skorlar var ama status "scheduled" - muhtemelen "completed" olmalı
