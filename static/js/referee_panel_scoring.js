@@ -215,6 +215,17 @@ function scheduleAutoSave() {
 }
 
 /**
+ * Şemadan üretilen formda (Geri Dönüştür) sunucunun hesapladığı ittifak özetini
+ * ve uyarıları tablette gösterir. Eski oyunun formunda etkisizdir.
+ */
+function showRefereeLiveSummary(calc) {
+  if (!calc || typeof calc !== "object") return;
+  if (window.GameForm && window.GameForm.active && typeof window.GameForm.showLiveSummary === "function") {
+    window.GameForm.showLiveSummary("ref_", calc);
+  }
+}
+
+/**
  * Skorları otomatik olarak kaydeder (kullanıcıya bildirim göstermez)
  */
 async function autoSaveScore() {
@@ -241,6 +252,7 @@ async function autoSaveScore() {
       alliance: assignedAlliance,
       calculatedScore: result?.calculated_score
     });
+    showRefereeLiveSummary(result && result.calculated);
     
     // Kaydetme başarılı olduktan sonra kısa bir süre daha "editing" modunda kal
     // (WebSocket'ten gelen güncellemeleri ignore etmek için)
@@ -305,6 +317,7 @@ async function saveScore() {
       match_source: currentMatch.match_source || "schedule"
     });
     
+    showRefereeLiveSummary(result && result.calculated);
     if (result && result.calculated_score !== undefined) {
       if (typeof showToast === "function") {
         showToast(`Skorlar kaydedildi (Toplam: ${result.calculated_score} puan)`, "success");

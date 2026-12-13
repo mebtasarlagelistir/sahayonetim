@@ -324,6 +324,8 @@ def register_referee_panel_routes(bp, datastore, require_login, socketio=None, r
                 "ok": True,
                 "calculated_score": result["total_score"],
                 "breakdown": result["breakdown"],
+                # İttifakın tam hesabı: tablet canlı özeti ve uyarıları bundan gösterir
+                "calculated": result,
                 "alliance": alliance,
                 "updated_by": updated_by
             })

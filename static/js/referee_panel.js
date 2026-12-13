@@ -177,6 +177,11 @@ async function initializeRefereePanel() {
           if (typeof updateRefereeTimer === "function") {
             updateRefereeTimer(state.currentState, state.timeRemaining);
           }
+          // Sunucunun hesapladığı ittifak özeti ve uyarılar (rakibin cezası, baş hakem düzeltmesi dâhil)
+          if (typeof showRefereeLiveSummary === "function" && assignedAlliance) {
+            const calcAll = (state.match.scoring_data || {}).calculated_scores || {};
+            showRefereeLiveSummary(calcAll[assignedAlliance]);
+          }
           if (state.scores && state.scores.referee_meta && typeof updateSubmitStatus === "function") {
             refereeMeta = state.scores.referee_meta;
             updateSubmitStatus();
