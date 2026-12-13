@@ -91,7 +91,7 @@ function applyPreviewPayload(payload) {
       : (match.blue_alliance || []).join(", ");
   }
   if (matchMeta) {
-    matchMeta.textContent = `${match.match_type || ""} • Saha ${match.field_number || "-"}`;
+    matchMeta.textContent = formatMatchMeta(match);
   }
   if (nextMatch) {
     nextMatch.textContent = `Sıradaki: ${match.match_number} • ${match.match_date} ${match.match_time}`;
@@ -319,7 +319,7 @@ function applyResultsPayload(payload) {
   if (blueScore) blueScore.textContent = results.blue_score ?? 0;
   if (redTeams) redTeams.textContent = (match.red_alliance || []).join(", ") || "-";
   if (blueTeams) blueTeams.textContent = (match.blue_alliance || []).join(", ") || "-";
-  if (matchMeta) matchMeta.textContent = `${match.match_type || ""} • Saha ${match.field_number || "-"}`;
+  if (matchMeta) matchMeta.textContent = formatMatchMeta(match);
   if (nextMatch) nextMatch.textContent = "";
 
   const panel = qs("audience_results");

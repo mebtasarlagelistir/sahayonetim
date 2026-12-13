@@ -201,6 +201,20 @@ function applyChromaBackground(enabled, color, layoutMode) {
 }
 
 /**
+ * Maç barının üst satırı: maç türü (Türkçe) ve saha. Örn. "Sıralama • Saha 1"
+ *
+ * @param {Object} match - match objesi (match_type, field_number)
+ * @returns {string}
+ */
+function formatMatchMeta(match) {
+  const type = String((match && match.match_type) || "").toLowerCase();
+  const labels = { qualification: "Sıralama", practice: "Deneme", final: "Final", elimination: "Eleme" };
+  const label = labels[type] || (match && match.match_type) || "";
+  const field = `Saha ${(match && match.field_number) || "-"}`;
+  return label ? `${label} • ${field}` : field;
+}
+
+/**
  * Takımları sıralama ile formatlar
  * 
  * @param {Array} teams - Takım numaraları dizisi

@@ -128,7 +128,7 @@ function updateMatchView(match, timeOffset = 0) {
       : ((match.blue_alliance || []).join(", ") || "-");
   }
   if (matchMeta) {
-    matchMeta.textContent = `${match.match_type || ""} • Saha ${match.field_number || "-"}`;
+    matchMeta.textContent = formatMatchMeta(match);
   }
   // Üst bar ortası: hangi maç gösteriliyor (P19, Sıralama #12 vb.) – doğru etkinlik/maç kontrolü için
   const headerMatchEl = document.getElementById("audience_header_match");
@@ -411,9 +411,12 @@ async function loadRankingsView() {
     
     const rowsHtml = sortedRankings.map((r) => {
       const teamNumber = r.team_number || r.team;
-      const avgScore = (typeof r.average_score === "number")
-        ? r.average_score.toFixed(2)
-        : (r.average_score != null ? String(r.average_score) : "0.00");
+      // Eşitliği cezasız ortalama bozan oyunda (Geri Dönüştür) o değer gösterilir;
+      // alan yoksa (İstanbul ve Su) ortalama skor.
+      const avgValue = (typeof r.average_no_penalty === "number") ? r.average_no_penalty : r.average_score;
+      const avgScore = (typeof avgValue === "number")
+        ? avgValue.toFixed(2)
+        : (avgValue != null ? String(avgValue) : "0.00");
       const escR = (typeof escapeHtml === "function") ? escapeHtml : (s) => String(s);
       return `<div class="rankings-row">
         <span class="rank-col">${r.rank || '-'}</span>
