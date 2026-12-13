@@ -310,6 +310,10 @@ def test_playoff_tie_uses_game_rule_and_replay():
     by_label = {m.get("label"): m for rnd in bracket["bracket_rounds"] for m in rnd["matches"]}
     assert by_label["M1"]["winner"] == "blue"
     assert by_label["M2"]["winner"] == "tie"
+    # Eşit skoru oyunun kuralı çözdüyse işaretlenir; çözemediyse tekrar gerekir
+    assert by_label["M1"]["decided_by_rule"] is True and by_label["M1"]["needs_replay"] is False
+    assert by_label["M2"]["needs_replay"] is True and by_label["M2"]["decided_by_rule"] is False
+    assert out["playoff_advance"]["needs_replay"] is True
 
 
 def test_match_timings_follow_event_game():
@@ -342,3 +346,47 @@ def test_match_timings_follow_event_game():
 
     js = client.get("/js/scoring_constants.js").get_data(as_text=True)
     assert '"transition": 10' in js and "applyGameTimings" in js
+
+
+def test_ranking_lottery_is_drawn_once_and_kept():
+    """Bütün ölçütlerde eşit takımlar kurayla ayrılır; kura kaydedilir, yeniden çekilmez."""
+    app, ds = _build_app_on_temp_db()
+    client = _client(app)
+    ev = _new_event(client, "GD Kura", GD)
+    _teams(ds, 4)
+    m1 = _qual(ds, ev["id"], 1, ["100", "101"], ["102", "103"])
+    m2 = _qual(ds, ev["id"], 2, ["100", "102"], ["101", "103"])
+    same = {"teleop_gdt": 5}
+    _play(client, m1, same, same)
+
+    data = client.get("/api/match-schedule/rankings").get_json()
+    assert sorted(data["lottery_groups"][0]) == ["100", "101", "102", "103"]
+    assert all(r["needs_lottery"] for r in data["rankings"])
+    assert data["pending_qualification_matches"] == 1
+
+    # Sıralama maçları bitmeden kura çekilmez
+    r = client.post("/api/match-schedule/rankings/lottery", json={})
+    assert r.status_code == 400 and "1 maç kaldı" in r.get_json()["error"]
+
+    _play(client, m2, same, same)
+    r = client.post("/api/match-schedule/rankings/lottery", json={})
+    assert r.status_code == 200, r.get_data(as_text=True)
+    drawn = r.get_json()["drawn"]
+    assert sorted(drawn) == ["100", "101", "102", "103"] and len(set(drawn.values())) == 4
+
+    ranked = client.get("/api/match-schedule/rankings").get_json()["rankings"]
+    assert [r["team"] for r in ranked] == sorted(drawn, key=lambda t: -drawn[t])
+    assert not any(r.get("needs_lottery") for r in ranked)
+
+    # İkinci çekiliş hiçbir şeyi değiştirmez; etkinlik kaydedilince kura silinmez
+    again = client.post("/api/match-schedule/rankings/lottery", json={}).get_json()
+    assert again["drawn"] == {}
+    event = client.get("/api/event").get_json()
+    event["ranking_lottery"] = {"100": 1}
+    assert client.post("/api/event", json=event).status_code == 200
+    assert ds.get_event_data(ev["id"])["ranking_lottery"] == drawn
+    assert [r["team"] for r in client.get("/api/match-schedule/rankings").get_json()["rankings"]] == [r["team"] for r in ranked]
+
+    # Eski oyunda kura yok
+    _new_event(client, "IS Kura", IS)
+    assert client.post("/api/match-schedule/rankings/lottery", json={}).status_code == 400

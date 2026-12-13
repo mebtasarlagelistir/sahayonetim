@@ -364,7 +364,11 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
             if win_to or gf:
                 winner, loser = _determine_winner(match, event_id)
                 if not winner:
-                    return {"status": "skipped", "message": "Playoff ilerlemedi: skor eksik ya da eşitlik bozulamadı (maç tekrarlanmalı)."}
+                    return {
+                        "status": "skipped",
+                        "needs_replay": True,
+                        "message": "Play-off ilerlemedi: beraberlik bozulamadı. Maçı sıfırlayıp yeniden oynatın.",
+                    }
 
                 def _find_by_label(lbl):
                     return next(
@@ -2192,6 +2196,13 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
                     "red_score": match_obj.get("red_score") or 0,
                     "blue_score": match_obj.get("blue_score") or 0,
                     "winner": _winner_of(match_obj),
+                    # Eşit skor: oyunun kuralı kazananı belirlediyse decided_by_rule;
+                    # belirleyemediyse maç tekrarlanır (braket ilerlemez).
+                    "needs_replay": _winner_of(match_obj) == "tie",
+                    "decided_by_rule": (
+                        _winner_of(match_obj) in ("red", "blue")
+                        and (match_obj.get("red_score") or 0) == (match_obj.get("blue_score") or 0)
+                    ),
                     "match_date": match_obj.get("match_date") or "",
                     "match_time": match_obj.get("match_time") or "",
                     "field_number": match_obj.get("field_number"),

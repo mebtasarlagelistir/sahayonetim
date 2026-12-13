@@ -105,6 +105,8 @@
     <script src="/static/js/event.js"></script>
     <script src="/static/js/users.js"></script>
     <script src="/static/js/network_utils.js"></script>
+    <script src="/js/scoring_constants.js"></script>
+    <script src="/static/js/game_rankings.js"></script>
     <script>
       (function() {
         const qs = (id) => document.getElementById(id);
@@ -158,6 +160,15 @@
             const rankings = data.rankings || [];
             const completed = data.completed_matches || [];
             if (completedCountEl) completedCountEl.textContent = String(data.completed_count || completed.length || 0);
+
+            // Sunucu-yetkili oyun (ör. Geri Dönüştür): sütunlar oyun tanımından üretilir
+            if (window.GameRankings && GameRankings.active) {
+              GameRankings.renderLottery(qs("rankings_container"), data, loadRankings);
+              GameRankings.renderTable(rankingsTbody.closest("table"), data, rankings);
+              GameRankings.renderMatches(matchesTbody.closest("table"), data);
+              lastUpdateEl.textContent = "Son güncelleme: " + new Date().toLocaleTimeString("tr-TR");
+              return;
+            }
 
             if (rankings.length === 0) {
               rankingsTbody.innerHTML = "<tr><td colspan=\"10\" style=\"padding: 24px; text-align: center; color: #666;\">Henüz tamamlanmış sıralama maçı yok. Maçlar tamamlandıkça SP sıralaması burada görünecektir.</td></tr>";

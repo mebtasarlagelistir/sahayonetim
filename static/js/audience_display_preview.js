@@ -327,7 +327,12 @@ function applyResultsPayload(payload) {
   const titleEl = qs("audience_results_title");
   const subtitleEl = qs("audience_results_subtitle");
   if (titleEl) titleEl.textContent = "Maç Sonucu";
-  if (subtitleEl) subtitleEl.textContent = getResultsSubtitleForMatch(match);
+  if (subtitleEl) {
+    // Play-off beraberliği: oyunun eşitlik kuralı ya da maç tekrarı (payload'da varsa)
+    const note = results.needs_replay ? " · Berabere, maç tekrarlanacak"
+      : results.decided_by_rule ? " · Eşitlik kuralıyla" : "";
+    subtitleEl.textContent = getResultsSubtitleForMatch(match) + note;
+  }
 
   // Büyük skorlar
   const redTotalEl = qs("audience_results_red_total");
@@ -341,8 +346,10 @@ function applyResultsPayload(payload) {
   const winnerBlueBadge = qs("audience_results_winner_blue");
   const rScore = Number(results.red_score ?? 0);
   const bScore = Number(results.blue_score ?? 0);
-  if (winnerRedBadge) winnerRedBadge.style.display = rScore > bScore ? "block" : "none";
-  if (winnerBlueBadge) winnerBlueBadge.style.display = bScore > rScore ? "block" : "none";
+  // Eşit skorda kazananı oyunun kuralı belirlediyse (winner_side) rozet o tarafa verilir.
+  const ruleSide = rScore === bScore && results.decided_by_rule ? results.winner_side : null;
+  if (winnerRedBadge) winnerRedBadge.style.display = (rScore > bScore || ruleSide === "red") ? "block" : "none";
+  if (winnerBlueBadge) winnerBlueBadge.style.display = (bScore > rScore || ruleSide === "blue") ? "block" : "none";
 
   // Kategori breakdown (otomatik payload'dan)
   const setEl = (id, value) => { const el = qs(id); if (el) el.textContent = value; };

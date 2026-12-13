@@ -567,7 +567,8 @@ async function renderAudiencePlayoff() {
       const L = m.label || (m.match_number ? `M${m.match_number}` : "");
       const order = m.match_number ? `<span class="apb-order">sıra ${escapeHtml(String(m.match_number))}</span>` : "";
       const time = m.match_time ? `<span class="apb-time">${escapeHtml(m.match_time)}</span>` : "";
-      const badge = live ? `<span class="apb-livebadge">● CANLI</span>` : "";
+      const badge = live ? `<span class="apb-livebadge">● CANLI</span>`
+        : (m.needs_replay ? `<span class="apb-livebadge">TEKRAR</span>` : "");
       return `
         <div class="apb-match${live ? " apb-live-card" : ""}">
           <div class="apb-mhead"><b class="apb-mlabel">${escapeHtml(String(L))}</b>${order}${time}${badge}</div>

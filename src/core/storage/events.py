@@ -113,6 +113,26 @@ class EventsStorage:
             data = {}
         return _merge_defaults(data, default_config_dict()["event"])
 
+    def update_event_data(self, event_id: int, updates: Dict[str, Any]) -> None:
+        """
+        Etkinliğin kayıtlı verisine üst düzey anahtarlar yazar (diğer alanlara dokunmaz).
+        Aktif olmayan etkinlikte de çalışır; ör. sıralama kurası sonuçları.
+        """
+        with self._get_connection() as conn:
+            row = conn.execute("SELECT data FROM events WHERE id = ?", (event_id,)).fetchone()
+            if not row:
+                raise ValueError(f"Etkinlik bulunamadı: {event_id}")
+            try:
+                data = json.loads(row[0] or "{}")
+            except json.JSONDecodeError:
+                data = {}
+            data.update(updates)
+            conn.execute(
+                "UPDATE events SET data = ? WHERE id = ?",
+                (json.dumps(data, ensure_ascii=False), event_id),
+            )
+            conn.commit()
+
     def get_event_game_id(self, event_id: int | None = None) -> str:
         """Etkinliğin oyun kimliği; event_id yoksa aktif etkinlik. Alan yoksa eski oyun."""
         from ..games import LEGACY_GAME_ID, game_id_from_event_data

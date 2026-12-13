@@ -197,6 +197,10 @@ class GameDefinition:
     ) -> List[Dict[str, Any]]:
         raise NotImplementedError
 
+    def lottery_groups(self, ranked: List[Dict[str, Any]]) -> List[List[str]]:
+        """Kurayla ayrılması gereken, diğer bütün ölçütlerde eşit takım grupları."""
+        return []
+
     def tiebreaker_labels(self) -> List[Dict[str, str]]:
         return []
 

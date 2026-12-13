@@ -24,6 +24,64 @@
 
   let cachedMatches = [];
 
+  // Sunucu-yetkili oyun (ör. Geri Dönüştür): alan listesi ve SP satırları oyun
+  // şemasından gelir (GET /api/game/schema). İstanbul ve Su aşağıdaki sabit listeyi kullanır.
+  const GAME = window.GAME_INFO || {};
+  const SCHEMA_GAME = !!GAME.server_authoritative;
+  let schemaLoaded = false;
+
+  /** Şemadaki alanları [anahtar, etiket, bölüm] listesine çevirir. */
+  function fieldsFromSchema(schema) {
+    const fields = [];
+    const robots = schema.robots_per_alliance || 2;
+    (schema.sections || []).forEach(function(section) {
+      (section.groups || []).forEach(function(group) {
+        (group.fields || []).forEach(function(field) {
+          if (field.type === "per_robot") {
+            for (let i = 1; i <= robots; i += 1) {
+              fields.push([field.key + "_r" + i, field.label + " R" + i, section.id]);
+            }
+          } else if (field.type === "counter") {
+            fields.push([field.key, field.label, section.id]);
+          }
+        });
+      });
+    });
+    return fields;
+  }
+
+  async function ensureGameSchema() {
+    if (!SCHEMA_GAME || schemaLoaded) return;
+    const data = await apiGet("/api/game/schema");
+    const fields = fieldsFromSchema((data && data.scoring_schema) || {});
+    if (fields.length) REFEREE_BREAKDOWN_FIELDS = fields;
+    schemaLoaded = true;
+  }
+
+  /** Satırın rapor bölümü: şema oyununda şemadaki bölüm, eski oyunda anahtar öneki. */
+  function lineSection(item) {
+    if (item.key.charAt(0) === "_") return "points";
+    if (SCHEMA_GAME) return item.section || "";
+    if (item.key.indexOf("auto_") === 0) return "auto";
+    if (item.key.indexOf("teleop_") === 0) return "teleop";
+    if (item.key === "yellow_card" || item.key === "major_penalty") return "penalties";
+    return "";
+  }
+
+  /** Şema oyununda SP satırları: bileşenler oyun tanımından, takım bazında 0 SP notu. */
+  function schemaSpHtml(match, alliance, line) {
+    const rp = ((match.scoring_data || {}).ranking_points) || {};
+    const side = rp[alliance] || {};
+    let html = (GAME.sp_columns || []).map(function(col) { return line(col.label, side[col.id] ?? 0); }).join("");
+    html += line("SP Toplam", side.total ?? 0);
+    const teams = rp.teams || {};
+    (match[alliance + "_alliance"] || []).forEach(function(team) {
+      const t = teams[String(team)];
+      if (t && t.zero_reason) html += line("Takım " + team, "0 SP (" + t.zero_reason + ")");
+    });
+    return html;
+  }
+
   function formatDate(value) {
     if (!value) return "-";
     const text = String(value).trim();
@@ -151,6 +209,7 @@
   function formatBreakdownValue(val, key) {
     if (val === undefined || val === null) return "-";
     if (key === "auto_leave_r1" || key === "auto_leave_r2") return val ? "Evet" : "Hayır";
+    if (SCHEMA_GAME && typeof val === "boolean") return val ? "Evet" : "Hayır";
     const n = Number(val);
     return Number.isFinite(n) ? String(n) : String(val);
   }
@@ -162,7 +221,7 @@
       const key = item[0];
       const label = item[1];
       const val = allianceData[key];
-      lines.push({ label: label, value: formatBreakdownValue(val, key), key: key });
+      lines.push({ label: label, value: formatBreakdownValue(val, key), key: key, section: item[2] });
     });
     if (breakdownPoints) {
       const b = breakdownPoints;
@@ -198,21 +257,24 @@
         if (!items.length) return "";
         return "<div style=\"margin-bottom:10px;\"><div style=\"font-weight:700;margin-bottom:4px;color:#444;\">" + escapeHtml(title) + "</div>" + items.map((i) => "<div style=\"margin:2px 0;font-size:12px;\">" + line(i.label, i.value) + "</div>").join("") + "</div>";
       };
-      const redOtonom = redLines.filter((i) => i.key.startsWith("auto_"));
-      const redSks = redLines.filter((i) => i.key.startsWith("teleop_"));
-      const redCezalar = redLines.filter((i) => i.key === "yellow_card" || i.key === "major_penalty");
-      const redPuan = redLines.filter((i) => i.key.startsWith("_"));
-      const blueOtonom = blueLines.filter((i) => i.key.startsWith("auto_"));
-      const blueSks = blueLines.filter((i) => i.key.startsWith("teleop_"));
-      const blueCezalar = blueLines.filter((i) => i.key === "yellow_card" || i.key === "major_penalty");
-      const bluePuan = blueLines.filter((i) => i.key.startsWith("_"));
+      const redOtonom = redLines.filter((i) => lineSection(i) === "auto");
+      const redSks = redLines.filter((i) => lineSection(i) === "teleop");
+      const redCezalar = redLines.filter((i) => lineSection(i) === "penalties");
+      const redPuan = redLines.filter((i) => lineSection(i) === "points");
+      const blueOtonom = blueLines.filter((i) => lineSection(i) === "auto");
+      const blueSks = blueLines.filter((i) => lineSection(i) === "teleop");
+      const blueCezalar = blueLines.filter((i) => lineSection(i) === "penalties");
+      const bluePuan = blueLines.filter((i) => lineSection(i) === "points");
 
       var redExtra = "";
       var blueExtra = "";
       if (summary) {
         redExtra = "<div style=\"margin:4px 0;\">" + line("Toplam skor", summary.red.total_score ?? "-") + "</div>";
         blueExtra = "<div style=\"margin:4px 0;\">" + line("Toplam skor", summary.blue.total_score ?? "-") + "</div>";
-        if (hasSp) {
+        if (hasSp && SCHEMA_GAME) {
+          redExtra += "<div style=\"margin:4px 0;\">" + schemaSpHtml(match, "red", line) + "</div>";
+          blueExtra += "<div style=\"margin:4px 0;\">" + schemaSpHtml(match, "blue", line) + "</div>";
+        } else if (hasSp) {
           redExtra += "<div style=\"margin:4px 0;\">" + line("SP Maç sonucu", summary.red.sp_result) + line("SP Tırmanış", summary.red.sp_climb) + line("SP Otonom", summary.red.sp_auto) + line("SP Toplam", summary.red.sp_total) + "</div>";
           blueExtra += "<div style=\"margin:4px 0;\">" + line("SP Maç sonucu", summary.blue.sp_result) + line("SP Tırmanış", summary.blue.sp_climb) + line("SP Otonom", summary.blue.sp_auto) + line("SP Toplam", summary.blue.sp_total) + "</div>";
         }
@@ -510,6 +572,7 @@
     if (!resultsTbody) return;
     resultsTbody.innerHTML = "<tr><td colspan=\"12\" style=\"padding: 24px; text-align: center; color: #888;\">Yükleniyor...</td></tr>";
     try {
+      await ensureGameSchema();
       cachedMatches = await fetchMatches();
       const filtered = sortMatches(filterMatches(cachedMatches || []));
       renderTable(filtered);

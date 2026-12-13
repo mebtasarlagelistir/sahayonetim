@@ -516,6 +516,21 @@ def main():
             raise SystemExit("Aktif etkinlik yok; event_id verin.")
         event_id = row[0]
 
+    # Bu rapor İstanbul ve Su (2025-2026) alanlarına göre yazılmıştır. Başka oyunun
+    # turnuvasında yanlış sonuç üretmemesi için çalışmaz.
+    con = sqlite3.connect(str(DB_PATH))
+    row = con.execute("SELECT data FROM events WHERE id=?", (event_id,)).fetchone()
+    con.close()
+    try:
+        game_id = (json.loads(row[0] or "{}") if row else {}).get("game") or "istanbul_su_2025"
+    except (TypeError, ValueError):
+        game_id = "istanbul_su_2025"
+    if game_id != "istanbul_su_2025":
+        raise SystemExit(
+            f"Bu rapor yalnız İstanbul ve Su turnuvaları içindir (etkinliğin oyunu: {game_id}). "
+            "Geri Dönüştür'de takım başına ortalama OKS puanı Sıralama Detayları sayfasındadır."
+        )
+
     ev_name, teams, matches = load_data(event_id)
     if not matches:
         raise SystemExit("Tamamlanmış sıralama maçı bulunamadı.")

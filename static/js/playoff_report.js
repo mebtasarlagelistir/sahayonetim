@@ -98,7 +98,8 @@
         return `<div class="bracket-team"><span class="seed">${escapeHtml(seed)}</span>${escapeHtml(formatTeamLabel(t))}</div>`;
       }).join("");
       const statusBadge = played
-        ? `<div class="bracket-status done">${match.winner === "tie" ? "Berabere" : "Tamamlandı"}</div>`
+        ? `<div class="bracket-status done${match.needs_replay ? " replay" : ""}">${match.needs_replay ? "Berabere · tekrar gerekli"
+            : (match.winner === "tie" ? "Berabere" : (match.decided_by_rule ? "Eşitlik kuralıyla" : "Tamamlandı"))}</div>`
         : (match.status === "in_progress" ? `<div class="bracket-status live">● Canlı</div>` : "");
       return `
         <div class="bracket-match${played ? " is-played" : ""}" data-index="${index}">
@@ -189,6 +190,13 @@
 
     if (!shownRankings.length) {
       rankingsTbody.innerHTML = `<tr><td colspan="9" style="padding: 24px; text-align: center; color: #666;">Henüz sıralama verisi yok.</td></tr>`;
+      return;
+    }
+    // Sunucu-yetkili oyun (ör. Geri Dönüştür): sütunlar oyun tanımından üretilir
+    if (window.GameRankings && window.GameRankings.active) {
+      const note = document.getElementById("playoff_rankings_note");
+      if (note) note.textContent = "Toplam SP, takımın tüm sıralama maçlarından aldığı toplamdır.";
+      window.GameRankings.renderTable(rankingsTbody.closest("table"), data, shownRankings);
       return;
     }
     rankingsTbody.innerHTML = shownRankings.map((r) => {

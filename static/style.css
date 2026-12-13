@@ -6672,3 +6672,27 @@ button.select-event-secondary:hover {
   color: #a12a22;
   font-size: 12px;
 }
+
+/* ---- Oyun tanımından üretilen sıralama tabloları (static/js/game_rankings.js) ---- */
+.gr-lottery-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 0 0 14px 0;
+  padding: 10px 14px;
+  border: 1px solid #f0c36d;
+  border-left: 4px solid #e69500;
+  border-radius: 6px;
+  background: #fff8e6;
+  color: #5c4300;
+  font-size: 14px;
+}
+.gr-lottery-box[hidden] { display: none; }
+tr.gr-needs-lottery td { background: #fffaf0; }
+.gr-lottery-needed { color: #b36b00; font-weight: 600; }
+.gr-sp-parts { color: #777; font-size: 12px; }
+.gr-zero { color: #c0392b; font-size: 12px; }
+.gr-legend { color: #777; font-size: 12px; margin: 8px 0 0 0; }
+.bracket-status.replay { color: #b36b00; font-weight: 700; }

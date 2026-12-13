@@ -215,12 +215,25 @@
     const calc = (lastCalc && lastCalc.calculated_scores) || {};
     const rp = (lastCalc && lastCalc.ranking_points) || {};
     const total = (a) => (calc[a] || {}).total_score || 0;
+    // Eşit skorda oyunun beraberlik kuralı yalnız play-off maçlarında uygulanır;
+    // kural da bozamazsa maç tekrarlanır. Sıralama maçında beraberlik beraberliktir.
+    const type = String(match.match_type || "qualification").toLowerCase();
+    const isPlayoff = type === "final" || type === "elimination";
+    const tied = total("red") === total("blue");
+    const ruleSide = tied && isPlayoff && lastCalc ? (lastCalc.winner || null) : null;
     const winner = total("red") > total("blue") ? "Kırmızı İttifak"
       : total("blue") > total("red") ? "Mavi İttifak"
-      : lastCalc && lastCalc.winner === "red" ? "Kırmızı İttifak (eşitlik kuralı)"
-      : lastCalc && lastCalc.winner === "blue" ? "Mavi İttifak (eşitlik kuralı)"
+      : ruleSide === "red" ? "Kırmızı İttifak (eşitlik kuralı)"
+      : ruleSide === "blue" ? "Mavi İttifak (eşitlik kuralı)"
       : "Berabere";
-    const results = { winner, red_score: total("red"), blue_score: total("blue") };
+    const results = {
+      winner,
+      red_score: total("red"),
+      blue_score: total("blue"),
+      winner_side: tied ? ruleSide : (total("red") > total("blue") ? "red" : "blue"),
+      decided_by_rule: !!ruleSide,
+      needs_replay: tied && isPlayoff && !ruleSide,
+    };
     ALLIANCES.forEach((a) => {
       const c = calc[a] || {};
       const data = collect(`${a}_`);

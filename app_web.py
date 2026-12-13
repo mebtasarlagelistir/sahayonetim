@@ -833,6 +833,9 @@ def create_app() -> Flask:
             # aksi halde kayıtlı maçlar başka oyunun kurallarıyla okunur.
             from src.core.games import get_game, is_known_game
             requested_game = data.pop("game", None)
+            # Kura sonuçları yalnızca kura ucundan yazılır
+            data.pop("ranking_lottery", None)
+            data.pop("ranking_lottery_log", None)
             active_id = datastore.get_active_event_id()
             current_game = datastore.get_event_game_id(active_id)
             if requested_game and requested_game != current_game:

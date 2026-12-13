@@ -464,6 +464,13 @@ class GeriDonusturGame(GameDefinition):
                         r["needs_lottery"] = True
         return ranked
 
+    def lottery_groups(self, ranked: List[Dict[str, Any]]) -> List[List[str]]:
+        """Toplam SP ve üç ortalaması aynı olan takım grupları (kura gerekir)."""
+        groups: Dict[tuple, List[str]] = defaultdict(list)
+        for row in ranked:
+            groups[tuple(row["tie_breaker_key"][:4])].append(str(row["team"]))
+        return [teams for teams in groups.values() if len(teams) > 1]
+
     def _ranking_key(self, row: Dict[str, Any]) -> tuple:
         try:
             team_num = int(str(row["team"]).strip())

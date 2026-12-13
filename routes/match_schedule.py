@@ -11,7 +11,7 @@ import random
 
 from flask import Blueprint, jsonify, request
 
-from src.core.games import get_game_for_event, rank_event_teams
+from src.core.games import draw_ranking_lottery, get_game_for_event, rank_event_teams
 from src.core.scheduling import generate_partner_balanced_fixture
 from src.core.scheduling.fixture import assign_distributed_surrogates
 
@@ -262,12 +262,53 @@ def register_match_schedule_routes(bp, datastore, require_login, require_event_m
             "sp_columns": game.sp_columns,
             "tiebreakers": game.tiebreaker_labels(),
             "uses_lottery": game.uses_lottery,
+            "lottery_groups": game.lottery_groups(rankings) if game.uses_lottery else [],
+            "pending_qualification_matches": _pending_qualification_count(event_id),
             "rankings": rankings,
             "legacy_rankings": legacy_rankings,
             "completed_matches": completed_list,
             "completed_count": len(qualification_matches),
         })
 
+
+    def _pending_qualification_count(event_id):
+        """Henüz tamamlanmamış sıralama maçı sayısı."""
+        return sum(
+            1 for m in datastore.get_match_schedule(event_id=event_id)
+            if (m.get("match_type") or "qualification").strip() == "qualification"
+            and m.get("status") != "completed"
+        )
+
+    @bp.post("/match-schedule/rankings/lottery")
+    @require_login
+    @require_event_manager
+    def draw_rankings_lottery():
+        """
+        Sıralamada diğer bütün ölçütlerde eşit kalan takımlar için kura çeker.
+
+        Kura sonucu etkinlik verisine yazılır ve yeniden çekilmez. Sıralama maçları
+        bitmeden çekilmez (eşitlik sonraki maçlarla bozulabilir).
+        """
+        event_id = datastore.get_active_event_id()
+        if event_id is None:
+            return jsonify({"error": "Aktif etkinlik yok"}), 400
+        game = get_game_for_event(datastore, event_id)
+        if not game.uses_lottery:
+            return jsonify({"error": "Bu oyunda sıralama eşitliği kurayla bozulmaz."}), 400
+        pending = _pending_qualification_count(event_id)
+        if pending:
+            return jsonify({"error": f"Kura, sıralama maçları bitince çekilir ({pending} maç kaldı)."}), 400
+        qualification_matches, _completed = _collect_qualification_matches(event_id)
+        if not qualification_matches:
+            return jsonify({"error": "Tamamlanmış sıralama maçı yok."}), 400
+        result = draw_ranking_lottery(datastore, event_id, qualification_matches)
+        logger.info("Sıralama kurası çekildi (event_id=%s): %s", event_id, result["drawn"])
+        return jsonify({
+            "ok": True,
+            "drawn": result["drawn"],
+            "groups": result["groups"],
+            "rankings": rank_event_teams(datastore, event_id, qualification_matches),
+        })
 
     @bp.post("/match-schedule")
     @require_login
