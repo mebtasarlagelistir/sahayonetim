@@ -10,6 +10,8 @@ OPEN_QUESTIONS içinde; komite kararı gelince yalnızca o satır değişir.
 Puan verisi (ittifak başına, hakem tabletinden):
     auto_leave_r1/r2, auto_park_r1/r2, auto_controller_touch_r1/r2   bool
     auto_gdt                       OKS'de GDT'ye ulaşan kendi şişesi
+    auto_touch_gdt                 kumandasına dokunulan robotun OKS'de GDT'ye ulaştırdığı
+                                   şişe (auto_gdt'ye yazılmaz; SKS şişesi sayılır)
     teleop_gdt                     SKS'de GDT'ye ulaşan kendi şişesi
     atm_bottles                    maç sonunda ATM'deki kendi şişesi
     pota_balls                     potadaki top
@@ -73,6 +75,7 @@ ZERO_SP_STATUSES = {"dq": "Diskalifiye", "ry": "Robot yok"}
 
 COUNTER_LIMITS = {
     "auto_gdt": RULES["max_bottles"],
+    "auto_touch_gdt": RULES["max_bottles"],
     "teleop_gdt": RULES["max_bottles"],
     "atm_bottles": RULES["max_bottles"],
     "opp_color_bottles": RULES["max_bottles"],
@@ -121,11 +124,16 @@ class GeriDonusturGame(GameDefinition):
         for i in ROBOTS:
             for p in BOOL_PREFIXES:
                 out[f"{p}_r{i}"] = _flag(d, f"{p}_r{i}")
-        for key in ("auto_gdt", "teleop_gdt", "atm_bottles", "pota_balls", "opp_color_bottles"):
+        for key in ("auto_gdt", "auto_touch_gdt", "teleop_gdt", "atm_bottles", "pota_balls", "opp_color_bottles"):
             out[key] = max(0, to_int(d.get(key)))
         for key in RULES["penalties"]:
             out[key] = max(0, to_int(d.get(key)))
         return out
+
+    @staticmethod
+    def _total_gdt(d: Dict[str, Any]) -> int:
+        """Maç boyunca GDT'ye ulaşan şişe: top hakkı ve 20 şişe bonusu bu sayıya göre verilir."""
+        return d["auto_gdt"] + d["auto_touch_gdt"] + d["teleop_gdt"]
 
     @staticmethod
     def ball_allowance(total_gdt: int, auto_gdt: int = 0) -> int:
@@ -151,12 +159,16 @@ class GeriDonusturGame(GameDefinition):
                             {"key": "auto_park", "type": "per_robot", "label": "Otonom park", "points": a["park"],
                              "hint": "Önce alandan ayrılmış olmalı"},
                             {"key": "auto_controller_touch", "type": "per_robot", "label": "Kumandaya dokundu",
-                             "hint": "Robotun tüm OKS puanları silinir: ayrılma ve park kendiliğinden düşer; "
-                                     "bu robotun OKS'de bıraktığı şişeleri sayaca yazmayın", "warn": True},
+                             "hint": "Ayrılma ve park puanı kendiliğinden silinir; bu robotun OKS şişelerini "
+                                     "aşağıdaki ihlalli şişe sayacına yazın", "warn": True},
                         ]},
                         {"title": "Geri dönüşüm", "fields": [
                             {"key": "auto_gdt", "type": "counter", "label": "GDT'ye ulaşan şişe", "points": a["gdt"],
                              "max": RULES["max_bottles"], "hint": "OKS bitiş sinyalinde sayılır"},
+                            {"key": "auto_touch_gdt", "type": "counter", "label": "Kumandaya dokunan robotun OKS şişesi",
+                             "points": t["gdt"], "max": RULES["max_bottles"], "warn": True,
+                             "hint": "Üstteki sayaca yazılmaz. SKS şişesi sayılır: top hakkına ve 20 şişe "
+                                     "bonusuna eklenir, OKS'de 5 şişe bonusuna eklenmez"},
                         ]},
                     ],
                 },
@@ -210,7 +222,7 @@ class GeriDonusturGame(GameDefinition):
     def _ball_formula() -> Dict[str, Any]:
         """Top hakkının tablette anında gösterilmesi için bildirimsel formül (ball_allowance ile aynı)."""
         formula: Dict[str, Any] = {
-            "sum": ["auto_gdt", "teleop_gdt"],
+            "sum": ["auto_gdt", "auto_touch_gdt", "teleop_gdt"],
             "div": RULES["bottles_per_ball"],
             "max": RULES["max_balls"],
         }
@@ -221,7 +233,8 @@ class GeriDonusturGame(GameDefinition):
     def breakdown_labels(self) -> Dict[str, Dict[str, str]]:
         return {
             "autonomous": {"leave": "Alandan ayrılma", "park": "Otonom park", "gdt": "GDT şişesi"},
-            "teleop": {"gdt": "GDT şişesi", "atm": "ATM şişesi", "pota": "Potadaki top", "park": "Park"},
+            "teleop": {"gdt": "GDT şişesi", "touch_gdt": "Kumanda ihlalli OKS şişesi", "atm": "ATM şişesi",
+                       "pota": "Potadaki top", "park": "Park"},
             "penalties": {key: rule["label"] for key, rule in RULES["penalties"].items()},
         }
 
@@ -256,7 +269,7 @@ class GeriDonusturGame(GameDefinition):
     def validate(self, scoring_data: Dict[str, Any]) -> List[str]:
         d = self._norm(scoring_data)
         warnings = []
-        total_gdt = d["auto_gdt"] + d["teleop_gdt"]
+        total_gdt = self._total_gdt(d)
         if total_gdt > RULES["max_bottles"]:
             warnings.append(f"GDT şişesi toplamı {total_gdt}; bir ittifakın en fazla {RULES['max_bottles']} şişesi var.")
         allowance = self.ball_allowance(total_gdt, d["auto_gdt"])
@@ -266,6 +279,9 @@ class GeriDonusturGame(GameDefinition):
                 f"Potada {d['pota_balls']} top var, top hakkı {allowance}. Hakkı aşan {excess} topun pota puanı "
                 f"sayılmadı. Hatalı top besleme cezasını (sarı kart ihlali, +5) ayrıca işaretleyin."
             )
+        if d["auto_touch_gdt"] and not any(d[f"auto_controller_touch_r{i}"] for i in ROBOTS):
+            warnings.append("Kumandaya dokunan robotun OKS şişesi girilmiş ama hiçbir robotta "
+                            "\"Kumandaya dokundu\" işaretli değil.")
         for i in ROBOTS:
             if d[f"auto_park_r{i}"] and not d[f"auto_leave_r{i}"]:
                 warnings.append(f"R{i} otonom park işaretli ama alandan ayrılma işaretli değil; park puanı verilmez.")
@@ -293,11 +309,14 @@ class GeriDonusturGame(GameDefinition):
         }
         # Kılavuz 2.4.1.2: hatalı sokulan topla kazanılan pota puanı sayılmaz. Potadaki
         # toplardan yalnızca top hakkı kadarı puan getirir (girilen sayı olduğu gibi saklanır).
-        total_gdt = o["auto_gdt"] + o["teleop_gdt"]
+        total_gdt = self._total_gdt(o)
         allowance = self.ball_allowance(total_gdt, o["auto_gdt"])
         pota_counted = min(o["pota_balls"], allowance)
         teleop = {
             "gdt": o["teleop_gdt"] * t["gdt"],
+            # Kılavuz 2.4.1.1: kumandasına dokunulan robotun OKS şişeleri SKS şişesi sayılır;
+            # OKS puanına ve OKS'deki 5 şişe bonusuna girmez.
+            "touch_gdt": o["auto_touch_gdt"] * t["gdt"],
             "atm": o["atm_bottles"] * t["atm"],
             "pota": pota_counted * t["pota"],
             "park": sum(1 for i in ROBOTS if o[f"teleop_park_r{i}"]) * t["park"],
@@ -341,7 +360,7 @@ class GeriDonusturGame(GameDefinition):
         sp = RULES["sp"]
         return {
             "auto_bonus": sp["auto_bonus"] if d["auto_gdt"] >= sp["auto_bonus_min"] else 0,
-            "bottle_bonus": (d["auto_gdt"] + d["teleop_gdt"]) // sp["bottle_bonus_every"],
+            "bottle_bonus": self._total_gdt(d) // sp["bottle_bonus_every"],
         }
 
     def calculate_ranking_points(self, match_type, red_score, blue_score, scoring_data, red_alliance, blue_alliance):

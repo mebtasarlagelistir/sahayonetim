@@ -33,7 +33,7 @@ def test_point_values(game):
     red = {"auto_gdt": 3, "teleop_gdt": 4, "pota_balls": 1, "auto_leave_r1": True, "auto_leave_r2": True}
     s = score(game, red)["red"]
     assert s["breakdown"]["autonomous"] == {"leave": 8, "park": 0, "gdt": 12}
-    assert s["breakdown"]["teleop"] == {"gdt": 8, "atm": 0, "pota": 10, "park": 0}
+    assert s["breakdown"]["teleop"] == {"gdt": 8, "touch_gdt": 0, "atm": 0, "pota": 10, "park": 0}
     assert s["total_score"] == 8 + 12 + 8 + 10
 
 
@@ -86,6 +86,24 @@ def test_ball_allowance_counts_auto_and_teleop(game):
 def test_auto_bonus_ball_is_open_question_default_off(game):
     assert OPEN_QUESTIONS["auto_bonus_gives_ball"] is False
     assert game.ball_allowance(5, auto_gdt=5) == 1
+
+
+def test_controller_touch_bottles_count_as_teleop(game):
+    """Kumandasına dokunulan robotun OKS şişeleri SKS şişesi sayılır (+2), OKS bonusuna girmez."""
+    red = {"auto_controller_touch_r1": True, "auto_leave_r1": True, "auto_gdt": 3, "auto_touch_gdt": 2}
+    s = score(game, red)["red"]
+    assert s["autonomous_total"] == 12                      # yalnız temiz 3 şişe; ayrılma silindi
+    assert s["breakdown"]["teleop"]["touch_gdt"] == 4 and s["teleop_total"] == 4
+    assert s["total_score"] == 16
+    assert s["extras"]["total_gdt"] == 5 and s["extras"]["ball_allowance"] == 1
+    assert not s["extras"]["warnings"]
+    # 3 temiz + 2 ihlalli = 5 şişe: OKS bonusu yok; 20 şişe sayacına eklenir
+    r = rp(game, {**red, "teleop_gdt": 15}, {})
+    assert r["red"]["auto_bonus"] == 0 and r["red"]["bottle_bonus"] == 1
+    # İhlal işaretlenmeden sayaç doldurulursa uyarı
+    s = score(game, {"auto_touch_gdt": 1})["red"]
+    assert any("Kumandaya dokundu" in w for w in s["extras"]["warnings"])
+    assert game.sanitize({"auto_touch_gdt": 99})["auto_touch_gdt"] == 40
 
 
 def test_pota_over_allowance_is_not_scored(game):

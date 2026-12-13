@@ -43,7 +43,7 @@
           {% if field.hint %}<div class="gf-hint">{{ field.hint }}</div>{% endif %}
         </div>
         {% elif field.type == "counter" %}
-        <div class="gf-field gf-counter{% if field.to_opponent %} gf-opponent{% endif %}">
+        <div class="gf-field gf-counter{% if field.to_opponent %} gf-opponent{% endif %}{% if field.warn %} gf-warn{% endif %}">
           <div class="score-control-compact">
             <span class="score-label-compact gf-label">{{ field.label }} {{ points_tag(field) }}</span>
             <button type="button" class="btn-score-minus" data-field="{{ prefix }}{{ field.key }}" data-points="{{ field.points or 0 }}" aria-label="{{ field.label }} azalt">−</button>
