@@ -896,6 +896,59 @@ def create_app() -> Flask:
             awards = []
         return jsonify(awards)
 
+    @app.get("/api/awards/templates")
+    @require_login
+    def get_award_templates():
+        """
+        Aktif etkinliğin oyununa ait ödül şablonu ve ödül kuralları.
+
+        Returns:
+            JSON: {game, title, templates: [...], rules: {...}}
+        """
+        from src.core.games import get_game_for_event
+        game = get_game_for_event(datastore, datastore.get_active_event_id())
+        return jsonify({
+            "game": {"id": game.id, "name": game.name, "season": game.season},
+            "title": game.award_template_title or f"{game.name} ödül şablonu",
+            "templates": game.award_templates(),
+            "rules": dict(game.award_rules),
+        })
+
+    @app.get("/api/awards/suggestions")
+    @require_login
+    def get_award_suggestions():
+        """
+        Saha verisinden çıkan ödül adayları (ör. Otonom Mod için ortalama OKS puanı)
+        ve ödül atama kuralları. Öneridir; atamayı değiştirmez.
+
+        Returns:
+            JSON: {game, rules, suggestions: {ödül adı: {basis, note, candidates}}, completed_count}
+        """
+        from src.core.games import get_game_for_event, rank_event_teams
+        event_id = datastore.get_active_event_id()
+        game = get_game_for_event(datastore, event_id)
+        payload = {"game": game.id, "rules": dict(game.award_rules), "suggestions": {}, "completed_count": 0}
+        if event_id is None:
+            return jsonify(payload)
+        try:
+            qualification_matches = [
+                m for m in datastore.get_match_schedule(event_id=event_id, status="completed")
+                if (m.get("match_type") or "qualification").strip() == "qualification"
+            ]
+            payload["completed_count"] = len(qualification_matches)
+            if qualification_matches:
+                ranked = rank_event_teams(datastore, event_id, qualification_matches)
+                suggestions = game.award_suggestions(ranked)
+                team_names = {str(t.get("number")): (t.get("name") or "") for t in (datastore.get_teams() or [])}
+                for suggestion in suggestions.values():
+                    for candidate in suggestion.get("candidates", []):
+                        candidate["name"] = team_names.get(str(candidate.get("team")), "")
+                payload["suggestions"] = suggestions
+        except Exception as e:
+            logger.warning("Ödül önerileri hesaplanamadı: %s", e)
+            payload["error"] = str(e)
+        return jsonify(payload)
+
     @app.get("/api/public/teams")
     def get_teams_public():
         """
@@ -1115,8 +1168,27 @@ def create_app() -> Flask:
                 "count": count
             }, namespace="/audience")
             logger.info(f"Awards update broadcast: {count} kazanan güncellendi")
-            
-            return jsonify({"ok": True, "count": count})
+
+            # Oyunun ödül kuralları yalnız uyarı üretir; kayıt engellenmez.
+            warnings = []
+            try:
+                from src.core.games import get_game_for_event
+                from src.core.games.awards import jury_award_conflicts
+                game = get_game_for_event(datastore, datastore.get_active_event_id())
+                if game.award_rules.get("one_jury_award_per_team"):
+                    awards = (datastore.get_event() or {}).get("awards") or []
+                    for conflict in jury_award_conflicts(awards, datastore.get_award_winners()):
+                        warnings.append({
+                            "rule": "one_jury_award_per_team",
+                            "team": conflict["team"],
+                            "awards": conflict["awards"],
+                            "message": f"{conflict['team']} numaralı takım birden fazla jüri ödülüne atanmış: "
+                                       + ", ".join(conflict["awards"]),
+                        })
+            except Exception as e:
+                logger.warning("Ödül kuralı denetlenemedi: %s", e)
+
+            return jsonify({"ok": True, "count": count, "warnings": warnings})
         except Exception as e:
             return jsonify({"error": str(e)}), 500
     

@@ -96,6 +96,66 @@
         margin-top: 2px;
       }
       
+      .warning.rule {
+        font-weight: 600;
+      }
+
+      .suggestion {
+        margin-top: 6px;
+        padding: 8px 10px;
+        background: #fff8e1;
+        border: 1px solid #ffe082;
+        border-radius: 4px;
+        font-size: 0.8rem;
+        color: #5d4037;
+      }
+
+      .suggestion .basis {
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+
+      .suggestion .candidates {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 6px 0;
+      }
+
+      .suggestion button.candidate {
+        padding: 4px 8px;
+        min-height: 0;
+        font-size: 0.8rem;
+        background: #fff;
+        color: #333;
+        border: 1px solid #bbb;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+
+      .suggestion button.candidate.selected {
+        background: #e8f5e9;
+        border-color: #4caf50;
+      }
+
+      .suggestion .note {
+        color: #795548;
+      }
+
+      .rule-summary {
+        margin-top: 12px;
+        padding: 10px 12px;
+        background: #ffebee;
+        border-left: 4px solid #f44336;
+        border-radius: 4px;
+        color: #b71c1c;
+        font-size: 0.85rem;
+      }
+
+      .rule-summary:empty {
+        display: none;
+      }
+
       .empty-state {
         text-align: center;
         padding: 40px;
@@ -151,11 +211,13 @@
           </div>
         </div>
         
+        <div class="rule-summary" id="rule_summary"></div>
+
         <div class="actions-row">
           <button id="btn_save">💾 Atamaları Kaydet</button>
         </div>
-        
-        <small style="display: block; color: #666; margin-top: 12px;">
+
+        <small style="display: block; color: #666; margin-top: 12px;" id="rule_hint">
           💡 Aynı takım birden fazla ödüle atanırsa uyarı gösterilir.
         </small>
       </section>
@@ -174,10 +236,13 @@
       let awards = [];
       let teams = [];
       let winners = [];
-      
+      let rules = {};
+      let suggestions = {};
+
       async function init() {
-        await Promise.all([loadAwards(), loadTeams(), loadWinners()]);
+        await Promise.all([loadAwards(), loadTeams(), loadWinners(), loadSuggestions()]);
         render();
+        checkDuplicates();
         document.getElementById('btn_save').addEventListener('click', saveAssignments);
       }
       
@@ -212,8 +277,47 @@
         } catch (e) { console.error(e); }
       }
       
+      // Oyunun ödül kuralları ve saha verisinden çıkan adaylar (ör. Otonom Mod)
+      async function loadSuggestions() {
+        try {
+          const r = await fetch('/api/awards/suggestions');
+          if (r.ok) {
+            const data = await r.json();
+            rules = data.rules || {};
+            suggestions = data.suggestions || {};
+          }
+        } catch (e) { console.error(e); }
+      }
+
+      function isJuryAward(awardName) {
+        const award = awards.find(a => a.name === awardName);
+        return !!award && (award.type || '').trim() === 'Jüri';
+      }
+
+      function formatValue(value) {
+        return Number(value).toLocaleString('tr-TR', { maximumFractionDigits: 2 });
+      }
+
+      function suggestionHtml(award, selectedTeam) {
+        const s = suggestions[award.name];
+        if (!s || !Array.isArray(s.candidates) || s.candidates.length === 0) return '';
+        let html = '<div class="suggestion">';
+        html += '<div class="basis">Öneri: ' + esc(s.basis || '') + '</div>';
+        html += '<div class="candidates">';
+        s.candidates.forEach(c => {
+          const sel = c.team === selectedTeam ? ' selected' : '';
+          const label = c.place + '. ' + c.team + (c.name ? ' - ' + c.name : '') + ' (' + formatValue(c.value) + ')' + (c.tied ? ' • eşit' : '');
+          const title = c.matches_played + ' eleme maçı; sıralamada ' + (c.rank || '-') + '.';
+          html += '<button type="button" class="candidate' + sel + '" data-team="' + esc(c.team) + '" title="' + esc(title) + '">' + esc(label) + '</button>';
+        });
+        html += '</div>';
+        html += '<div class="note">' + esc(s.note || '') + ' Seçmek için takıma tıklayın, sonra kaydedin.</div>';
+        html += '</div>';
+        return html;
+      }
+
       function render() {
-        const container = document.getElementById('award_container');
+        const container= document.getElementById('award_container');
         
         if (awards.length === 0) {
           container.innerHTML = '<div class="empty-state"><p>Henüz ödül tanımlanmamış.</p><p><a href="/setup#step-awards">Ödül Yönetimi</a> sayfasından ödül ekleyin.</p></div>';
@@ -249,6 +353,7 @@
           });
           html += '</select>';
           html += '<div class="warning" id="warn_' + i + '"></div>';
+          html += suggestionHtml(award, selectedTeam);
           html += '</div>';
           
           // Notes (textarea for multi-line support)
@@ -266,6 +371,27 @@
             updateRowStyle(e.target);
           });
         });
+
+        // Öneri listesindeki takıma tıklanınca o ödülün seçimi değişir (kaydetmez)
+        container.querySelectorAll('.suggestion button.candidate').forEach(button => {
+          button.addEventListener('click', () => {
+            const row = button.closest('.award-row');
+            const select = row.querySelector('.team-select');
+            if (!select) return;
+            select.value = button.dataset.team;
+            if (select.value !== button.dataset.team) {
+              showToast('Bu takım takım listesinde yok', 'error');
+              return;
+            }
+            checkDuplicates();
+            updateRowStyle(select);
+          });
+        });
+
+        const hint = document.getElementById('rule_hint');
+        if (hint && rules.one_jury_award_per_team) {
+          hint.textContent = '💡 Kural: bir takım en fazla bir jüri ödülü alır. Aynı takım iki jüri ödülüne atanırsa uyarı gösterilir; kayıt engellenmez.';
+        }
       }
       
       function updateRowStyle(select) {
@@ -277,24 +403,56 @@
           row.classList.remove('assigned');
           select.classList.remove('has-value');
         }
-      }
-      
-      function checkDuplicates() {
-        const selects = document.querySelectorAll('.team-select');
-        const counts = {};
-        
-        selects.forEach(s => {
-          if (s.value) counts[s.value] = (counts[s.value] || 0) + 1;
+        row.querySelectorAll('.suggestion button.candidate').forEach(b => {
+          b.classList.toggle('selected', b.dataset.team === select.value);
         });
-        
-        selects.forEach((s, i) => {
-          const warn = document.getElementById('warn_' + i);
-          if (warn) {
-            warn.textContent = (s.value && counts[s.value] > 1) ? '⚠️ Bu takım başka bir ödüle de atanmış!' : '';
+      }
+
+      function checkDuplicates() {
+        const selects = Array.from(document.querySelectorAll('.team-select'));
+        const juryRule = !!rules.one_jury_award_per_team;
+        const counts = {};
+        const juryAwards = {};
+
+        selects.forEach(s => {
+          if (!s.value) return;
+          counts[s.value] = (counts[s.value] || 0) + 1;
+          if (isJuryAward(s.dataset.award)) {
+            (juryAwards[s.value] = juryAwards[s.value] || []).push(s.dataset.award);
           }
         });
+
+        selects.forEach((s, i) => {
+          const warn = document.getElementById('warn_' + i);
+          if (!warn) return;
+          let text = '';
+          let isRule = false;
+          if (s.value && juryRule) {
+            // Kural yalnız jüri ödülleri için geçerli; ittifak/performans ödülü ayrıca alınabilir
+            const others = (juryAwards[s.value] || []).filter(name => name !== s.dataset.award);
+            if (isJuryAward(s.dataset.award) && others.length > 0) {
+              text = '⚠️ Bu takım başka bir jüri ödülüne de atanmış: ' + others.join(', ') + '. Bir takım en fazla bir jüri ödülü alır.';
+              isRule = true;
+            }
+          } else if (s.value && counts[s.value] > 1) {
+            text = '⚠️ Bu takım başka bir ödüle de atanmış!';
+          }
+          warn.textContent = text;
+          warn.classList.toggle('rule', isRule);
+        });
+
+        const summary = document.getElementById('rule_summary');
+        if (summary) {
+          const lines = juryRule
+            ? Object.keys(juryAwards).filter(t => juryAwards[t].length > 1).sort()
+                .map(t => t + ': ' + juryAwards[t].join(', '))
+            : [];
+          summary.textContent = lines.length
+            ? '⚠️ Birden fazla jüri ödülüne atanmış takım var — ' + lines.join(' | ')
+            : '';
+        }
       }
-      
+
       function showToast(message, type = 'info') {
         let container = document.getElementById('toast-container');
         if (!container) {
@@ -341,6 +499,18 @@
               jury_note: juryNotes,
               presentation_order: i
             });
+          } else if (winners.some(w => w.award_name === awardName && w.team_number)) {
+            // Daha önce atanmış ödülün seçimi kaldırıldı: kaydı boşalt (törende görünmez)
+            const award = awards.find(a => a.name === awardName);
+            assignments.push({
+              award_name: awardName,
+              award_category: award ? award.category : '',
+              award_description: award ? award.description : '',
+              winner_team_number: '',
+              winner_team_name: '',
+              jury_note: juryNotes,
+              presentation_order: i
+            });
           }
         });
         
@@ -352,8 +522,20 @@
           });
           
           if (r.ok) {
-            showToast('Ödül atamaları kaydedildi!', 'success');
-            winners = assignments;
+            const result = await r.json().catch(() => ({}));
+            const ruleWarnings = Array.isArray(result.warnings) ? result.warnings : [];
+            if (ruleWarnings.length) {
+              showToast('Atamalar kaydedildi. Uyarı: ' + ruleWarnings.map(w => w.message).join(' | '), 'warning');
+            } else {
+              showToast('Ödül atamaları kaydedildi!', 'success');
+            }
+            winners = assignments.map(a => ({
+              award_name: a.award_name,
+              team_number: a.winner_team_number,
+              team_name: a.winner_team_name,
+              jury_notes: a.jury_note || '',
+              presentation_order: a.presentation_order
+            }));
           } else {
             const data = await r.json();
             showToast('Hata: ' + (data.error || 'Kaydetme başarısız'), 'error');

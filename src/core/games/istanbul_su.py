@@ -15,6 +15,7 @@ from src.core.scoring.config import ScoringConfig
 from src.core.scoring.ranking_points import RankingPointsCalculator
 from src.core.scoring.team_rankings import TeamRankingsCalculator
 
+from .awards import alliance_awards, jury_award, performance_award
 from .base import GameDefinition, as_dict, to_int
 
 
@@ -101,6 +102,33 @@ class IstanbulSuGame(GameDefinition):
 
     def rank_teams(self, qualification_matches: List[Dict[str, Any]], mode: str = "current", lottery=None) -> List[Dict[str, Any]]:
         return TeamRankingsCalculator().calculate_team_rankings(qualification_matches, mode=mode)
+
+    # 2. Tasarla Geliştir ödül listesi (8 jüri + 1 otonom + 4 ittifak).
+    # static/js/awards.js içindeki eski sabit listenin aynısıdır.
+    award_template_title = "2. Tasarla Geliştir ödül şablonu"
+
+    def award_templates(self) -> List[Dict[str, Any]]:
+        return [
+            jury_award("İlham Verici Takım Şampiyonu", "🏆",
+                       "Robot performansı, mühendislik süreci, işbirliği çalışmaları ve Tasarla Geliştir değerlerinde dengeli ve üstün başarı gösteren takıma verilir."),
+            jury_award("İletişim Ödülü Şampiyonu", "📣",
+                       "STEM topluluğu, kurumlar ve diğer takımlarla kurduğu etkili ve sürdürülebilir iletişim ile takım katkısıyla öne çıkan takıma verilir."),
+            jury_award("Kalite Ödülü Şampiyonu", "⭐",
+                       "Yüksek mühendislik standartlarıyla tasarlanmış, güvenilir, düzenli ve istikrarlı çalışan bir robot geliştiren takıma verilir."),
+            jury_award("Kontrol Ödülü Şampiyonu", "🎮",
+                       "Yazılım mimarisi, sensör kullanımı ve otonom/sürüş kontrolünde teknik üstünlük gösteren takıma verilir."),
+            jury_award("Tasarım Ödülü Şampiyonu", "✏️",
+                       "Özgün mekanik tasarım, yenilikçi ve iyi gerekçelendirilmiş mühendislik temelli tasarım ve güçlü dokümantasyon sergileyen takıma verilir."),
+            jury_award("Takım Ruhu Ödülü Şampiyonu", "💪",
+                       "Ekip çalışması, takım içi motivasyon, sahadaki pozitif tutum ve Tasarla Geliştir değerlerini en iyi yansıtan, çevresine ilham veren takıma verilir."),
+            jury_award("Usta–Çırak Ödülü Şampiyonu", "🤝",
+                       "Takım içi bilgi aktarımını, mentorluk yaklaşımını ve birlikte öğrenme kültürünü en etkili şekilde hayata geçiren takıma verilir."),
+            jury_award("Jüri Özel Ödülü (Parlayan Takım Ödülü) Şampiyonu", "💎",
+                       "Standart ödül kategorilerinin dışında olağanüstü çaba, dikkat çekici gelişim, özgün ve ilham verici yönüyle fark yaratan takıma verilir."),
+            performance_award("Otonom Mod Ödülü Şampiyonu", "🤖",
+                              "Otonom (otomatik) kontrol sürecinde doğru, tutarlı ve stratejik performans sergileyen takıma verilir."),
+            *alliance_awards(),
+        ]
 
     def tiebreaker_labels(self) -> List[Dict[str, str]]:
         return [

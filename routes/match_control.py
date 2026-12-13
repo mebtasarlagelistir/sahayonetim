@@ -46,6 +46,7 @@ def _normalize_match_source(value: str | None) -> str:
 
 
 from src.core.games import get_game_for_event, rank_event_teams
+from src.core.games.awards import PLAYOFF_CHAMPION_AWARDS, PLAYOFF_FINALIST_AWARDS
 
 
 def _build_match_key(event_id: int, match_id: int, match_source: str) -> str:
@@ -260,17 +261,11 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
         datastore.update_match(match_id=match_obj.get("id"), **update_data)
         return True, "updated"
 
-    # Otomatik doldurulan ittifak ödüllerinin adları (şablon ile birebir aynı olmalı —
-    # static/js/awards.js awardPresets içindeki adlarla eşleşir).
+    # Otomatik doldurulan ittifak ödüllerinin adları: oyun paketlerinin ödül
+    # şablonlarıyla aynı kaynaktan gelir (src/core/games/awards.py).
     PLAYOFF_AWARD_LABELS = {
-        "champion": [
-            "Robot Performansı Kazanan İttifak (1)",
-            "Robot Performansı Kazanan İttifak (2)",
-        ],
-        "finalist": [
-            "Robot Performansı Finalist İttifak (1)",
-            "Robot Performansı Finalist İttifak (2)",
-        ],
+        "champion": list(PLAYOFF_CHAMPION_AWARDS),
+        "finalist": list(PLAYOFF_FINALIST_AWARDS),
     }
 
     def _populate_alliance_awards(event_id: int, champion_teams: list, finalist_teams: list) -> None:

@@ -27,7 +27,12 @@ from __future__ import annotations
 from collections import defaultdict
 from typing import Any, Dict, List, Optional
 
+from .awards import alliance_awards, jury_award, performance_award
 from .base import GameDefinition, as_dict, as_list, to_int
+
+AUTONOMOUS_AWARD = "Otonom Mod Ödülü"
+# Otonom Mod önerisinde gösterilen aday sayısı (son sıradaki eşitlik listeye dâhil edilir)
+AUTONOMOUS_AWARD_CANDIDATES = 5
 
 ROBOTS = (1, 2)
 
@@ -587,6 +592,66 @@ class GeriDonusturGame(GameDefinition):
                 {"id": "servo_count", "item": "4.2", "label": "Servo sayısı", "max": 12, "integer": True},
                 {"id": "servo_max_ratio", "item": "4.2", "label": "En yüksek tork ÷ hız", "max": 310},
             ],
+        }
+
+    # ---------------------------------------------------------------- ödüller
+    award_template_title = "Geri Dönüştür ödül şablonu"
+    # Bir takım en fazla bir jüri ödülü alır; Ödül Atama'da uyarı olarak denetlenir.
+    award_rules = {"one_jury_award_per_team": True}
+
+    def award_templates(self) -> List[Dict[str, Any]]:
+        return [
+            jury_award("İlham Verici Takım Ödülü", "🏆",
+                       "Robot performansı, mühendislik süreci, iş birliği çalışmaları ve Tasarla Geliştir değerlerinde dengeli ve üstün başarı gösteren takıma verilir."),
+            jury_award("Yaratıcı Tasarım Ödülü", "✏️",
+                       "Özgün ve yaratıcı mekanik çözümler üreten, tasarım kararlarını mühendislik gerekçeleriyle açıklayan ve bunu iyi belgeleyen takıma verilir."),
+            jury_award("Kontrol Ödülü", "🎮",
+                       "Yazılım mimarisi, sensör kullanımı ve otonom/sürücü kontrolünde teknik üstünlük gösteren takıma verilir."),
+            jury_award("Kalite Ödülü", "⭐",
+                       "Yüksek mühendislik standartlarıyla tasarlanmış, güvenilir, düzenli ve istikrarlı çalışan bir robot geliştiren takıma verilir."),
+            jury_award("İletişim Ödülü", "📣",
+                       "Topluluk, kurumlar ve diğer takımlarla kurduğu etkili ve sürdürülebilir iletişimle öne çıkan takıma verilir."),
+            jury_award("Takım Ruhu Ödülü", "💪",
+                       "Ekip çalışması, takım içi motivasyon ve sahadaki olumlu tutumuyla Tasarla Geliştir değerlerini en iyi yansıtan takıma verilir."),
+            jury_award("Usta–Çırak Ödülü", "🤝",
+                       "Takım içi bilgi aktarımını, yol göstericiliği ve birlikte öğrenme kültürünü en etkili şekilde hayata geçiren takıma verilir."),
+            jury_award("Jüri Özel Ödülü", "💎",
+                       "Ödül kategorilerinin dışında kalan olağanüstü çabası, dikkat çekici gelişimi ya da özgün yönüyle fark yaratan takıma verilir."),
+            performance_award(AUTONOMOUS_AWARD, "🤖",
+                              "Otonom kontrol sürecinde (OKS) doğru, tutarlı ve stratejik performans gösteren takıma verilir. "
+                              "Ödül Atama sayfası eleme maçlarındaki ortalama OKS puanına göre aday önerir; karar jürinindir.",
+                              auto="auto_average"),
+            *alliance_awards(),
+        ]
+
+    def award_suggestions(self, ranked: List[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
+        """Otonom Mod Ödülü adayları: eleme maçlarında ortalama OKS puanı en yüksek takımlar."""
+        rows = [r for r in ranked or [] if r.get("matches_played")]
+        if not rows:
+            return {}
+        rows.sort(key=lambda r: (-r["average_auto"], -r["total_sp"], str(r["team"])))
+        cut = rows[:AUTONOMOUS_AWARD_CANDIDATES]
+        last_value = cut[-1]["average_auto"]
+        # Son sıradaki değerle eşit olan takımlar dışarıda bırakılmaz
+        cut += [r for r in rows[len(cut):] if r["average_auto"] == last_value]
+        candidates = []
+        for r in cut:
+            place = 1 + sum(1 for o in rows if o["average_auto"] > r["average_auto"])
+            candidates.append({
+                "team": str(r["team"]),
+                "value": r["average_auto"],
+                "place": place,
+                "tied": sum(1 for o in rows if o["average_auto"] == r["average_auto"]) > 1,
+                "matches_played": r["matches_played"],
+                "rank": r.get("rank"),
+            })
+        return {
+            AUTONOMOUS_AWARD: {
+                "basis": "Eleme maçlarında ortalama OKS puanı",
+                "note": "OKS puanı ittifak puanıdır: takımın oynadığı eleme maçlarındaki "
+                        "ittifak OKS puanlarının ortalaması alınır. Karar jürinindir.",
+                "candidates": candidates,
+            }
         }
 
     # -------------------------------------------------------------- play-off

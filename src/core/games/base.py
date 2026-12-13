@@ -217,5 +217,19 @@ class GameDefinition:
     def inspection_checklist(self) -> Optional[Dict[str, Any]]:
         return None
 
+    # Ödül şablonunun adı (Ödül Yönetimi'ndeki "şablon yükle" onayında görünür)
+    award_template_title = ""
+    # Ödül atamada denetlenen kurallar (yalnız uyarı; kaydı engellemez)
+    award_rules: Dict[str, Any] = {"one_jury_award_per_team": False}
+
     def award_templates(self) -> List[Dict[str, Any]]:
         return []
+
+    def award_suggestions(self, ranked: List[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
+        """
+        Saha verisinden çıkan ödül adayları: {ödül adı: {basis, note, candidates}}.
+
+        ranked: rank_teams çıktısı (eleme maçları). Karar jüride kalır; bu liste
+        yalnızca Ödül Atama sayfasında öneri olarak gösterilir.
+        """
+        return {}

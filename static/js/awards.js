@@ -6,130 +6,23 @@
  */
 
 /**
- * 2. Tasarla Geliştir Ödül Şablonları
+ * Ödül şablonları
  *
- * Bu liste 2. TG için planlanan ödülleri içerir (8 jüri + 1 otonom + 4 ittifak).
- * "TG Şablonları Yükle" butonu ile otomatik yüklenir.
+ * Şablon listesi etkinliğin oyunundan gelir (GET /api/awards/templates;
+ * src/core/games/ içindeki award_templates). "TG Şablonları Yükle" düğmesi bu
+ * listeyi tabloya yazar.
  *
  * NOT: "Robot Performansı Kazanan/Finalist İttifak" ödüllerinin adları backend ile
- * (routes/match_control.py PLAYOFF_AWARD_LABELS) birebir aynı olmalıdır; playoff
- * bitince bu ödüller otomatik doldurulur (sonradan Ödül Atama'dan düzenlenebilir).
+ * (src/core/games/awards.py) aynı kaynaktan gelir; playoff bitince bu ödüller
+ * otomatik doldurulur (sonradan Ödül Atama'dan düzenlenebilir).
  */
-const awardPresets = [
-  // ============================================
-  // JÜRİ DEĞERLENDİRMELİ ÖDÜLLER (8 Adet)
-  // Jürilerin mülakat ve portfolyo incelemeleri sonucunda belirlenir.
-  // ============================================
-  {
-    name: "İlham Verici Takım Şampiyonu",
-    category: "Jüri Değerlendirmeli",
-    type: "Jüri",
-    sponsor: "",
-    icon: "🏆",
-    description: "Robot performansı, mühendislik süreci, işbirliği çalışmaları ve Tasarla Geliştir değerlerinde dengeli ve üstün başarı gösteren takıma verilir.",
-  },
-  {
-    name: "İletişim Ödülü Şampiyonu",
-    category: "Jüri Değerlendirmeli",
-    type: "Jüri",
-    sponsor: "",
-    icon: "📣",
-    description: "STEM topluluğu, kurumlar ve diğer takımlarla kurduğu etkili ve sürdürülebilir iletişim ile takım katkısıyla öne çıkan takıma verilir.",
-  },
-  {
-    name: "Kalite Ödülü Şampiyonu",
-    category: "Jüri Değerlendirmeli",
-    type: "Jüri",
-    sponsor: "",
-    icon: "⭐",
-    description: "Yüksek mühendislik standartlarıyla tasarlanmış, güvenilir, düzenli ve istikrarlı çalışan bir robot geliştiren takıma verilir.",
-  },
-  {
-    name: "Kontrol Ödülü Şampiyonu",
-    category: "Jüri Değerlendirmeli",
-    type: "Jüri",
-    sponsor: "",
-    icon: "🎮",
-    description: "Yazılım mimarisi, sensör kullanımı ve otonom/sürüş kontrolünde teknik üstünlük gösteren takıma verilir.",
-  },
-  {
-    name: "Tasarım Ödülü Şampiyonu",
-    category: "Jüri Değerlendirmeli",
-    type: "Jüri",
-    sponsor: "",
-    icon: "✏️",
-    description: "Özgün mekanik tasarım, yenilikçi ve iyi gerekçelendirilmiş mühendislik temelli tasarım ve güçlü dokümantasyon sergileyen takıma verilir.",
-  },
-  {
-    name: "Takım Ruhu Ödülü Şampiyonu",
-    category: "Jüri Değerlendirmeli",
-    type: "Jüri",
-    sponsor: "",
-    icon: "💪",
-    description: "Ekip çalışması, takım içi motivasyon, sahadaki pozitif tutum ve Tasarla Geliştir değerlerini en iyi yansıtan, çevresine ilham veren takıma verilir.",
-  },
-  {
-    name: "Usta–Çırak Ödülü Şampiyonu",
-    category: "Jüri Değerlendirmeli",
-    type: "Jüri",
-    sponsor: "",
-    icon: "🤝",
-    description: "Takım içi bilgi aktarımını, mentorluk yaklaşımını ve birlikte öğrenme kültürünü en etkili şekilde hayata geçiren takıma verilir.",
-  },
-  {
-    name: "Jüri Özel Ödülü (Parlayan Takım Ödülü) Şampiyonu",
-    category: "Jüri Değerlendirmeli",
-    type: "Jüri",
-    sponsor: "",
-    icon: "💎",
-    description: "Standart ödül kategorilerinin dışında olağanüstü çaba, dikkat çekici gelişim, özgün ve ilham verici yönüyle fark yaratan takıma verilir.",
-  },
-
-  // ============================================
-  // ROBOT PERFORMANSI ÖDÜLLERİ (1 otonom + 4 ittifak)
-  // İttifak ödülleri playoff (çift eleme) sonucuna göre otomatik atanır.
-  // ============================================
-  {
-    name: "Otonom Mod Ödülü Şampiyonu",
-    category: "Robot Performansı",
-    type: "Performans",
-    sponsor: "",
-    icon: "🤖",
-    description: "Otonom (otomatik) kontrol sürecinde doğru, tutarlı ve stratejik performans sergileyen takıma verilir.",
-  },
-  {
-    name: "Robot Performansı Kazanan İttifak (1)",
-    category: "Robot Performansı",
-    type: "Performans",
-    sponsor: "",
-    icon: "🥇",
-    description: "Playoff (çift eleme) büyük finalini kazanan ittifağın 1. takımına verilir. Playoff bitince otomatik atanır; Ödül Atama'dan düzenlenebilir.",
-  },
-  {
-    name: "Robot Performansı Kazanan İttifak (2)",
-    category: "Robot Performansı",
-    type: "Performans",
-    sponsor: "",
-    icon: "🥇",
-    description: "Playoff (çift eleme) büyük finalini kazanan ittifağın 2. takımına verilir. Playoff bitince otomatik atanır; Ödül Atama'dan düzenlenebilir.",
-  },
-  {
-    name: "Robot Performansı Finalist İttifak (1)",
-    category: "Robot Performansı",
-    type: "Performans",
-    sponsor: "",
-    icon: "🥈",
-    description: "Playoff büyük finalinde finalist (ikinci) olan ittifağın 1. takımına verilir. Playoff bitince otomatik atanır; Ödül Atama'dan düzenlenebilir.",
-  },
-  {
-    name: "Robot Performansı Finalist İttifak (2)",
-    category: "Robot Performansı",
-    type: "Performans",
-    sponsor: "",
-    icon: "🥈",
-    description: "Playoff büyük finalinde finalist (ikinci) olan ittifağın 2. takımına verilir. Playoff bitince otomatik atanır; Ödül Atama'dan düzenlenebilir.",
-  },
-];
+async function fetchAwardTemplates() {
+  const data = await apiGet("/api/awards/templates");
+  return {
+    title: (data && data.title) || "Ödül şablonu",
+    templates: data && Array.isArray(data.templates) ? data.templates : [],
+  };
+}
 
 /**
  * Ödül kazananları state'i (global)
@@ -248,14 +141,34 @@ async function saveAwards() {
   }
 }
 
-function loadAwardPresets() {
+async function loadAwardPresets() {
   const table = qs("awards_table");
   if (!table) return;
   const tbody = table.querySelector("tbody");
   if (!tbody) return;
+
+  let preset;
+  try {
+    preset = await fetchAwardTemplates();
+  } catch (err) {
+    console.error("Award templates error:", err);
+    showToast("Ödül şablonu yüklenemedi", "error");
+    return;
+  }
+  if (!preset.templates.length) {
+    showToast("Bu oyun için ödül şablonu tanımlı değil", "warning");
+    return;
+  }
+
+  const confirmed = window.confirm(
+    `Mevcut liste silinip ${preset.title} (${preset.templates.length} ödül) yüklenecek. Devam edilsin mi?`
+  );
+  if (!confirmed) return;
+
   tbody.innerHTML = "";
-  awardPresets.forEach((award) => addAwardRow(award));
-  updateAwardsStatus(awardPresets.length);
+  preset.templates.forEach((award) => addAwardRow(award));
+  updateAwardsStatus(preset.templates.length);
+  showToast("Şablon yüklendi. Kalıcı olması için \"Ödülleri Kaydet\"e basın.", "info");
 }
 
 function updateAwardsStatus(count) {
@@ -277,13 +190,6 @@ function setupAwardsListeners() {
     qs("save_awards").addEventListener("click", saveAwards);
   }
   if (qs("load_award_presets")) {
-    qs("load_award_presets").addEventListener("click", () => {
-      const confirmed = window.confirm(
-        "Mevcut liste silinip 2. Tasarla Geliştir ödül şablonu (13 ödül) yüklenecek. Devam edilsin mi?"
-      );
-      if (confirmed) {
-        loadAwardPresets();
-      }
-    });
+    qs("load_award_presets").addEventListener("click", loadAwardPresets);
   }
 }
