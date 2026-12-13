@@ -25,6 +25,7 @@ from .practice_matches import PracticeMatchesStorage
 from .match_schedule import MatchScheduleStorage
 from .awards import AwardWinnersStorage
 from .pit import PitStorage
+from .inspection_checklists import InspectionChecklistStorage
 
 from pathlib import Path
 
@@ -40,6 +41,7 @@ class DataStore(
     MatchScheduleStorage,
     AwardWinnersStorage,
     PitStorage,
+    InspectionChecklistStorage,
 ):
     """
     Veritabanı işlemlerini yöneten ana sınıf.
@@ -68,6 +70,9 @@ class DataStore(
         """
         # BaseStorage'ın __init__'ini çağır
         super().__init__(base_path)
+
+        # Teftiş kontrol listesi tablosu (yoksa oluşturulur)
+        self._ensure_inspection_checklists_table()
         
         # Varsayılan admin kullanıcısını oluştur (UsersStorage'dan)
         self.ensure_default_admin()

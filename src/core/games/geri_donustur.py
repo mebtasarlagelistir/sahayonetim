@@ -500,6 +500,95 @@ class GeriDonusturGame(GameDefinition):
             "total_sp": 0, "average_no_penalty": 0, "average_auto": 0, "average_pota": 0,
         })]
 
+    # ---------------------------------------------------------------- teftiş
+    def inspection_checklist(self) -> Dict[str, Any]:
+        """
+        Robot Teftiş Kontrol Çizelgesi (12.12.2026 metni): 7 kategori, 35 madde.
+
+        na_allowed: robotta bulunmayabilen donanım ("Yok" işaretlenebilir).
+        measurements: müfettişin girdiği ölçümler; eşiği yazılım denetler.
+        """
+        def item(item_id, text, ref, na_allowed=False):
+            entry = {"id": item_id, "text": text, "ref": ref}
+            if na_allowed:
+                entry["na_allowed"] = True
+            return entry
+
+        return {
+            "version": "2026-12-12",
+            "title": "Robot Teftiş Kontrol Çizelgesi",
+            "categories": [
+                {"id": "1", "title": "Boyut ve Başlangıç", "items": [
+                    item("1.1", "Robot 460 mm'lik küp hacmine sığıyor mu? (Çıkıntılar en fazla 6,5 mm)", "Kılavuz 3.1.1"),
+                    item("1.2", "Robot başlangıçta \"kendinden destekli\" mi? (Dış destek almadan durabiliyor mu?)", "Kılavuz 3.1.2"),
+                    item("1.3", "Robot, tüm uzantılarıyla şaseye göre sabit 46 × 76 cm'lik dikdörtgenin içinde kalıyor mu?", "Kılavuz 3.1.4"),
+                ]},
+                {"id": "2", "title": "Mekanik ve Güvenlik", "items": [
+                    item("2.1", "Açıkta keskin kenar, sivri uç ve tehlikeli parça yok mu?", "Kılavuz 3.1.7"),
+                    item("2.2", "Tekerlekler ve mekanizmalar sahaya/yer matına zarar vermeyecek yapıda mı?", "Kılavuz 3.1.6"),
+                    item("2.3", "Pnömatik ve hidrolik sistem yok mu?", "Kılavuz 3.1.11"),
+                    item("2.4", "Tüm elektronik kartlar koruyucu bir kap (3D baskı vb.) içinde mi?", "Kılavuz 3.1.12"),
+                ]},
+                {"id": "3", "title": "Elektrik ve Enerji", "items": [
+                    item("3.1", "Pil: Tek adet, 12 V NiMH paket (2000-3300 mAh), XT30 konnektörlü ve hasarsız mı? "
+                                "(Kurşun-asit, LiPo ve Li-ion kullanılamaz)", "Kılavuz 3.5.6"),
+                    item("3.2", "Ana Enerji Anahtarı: Mevcut, \"ANA ŞALTER\" etiketli ve dışarıdan ulaşılabilir mi? "
+                                "(En az 20 A dayanımlı)", "Kılavuz 3.5.11"),
+                    item("3.3", "Sigorta: Pil ile Ana Enerji Anahtarı arasında, pil konnektöründen en fazla 20 cm uzakta, "
+                                "en fazla 20 A bıçak tipi tek ana sigorta var mı?", "Kılavuz 3.5.12"),
+                    item("3.4", "Kablo Renkleri: Pozitif (+ kırmızı/sarı vb.) ve Negatif (- siyah/mavi) ayrılmış mı?", "Kılavuz 3.5.16"),
+                    item("3.5", "Yalıtım: Pil kablo uçları ve bağlantılar tamamen yalıtılmış mı?", "Kılavuz 3.5.10"),
+                    item("3.6", "Kablo Kesitleri: Ana güç ve motor hatları en az 1,5 mm² (ya da 16 AWG silikon kablo) mi? "
+                                "(Pil paketinin üreticiden gelen kabloları hariç; diğer hatlar için oyun kılavuzundaki "
+                                "kablo kesiti tablosu)", "Kılavuz 3.5"),
+                    item("3.7", "Yardımcı işlemci ana pilden regülatörle besleniyor mu?", "Kılavuz 3.5.6", na_allowed=True),
+                    item("3.8", "Robotta pil geriliminden yüksek gerilim üreten yükseltici (boost) regülatör yok mu?", "Kılavuz 3.5.4"),
+                    item("3.9", "Robotta ana pil dışında pil, powerbank ya da süper kapasitör yok mu?", "Kılavuz 3.5.6"),
+                    item("3.10", "Şase iletken ya da toprak hattı olarak kullanılmıyor mu? Pil sabitlenmiş ve keskin "
+                                 "kenarlardan yalıtılmış mı?", "Kılavuz 3.5.13, 3.5.9"),
+                ]},
+                {"id": "4", "title": "Aktüatörler", "items": [
+                    item("4.1", "DC Motor: En fazla 8 adet, fırçalı ve sargı direnci en az 1,0 Ω mu? "
+                                "(Ölçümde 0,9 Ω'a kadar kabul edilir)", "Kılavuz 3.4.1, 3.4.5"),
+                    item("4.2", "Servo: En fazla 12 adet, en fazla 6 V ile çalışıyor ve tork ÷ hız sonucu en fazla 310 mu?",
+                         "Kılavuz 3.4.3, 3.4.5"),
+                    item("4.3", "Motor sürücüleri kurala uygun mu? (9-18 V aralığını kapsar; kanal başına sürekli akımı "
+                                "motorun kilitlenme akımından az değildir)", "Kılavuz 3.5.3"),
+                    item("4.4", "Aktüatörler üzerinde izin verilmeyen değişiklik yok mu?", "Kılavuz 3.4.6"),
+                    item("4.5", "Aktüatörler röle veya alternatif akımla değil, motor sürücülerle mi kontrol ediliyor?", "Kılavuz 3.4.6"),
+                    item("4.6", "Soğutma Fanı (varsa): En fazla 12 V ile çalışıyor ve en fazla 1 A çekiyor mu? Hava akımı "
+                                "oyun parçaları ya da robot hareketi için kullanılmıyor mu?", "Kılavuz 3.4.4", na_allowed=True),
+                ]},
+                {"id": "5", "title": "Kontrol ve Haberleşme", "items": [
+                    item("5.1", "Mikrodenetleyici: Ana mikrodenetleyici Wi-Fi'lı ESP32 ailesinden mi?", "Kılavuz 3.5.1"),
+                    item("5.2", "Operatör konsolu ile sadece \"tek bir\" mikrodenetleyici mi haberleşiyor?", "Kılavuz 3.5.1"),
+                    item("5.3", "Bağlantı kesilince robot 0,5 saniyede duruyor mu?", "Kılavuz 3.5.17"),
+                    item("5.4", "Operatör konsolundaki DURDUR tuşu tüm aktüatörleri durduruyor mu?", "Kılavuz 3.5.17"),
+                    item("5.5", "OKS'de 30 saniye sonunda robot kendiliğinden duruyor mu?", "Kılavuz 3.5.17"),
+                    item("5.6", "Wi-Fi ağ adı (SSID) takım numarasıyla başlıyor ve ağ WPA2 ile şifreli mi?", "Kılavuz 3.5.17"),
+                    item("5.7", "Yardımcı işlemci (varsa) aktüatör sürmüyor ve robot dışındaki hiçbir cihazla iletişim "
+                                "kurmuyor mu?", "Kılavuz 3.5.2", na_allowed=True),
+                ]},
+                {"id": "6", "title": "İşaretleme ve Kimlik", "items": [
+                    item("6.1", "İki adet Robot İşareti (zıt yönlerde, en az 17 × 6,5 cm) mevcut mu?", "Kılavuz 3.3.1"),
+                    item("6.2", "Takım numarası beyaz renkte ve rakam yüksekliği en az 5,5 cm mi?", "Kılavuz 3.3.3"),
+                    item("6.3", "Kırmızı ve mavi işaret setlerinin ikisi de mevcut mu; arka plan düz renkli ve opak mı?", "Kılavuz 3.3.2"),
+                ]},
+                {"id": "7", "title": "Genel ve Etik", "items": [
+                    item("7.1", "Robot öğrenciler tarafından mı monte edilmiş? (Sözlü teyit)", "Kılavuz 3.1"),
+                    item("7.2", "Motor ve Sürücü Beyan Formu ve gerekli teknik veri sayfaları sunuldu mu?", "Kılavuz 3.1, 3.4.1, 3.4.3"),
+                ]},
+            ],
+            "measurements": [
+                {"id": "size_mm", "item": "1.1", "label": "En büyük kenar", "unit": "mm", "max": 460},
+                {"id": "fuse_a", "item": "3.3", "label": "Ana sigorta", "unit": "A", "max": 20},
+                {"id": "motor_count", "item": "4.1", "label": "DC motor sayısı", "max": 8, "integer": True},
+                {"id": "motor_min_ohm", "item": "4.1", "label": "En düşük sargı direnci", "unit": "Ω", "min": 0.9},
+                {"id": "servo_count", "item": "4.2", "label": "Servo sayısı", "max": 12, "integer": True},
+                {"id": "servo_max_ratio", "item": "4.2", "label": "En yüksek tork ÷ hız", "max": 310},
+            ],
+        }
+
     # -------------------------------------------------------------- play-off
     def playoff_winner(self, red_score: int, blue_score: int, scoring_data: Dict[str, Any]) -> Optional[str]:
         red_score, blue_score = to_int(red_score), to_int(blue_score)

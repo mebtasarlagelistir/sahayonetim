@@ -568,6 +568,7 @@ class BaseStorage:
             "ceremony_state",
             "inspection_checklist_responses",
             "inspection_checklist_template",
+            "inspection_checklists",
             "inspection_slots",
             "match_schedule",
             "practice_matches",

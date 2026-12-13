@@ -48,6 +48,10 @@ from src.core.storage import DataStore
 from src.core.constants import RateLimitConstants
 from decorators import create_decorators
 from routes.inspection import register_inspection_routes
+from routes.inspection_checklist import (
+    register_inspection_checklist_page,
+    register_inspection_checklist_routes,
+)
 from routes.pit import register_pit_routes
 from routes.practice_matches import register_practice_matches_routes
 from routes.match_schedule import register_match_schedule_routes
@@ -291,6 +295,8 @@ def create_app() -> Flask:
             "active_game": game.client_info(),
             "game_schema": game.scoring_schema(),
             "game_breakdown_labels": game.breakdown_labels(),
+            # Oyunun dijital teftiş kontrol listesi var mı (müfettiş sayfalarındaki bağlantı için)
+            "inspection_checklist_available": bool(game.inspection_checklist()),
         }
 
     # Decorator'ları oluştur
@@ -836,6 +842,8 @@ def create_app() -> Flask:
             # Kura sonuçları yalnızca kura ucundan yazılır
             data.pop("ranking_lottery", None)
             data.pop("ranking_lottery_log", None)
+            # Teftiş kapısı kararları yalnızca kendi ucundan yazılır
+            data.pop("inspection_overrides", None)
             active_id = datastore.get_active_event_id()
             current_game = datastore.get_event_game_id(active_id)
             if requested_game and requested_game != current_game:
@@ -976,7 +984,18 @@ def create_app() -> Flask:
             return jsonify({"teams": [], "slots": []})
         teams = datastore.get_teams()
         slots = datastore.get_inspection_slots(event_id=event_id)
-        return jsonify({"teams": teams, "slots": slots})
+        payload = {"teams": teams, "slots": slots}
+        # Oyunun dijital kontrol listesi varsa takım durumları oradan gelir
+        from routes.inspection_checklist import get_definition
+        from src.core import inspection_checklist as checklist
+        definition = get_definition(datastore, event_id)
+        if definition:
+            records = datastore.list_inspection_checklists(event_id)
+            payload["checklist"] = {
+                str(t.get("number")): checklist.summarize(records.get(str(t.get("number"))), definition)
+                for t in teams if t.get("number")
+            }
+        return jsonify(payload)
 
     @app.post("/api/awards")
     @require_login
@@ -1602,6 +1621,14 @@ def create_app() -> Flask:
     inspection_bp = Blueprint("inspection", __name__, url_prefix="/api")
     register_inspection_routes(inspection_bp, datastore, require_login, require_event_manager, socketio, require_roles=require_roles)
     app.register_blueprint(inspection_bp)
+
+    # Teftiş kontrol listesi (oyun paketinden gelen maddeler)
+    inspection_checklist_bp = Blueprint("inspection_checklist", __name__, url_prefix="/api")
+    register_inspection_checklist_routes(
+        inspection_checklist_bp, datastore, require_login, require_event_manager, require_roles
+    )
+    app.register_blueprint(inspection_checklist_bp)
+    register_inspection_checklist_page(app, datastore, require_login, require_roles)
 
     # Pit (saha/etkinlik alanı) yönetimi route'ları (url_prefix yok: yollar tam tanımlı)
     pit_bp = Blueprint("pit", __name__)

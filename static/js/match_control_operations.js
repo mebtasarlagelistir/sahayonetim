@@ -7,6 +7,51 @@
  */
 
 /**
+ * Teftiş kapısı (dijital teftiş kontrol listesi kullanılan turnuvalarda).
+ *
+ * Sahaya çıkacak takımlardan teftişten geçmeyen varsa operatöre sorar; Baş Hakem
+ * kararıyla başlatılacaksa gerekçe sunucuya kaydedilir. Kapı kullanılmıyorsa ya da
+ * denetim ucu yanıt vermezse true döner (asıl denetim sunucuda, maç başlatma ucundadır).
+ *
+ * @returns {Promise<boolean>} Maç başlatılabilir mi
+ */
+async function confirmInspectionGate(match, teamStatuses) {
+  if (!match || (match.source || match.match_source || "schedule") !== "schedule") return true;
+  let check;
+  try {
+    const params = new URLSearchParams({ match_id: match.id, source: "schedule" });
+    ["red", "blue"].forEach((alliance) => {
+      const st = (teamStatuses && teamStatuses[alliance]) || {};
+      const list = Object.keys(st).sort().map((key) => st[key] || "");
+      if (list.length) params.set(alliance + "_statuses", list.join(","));
+    });
+    check = await apiGet("/api/inspection-checklist/match-check?" + params.toString());
+  } catch (err) {
+    console.warn("Teftiş denetimi yapılamadı:", err);
+    return true;
+  }
+  if (!check || !check.gate_active || !(check.blocked || []).length || check.override) return true;
+  const reason = window.prompt(
+    check.message + "\n\nMaç yalnızca Baş Hakem kararıyla başlatılabilir. " +
+    "Başlatmak için kararın gerekçesini yazın (vazgeçmek için İptal):", "");
+  if (reason === null) return false;
+  if (reason.trim().length < 5) {
+    showToast("Gerekçe yazılmadı; maç başlatılmadı", "warning");
+    return false;
+  }
+  try {
+    await apiPost("/api/inspection-checklist/match-override", {
+      match_id: match.id, reason: reason.trim(), team_statuses: teamStatuses,
+    });
+    showToast("Baş Hakem kararı kaydedildi", "success");
+    return true;
+  } catch (err) {
+    showToast((err && err.message) || "Karar kaydedilemedi", "error");
+    return false;
+  }
+}
+
+/**
  * Maçı başlatır
  * 
  * ÖNEMLİ: Match Core kullanılıyor - maç başlatma Match Core üzerinden yapılır.
@@ -33,6 +78,11 @@ async function startMatch() {
   let teamStatuses = {};
   if (typeof collectTeamStatuses === "function") {
     teamStatuses = collectTeamStatuses();
+  }
+
+  // Teftiş kapısı: teftişten geçmemiş takım varsa Baş Hakem kararı (gerekçe) istenir
+  if (!(await confirmInspectionGate(currentMatch, teamStatuses))) {
+    return;
   }
   
   // Buton loading state

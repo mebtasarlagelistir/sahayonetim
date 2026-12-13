@@ -787,6 +787,21 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
                             "error": "Tüm robotlar için hazırlık durumu işaretleyin (Hazır, DQ, RY veya Bypass)"
                         }), 400
             
+            # Teftiş kapısı: dijital kontrol listesi kullanılan turnuvada, sahaya çıkacak
+            # (Hazır/Bypass) takımlardan teftişten geçmeyen varsa resmi maç başlatılmaz.
+            # Baş Hakem kararı (gerekçeli) kayıtlıysa geçilir.
+            if match_source != "practice":
+                from routes.inspection_checklist import (
+                    blocked_message, blocked_teams_for_match, find_override,
+                )
+                blocked = blocked_teams_for_match(datastore, event_id, match, team_statuses)
+                if blocked and not find_override(datastore, event_id, match_id):
+                    logger.warning("Maç başlatma engellendi (teftiş): match_id=%s takımlar=%s", match_id, blocked)
+                    return jsonify({
+                        "error": blocked_message(blocked) + " Baş Hakem kararıyla başlatmak için gerekçe girin.",
+                        "inspection_blocked": blocked,
+                    }), 400
+
             # Robot durumlarını kaydet (eğer gönderildiyse)
             # ÖNEMLİ: Robot durumları maç başlatıldığında kaydedilmeli
             if isinstance(team_statuses, dict):

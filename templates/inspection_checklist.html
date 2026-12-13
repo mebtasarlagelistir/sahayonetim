@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MEMSKOR - Teftiş Kontrol Listesi</title>
+    <link rel="stylesheet" href="/static/style.css" />
+    <style>
+      .ic-layout { max-width: 1100px; margin: 0 auto; padding: 16px; }
+      .ic-card { background: #fff; border-radius: 10px; padding: 16px; box-shadow: 0 2px 4px rgba(0,0,0,.1); margin-bottom: 16px; }
+      .ic-card h2 { margin: 0 0 12px; font-size: 1.2rem; color: #333; }
+      .ic-muted { color: #667; font-size: .9rem; }
+
+      .ic-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 12px; }
+      .ic-count { border-radius: 8px; padding: 10px; text-align: center; color: #fff; }
+      .ic-count b { display: block; font-size: 1.6rem; }
+      .ic-count.passed { background: #2e7d32; } .ic-count.failed { background: #c62828; }
+      .ic-count.in_progress { background: #1565c0; } .ic-count.not_started { background: #6b7280; }
+      .ic-count.approved { background: #5b3fa0; }
+
+      .ic-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+      .ic-toolbar input[type="search"] { flex: 1 1 200px; min-height: 44px; padding: 0 12px; font-size: 1rem; border: 1px solid #c9cfdd; border-radius: 8px; }
+      .ic-filter { min-height: 44px; padding: 0 14px; border: 1px solid #c9cfdd; background: #fff; border-radius: 8px; font-size: .95rem; cursor: pointer; }
+      .ic-filter.active { background: #3f51b5; color: #fff; border-color: #3f51b5; }
+
+      .ic-teams { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+      .ic-team { text-align: left; border: 1px solid #d8dcea; border-left: 6px solid #9aa1b3; border-radius: 8px; padding: 10px 12px; background: #fff; cursor: pointer; min-height: 76px; font: inherit; }
+      .ic-team:hover, .ic-team:focus-visible { border-color: #3f51b5; outline: none; box-shadow: 0 0 0 2px rgba(63,81,181,.25); }
+      .ic-team.passed { border-left-color: #2e7d32; } .ic-team.failed { border-left-color: #c62828; }
+      .ic-team.in_progress { border-left-color: #1565c0; }
+      .ic-team-no { font-weight: 700; font-size: 1.1rem; }
+      .ic-team-name { display: block; color: #556; font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .ic-team-state { display: block; margin-top: 4px; font-size: .85rem; }
+
+      .ic-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .85rem; font-weight: 600; color: #fff; background: #6b7280; }
+      .ic-badge.passed { background: #2e7d32; } .ic-badge.failed { background: #c62828; }
+      .ic-badge.in_progress { background: #1565c0; } .ic-badge.approved { background: #5b3fa0; }
+
+      .ic-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+      .ic-head h2 { margin: 0; }
+      .ic-progress { height: 10px; background: #e6e9f2; border-radius: 999px; overflow: hidden; margin: 10px 0 4px; }
+      .ic-progress > div { height: 100%; background: #3f51b5; width: 0; transition: width .2s; }
+
+      .ic-category { margin-top: 14px; }
+      .ic-category h3 { margin: 0 0 6px; font-size: 1.05rem; color: #2b3350; border-bottom: 2px solid #3f51b5; padding-bottom: 4px; }
+      .ic-item { display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; align-items: start; padding: 10px 6px; border-bottom: 1px solid #eceff6; }
+      .ic-item.is-H { background: #fdecec; } .ic-item.is-conflict { background: #fff4d6; }
+      .ic-item-id { font-weight: 700; color: #3f51b5; padding-top: 10px; }
+      .ic-item-text { line-height: 1.35; }
+      .ic-item-ref { display: block; color: #778; font-size: .8rem; margin-top: 2px; }
+      .ic-choices { display: flex; gap: 6px; }
+      .ic-choice { min-width: 56px; min-height: 48px; border: 2px solid #c9cfdd; background: #fff; color: #2b3350; padding: 0 10px; border-radius: 8px; font-size: 1.05rem; font-weight: 700; cursor: pointer; }
+      .ic-choice[aria-pressed="true"].E { background: #2e7d32; border-color: #2e7d32; color: #fff; }
+      .ic-choice[aria-pressed="true"].H { background: #c62828; border-color: #c62828; color: #fff; }
+      .ic-choice[aria-pressed="true"].U { background: #6b7280; border-color: #6b7280; color: #fff; }
+      .ic-choice:disabled { opacity: .55; cursor: default; }
+      .ic-extra { grid-column: 2 / 4; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+      .ic-extra label { font-size: .9rem; color: #445; display: inline-flex; flex-direction: row; align-items: center; gap: 6px; margin: 0; width: auto; }
+      .ic-extra > input[type="text"] { flex: 1 1 260px; height: 40px; min-height: 40px; margin: 0; padding: 0 10px; border: 1px solid #c9cfdd; border-radius: 6px; font-size: .95rem; }
+      .ic-extra .ic-measure input { flex: 0 0 auto; width: 96px; height: 40px; min-height: 40px; margin: 0; padding: 0 8px; border: 1px solid #c9cfdd; border-radius: 6px; font-size: 1rem; text-align: right; }
+      .ic-measure.bad input { border-color: #c62828; background: #fdecec; }
+      .ic-measure small { color: #778; }
+      .ic-measure.bad small { color: #c62828; font-weight: 600; }
+
+      .ic-alert { border-radius: 8px; padding: 10px 12px; margin-top: 12px; font-size: .95rem; }
+      .ic-alert.warn { background: #fff4d6; border: 1px solid #e0b040; }
+      .ic-alert.bad { background: #fdecec; border: 1px solid #e08a8a; }
+      .ic-alert.ok { background: #e6f4ea; border: 1px solid #8fc79b; }
+
+      .ic-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
+      .ic-actions button { min-height: 48px; padding: 0 18px; font-size: 1rem; }
+      .ic-note { width: 100%; min-height: 64px; padding: 8px 10px; border: 1px solid #c9cfdd; border-radius: 6px; font: inherit; box-sizing: border-box; }
+      .ic-history { margin: 8px 0 0; padding-left: 18px; color: #445; font-size: .9rem; }
+      .ic-save-state { font-size: .85rem; color: #667; }
+      .ic-print-only { display: none; }
+
+      @media (max-width: 700px) {
+        .ic-item { grid-template-columns: 44px 1fr; }
+        .ic-choices { grid-column: 1 / 3; justify-content: flex-end; }
+        .ic-extra { grid-column: 1 / 3; }
+      }
+      @media print {
+        .header, .ic-toolbar, .ic-actions, .ic-list-card, .ic-save-state, .ic-choice:not([aria-pressed="true"]) { display: none !important; }
+        body { background: #fff; }
+        .ic-card { box-shadow: none; padding: 0; }
+        .ic-item { padding: 4px 0; break-inside: avoid; }
+        .ic-choice { min-height: 0; min-width: 0; padding: 2px 8px; border-width: 1px; }
+        .ic-extra input, .ic-measure input, .ic-note { border: none; min-height: 0; padding: 0; }
+        .ic-print-only { display: block; margin-top: 18px; }
+      }
+    </style>
+  </head>
+  <body data-page="inspection-checklist">
+    <header class="header">
+      <div class="header-top">
+        <div class="header-left">
+          <h1>MEMSKOR</h1>
+          <div class="event-status" id="event-status">
+            <span class="status-indicator" id="status-indicator"></span>
+            <span id="event-name-display">{{ active_game.name }} · Teftiş</span>
+          </div>
+        </div>
+        <div id="user-info" class="user-info">
+          <span id="current-user">{{ session.get("user", "") }}</span>
+        </div>
+      </div>
+      <div class="header-bottom">
+        <div class="actions">
+          {% if can_approve %}<a href="/head-inspector" class="button btn-small">← Baş Müfettiş Paneli</a>
+          {% else %}<a href="/inspection-progress" class="button btn-small">← İnceleme Durum Girişi</a>{% endif %}
+          <a href="/inspection-tracking" class="button btn-small">📊 Takip Paneli</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="ic-layout">
+      {% if not checklist_available %}
+      <section class="ic-card">
+        <h2>Teftiş Kontrol Listesi</h2>
+        <p>Bu turnuvanın oyununda ({{ active_game.name }}) dijital teftiş kontrol listesi yok.
+           Teftiş sonuçları <a href="/inspection-progress">İnceleme Durum Girişi</a> sayfasından girilir.</p>
+      </section>
+      {% else %}
+      <section class="ic-card ic-list-card" id="ic_list_view">
+        <h2>📋 Robot Teftiş Kontrol Listesi</h2>
+        <div class="ic-counts" id="ic_counts"></div>
+        <div class="ic-toolbar">
+          <input type="search" id="ic_search" placeholder="Takım numarası ya da adı" aria-label="Takım ara" />
+          <button type="button" class="ic-filter active" data-filter="all">Tümü</button>
+          <button type="button" class="ic-filter" data-filter="not_started">Başlanmadı</button>
+          <button type="button" class="ic-filter" data-filter="in_progress">Sürüyor</button>
+          <button type="button" class="ic-filter" data-filter="failed">Geçmedi</button>
+          <button type="button" class="ic-filter" data-filter="passed">Geçti</button>
+        </div>
+        <div class="ic-teams" id="ic_teams"><p class="ic-muted">Yükleniyor…</p></div>
+      </section>
+
+      <section class="ic-card" id="ic_detail_view" hidden>
+        <div class="ic-head">
+          <div>
+            <h2 id="ic_team_title"></h2>
+            <div class="ic-muted" id="ic_team_sub"></div>
+          </div>
+          <div id="ic_badges"></div>
+        </div>
+        <div class="ic-progress" aria-hidden="true"><div id="ic_progress_bar"></div></div>
+        <div class="ic-muted"><span id="ic_progress_text"></span> · <span class="ic-save-state" id="ic_save_state"></span></div>
+
+        <div id="ic_categories"></div>
+
+        <div id="ic_alerts"></div>
+
+        <div class="ic-category">
+          <h3>Müfettiş notu</h3>
+          <textarea class="ic-note" id="ic_note" placeholder="Genel not (isteğe bağlı)"></textarea>
+          <ul class="ic-history" id="ic_history"></ul>
+        </div>
+
+        <div class="ic-print-only">
+          <p>SONUÇ: <strong id="ic_print_result"></strong></p>
+          <p>Müfettiş: <span id="ic_print_inspector"></span> &nbsp;·&nbsp; Tarih ve saat: <span id="ic_print_time"></span></p>
+          <p>Baş Robot Müfettişi onayı: <span id="ic_print_approval"></span></p>
+          <p>Takım temsilcisi imzası: ……………………………</p>
+        </div>
+
+        <div class="ic-actions">
+          <button type="button" class="btn-secondary" id="ic_back">← Takım listesi</button>
+          <button type="button" class="btn-primary" id="ic_finish">Teftişi bitir</button>
+          <button type="button" class="btn-warning" id="ic_reopen" hidden>Yeniden teftiş</button>
+          {% if can_approve %}
+          <button type="button" class="btn-success" id="ic_approve" hidden>Baş Müfettiş onayı ver</button>
+          <button type="button" class="btn-secondary" id="ic_unapprove" hidden>Onayı kaldır</button>
+          {% endif %}
+          <button type="button" class="btn-secondary" id="ic_print">🖨 Yazdır</button>
+        </div>
+      </section>
+      {% endif %}
+    </main>
+
+    <div id="toast-container"></div>
+    <script src="/static/js/utils.js"></script>
+    {% if checklist_available %}
+    <script>window.IC_CAN_APPROVE = {{ "true" if can_approve else "false" }};</script>
+    <script src="/static/js/inspection_checklist.js"></script>
+    {% endif %}
+  </body>
+</html>

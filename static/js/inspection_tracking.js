@@ -11,6 +11,7 @@
   // State
   let teamsData = [];
   let slotsData = [];
+  let checklistData = null; // dijital teftiş kontrol listesi olan oyunlarda {takım no: özet}
   let currentFilter = 'all';
   let autoRefreshInterval = null;
 
@@ -74,6 +75,7 @@
       const data = await response.json();
       teamsData = data.teams || [];
       slotsData = data.slots || [];
+      checklistData = data.checklist || null;
       
       // UI güncelle
       updateSummary();
@@ -114,6 +116,20 @@
       }
     });
     
+    // Oyunun dijital kontrol listesi varsa takım durumu oradan gelir (randevu durumunun yerine)
+    if (checklistData) {
+      Object.keys(teamStatuses).forEach(key => delete teamStatuses[key]);
+      Object.entries(checklistData).forEach(([teamNum, summary]) => {
+        if (!summary || !summary.result) return;
+        const when = (summary.finished_at || summary.updated_at || '').replace('T', ' ').slice(0, 16);
+        let notes = '';
+        if (summary.result === 'failed') notes = 'Uygun olmayan: ' + ((summary.failed_items || []).join(', ') || 'ölçüm');
+        else if (summary.result === 'in_progress') notes = 'Teftiş sürüyor (' + summary.answered + '/' + summary.total + ')';
+        else if (summary.result === 'passed') notes = summary.approved ? 'Baş Müfettiş onaylı' : 'Onay bekliyor';
+        teamStatuses[teamNum] = { status: summary.result, ts: when, notes: notes };
+      });
+    }
+
     teamsData.forEach(team => {
       const statusInfo = teamStatuses[team.number];
       if (!statusInfo) {
