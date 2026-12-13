@@ -1177,7 +1177,8 @@ def create_app() -> Flask:
                 game = get_game_for_event(datastore, datastore.get_active_event_id())
                 if game.award_rules.get("one_jury_award_per_team"):
                     awards = (datastore.get_event() or {}).get("awards") or []
-                    for conflict in jury_award_conflicts(awards, datastore.get_award_winners()):
+                    exempt = game.award_rules.get("jury_limit_exempt_prefixes") or ()
+                    for conflict in jury_award_conflicts(awards, datastore.get_award_winners(), exempt):
                         warnings.append({
                             "rule": "one_jury_award_per_team",
                             "team": conflict["team"],

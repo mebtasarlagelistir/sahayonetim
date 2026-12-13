@@ -3,12 +3,13 @@
 
 Kapsam:
 - Şablonlar oyun paketinden gelir: İstanbul ve Su'da eski 13 ödül (adlar değişmedi),
-  Geri Dönüştür'de 8 jüri + Otonom Mod + 4 ittifak ödülü.
-- İttifak ödüllerinin adları play-off sonunda kendiliğinden yazılan adlarla aynıdır.
+  Geri Dönüştür'de Oyun Kılavuzu'ndaki adlarla 8 jüri + Otonom Mod + 4 ittifak ödülü.
+- İttifak ödüllerinin adları play-off sonunda kendiliğinden yazılan adlarla aynıdır
+  (Geri Dönüştür: "Kazanan/Finalist İttifak Ödülü").
 - Otonom Mod Ödülü: eleme maçlarındaki ortalama OKS puanına göre aday listesi;
   eşitlik işaretlenir, liste eşit takımı dışarıda bırakmaz. Eski oyunda öneri yok.
-- "Bir takım en fazla bir jüri ödülü": kayıt engellenmez, uyarı döner; ittifak ödülü
-  jüri ödülüyle birlikte alınabilir. Eski oyunda bu kural yok.
+- "Bir takım en fazla bir jüri ödülü (Jüri Özel Ödülü hariç)": kayıt engellenmez, uyarı
+  döner; robot performansı ödülleri bundan bağımsızdır. Eski oyunda bu kural yok.
 - Atanmış ödülün takımı boşaltılınca ödül tören listesinden çıkar.
 
 Çalıştırma: python -m pytest tests/test_award_templates.py -q
@@ -20,7 +21,9 @@ from src.core.games.awards import (
     PLAYOFF_FINALIST_AWARDS,
     jury_award_conflicts,
 )
-from tests.test_game_event_flow import GD, IS, _build_app_on_temp_db, _client, _new_event, _play, _qual, _teams
+from tests.test_game_event_flow import (
+    GD, IS, _build_app_on_temp_db, _client, _label_of, _new_event, _play, _qual, _teams,
+)
 
 LEGACY_NAMES = [
     "İlham Verici Takım Şampiyonu",
@@ -37,10 +40,13 @@ LEGACY_NAMES = [
     "Robot Performansı Finalist İttifak (1)",
     "Robot Performansı Finalist İttifak (2)",
 ]
+JURY_SPECIAL = "Jüri Özel Ödülü (Parlak Takım Ödülü)"
 GD_JURY = [
     "İlham Verici Takım Ödülü", "Yaratıcı Tasarım Ödülü", "Kontrol Ödülü", "Kalite Ödülü",
-    "İletişim Ödülü", "Takım Ruhu Ödülü", "Usta–Çırak Ödülü", "Jüri Özel Ödülü",
+    "İletişim Ödülü", "Takım Ruhu Ödülü", "Usta-Çırak Ödülü", JURY_SPECIAL,
 ]
+GD_CHAMPION = ["Kazanan İttifak Ödülü (1)", "Kazanan İttifak Ödülü (2)"]
+GD_FINALIST = ["Finalist İttifak Ödülü (1)", "Finalist İttifak Ödülü (2)"]
 
 
 def _winner(award, team):
@@ -59,14 +65,25 @@ def test_legacy_templates_are_unchanged():
 def test_geri_donustur_templates():
     templates = get_game(GD).award_templates()
     names = [t["name"] for t in templates]
-    assert names == GD_JURY + ["Otonom Mod Ödülü"] + PLAYOFF_CHAMPION_AWARDS + PLAYOFF_FINALIST_AWARDS
+    assert names == GD_JURY + ["Otonom Mod Ödülü"] + GD_CHAMPION + GD_FINALIST
+    assert get_game(GD).playoff_award_names() == {"champion": GD_CHAMPION, "finalist": GD_FINALIST}
+    assert get_game(IS).playoff_award_names() == {
+        "champion": PLAYOFF_CHAMPION_AWARDS, "finalist": PLAYOFF_FINALIST_AWARDS,
+    }
     assert len(set(names)) == len(names) == 13
     by_name = {t["name"]: t for t in templates}
     assert all(by_name[n]["type"] == "Jüri" and "auto" not in by_name[n] for n in GD_JURY)
     assert by_name["Otonom Mod Ödülü"]["auto"] == "auto_average"
-    assert [by_name[n]["auto"] for n in PLAYOFF_CHAMPION_AWARDS] == ["playoff_champion"] * 2
-    assert [by_name[n]["auto"] for n in PLAYOFF_FINALIST_AWARDS] == ["playoff_finalist"] * 2
-    assert get_game(GD).award_rules["one_jury_award_per_team"] is True
+    assert [by_name[n]["auto"] for n in GD_CHAMPION] == ["playoff_champion"] * 2
+    assert [by_name[n]["auto"] for n in GD_FINALIST] == ["playoff_finalist"] * 2
+    # Açıklamalar kılavuzun "Kısaca" satırlarıdır
+    assert by_name["Takım Ruhu Ödülü"]["description"] == (
+        "Herkesin söz hakkı olduğu, birbirine destek olan ve birlikte eğlenerek çalışan takımın ödülü."
+    )
+    assert "M10, oynanırsa M11" in by_name[GD_CHAMPION[0]]["description"]
+    rules = get_game(GD).award_rules
+    assert rules["one_jury_award_per_team"] is True
+    assert rules["jury_limit_exempt_prefixes"] == ["Jüri Özel Ödülü"]
 
 
 def test_templates_api_follows_event_game():
@@ -112,7 +129,7 @@ def test_autonomous_award_candidates_from_average_oks():
     data = client.get("/api/awards/suggestions").get_json()
     assert data["game"] == GD and data["completed_count"] == 3
     suggestion = data["suggestions"]["Otonom Mod Ödülü"]
-    assert "ortalama OKS" in suggestion["basis"]
+    assert suggestion["basis"] == "Sıralama maçlarında ortalama OKS puanı"
     got = [(c["team"], c["value"], c["place"], c["tied"]) for c in suggestion["candidates"]]
     # Ortalamalar: 100 → 12, 104/105/106/107 → 12, 101 → 10, 102 → 6, 103 → 4
     assert {g[0] for g in got} == {"100", "104", "105", "106", "107"} and len(got) == 5
@@ -155,13 +172,17 @@ def test_jury_award_conflicts_helper():
     awards = get_game(GD).award_templates()
     winners = [
         _winner("Kalite Ödülü", "100"), _winner("Kontrol Ödülü", "100"),
-        _winner("Otonom Mod Ödülü", "100"), _winner(PLAYOFF_CHAMPION_AWARDS[0], "100"),
+        _winner("Otonom Mod Ödülü", "100"), _winner(GD_CHAMPION[0], "100"),
         _winner("İletişim Ödülü", "101"), _winner("Takım Ruhu Ödülü", ""),
+        _winner(JURY_SPECIAL, "100"), _winner(JURY_SPECIAL, "101"),
     ]
-    assert jury_award_conflicts(awards, winners) == [
+    exempt = get_game(GD).award_rules["jury_limit_exempt_prefixes"]
+    assert jury_award_conflicts(awards, winners, exempt) == [
         {"team": "100", "awards": ["Kalite Ödülü", "Kontrol Ödülü"]},
     ]
-    assert jury_award_conflicts(awards, winners[2:]) == []
+    # Hariç tutma verilmezse Jüri Özel Ödülü de sayılır
+    assert [c["team"] for c in jury_award_conflicts(awards, winners)] == ["100", "101"]
+    assert jury_award_conflicts(awards, winners[2:], exempt) == []
     assert jury_award_conflicts([], winners) == []
 
 
@@ -173,10 +194,10 @@ def test_one_jury_award_per_team_warns_but_saves():
     templates = client.get("/api/awards/templates").get_json()["templates"]
     assert client.post("/api/awards", json=templates).status_code == 200
 
-    # Jüri ödülü + ittifak ödülü + Otonom Mod: kural ihlali değil
+    # Jüri ödülü + ittifak ödülü + Otonom Mod + Jüri Özel Ödülü: kural ihlali değil
     r = client.post("/api/award-winners", json=[
-        _winner("Kalite Ödülü", "100"), _winner(PLAYOFF_CHAMPION_AWARDS[0], "100"),
-        _winner("Otonom Mod Ödülü", "100"), _winner("İletişim Ödülü", "101"),
+        _winner("Kalite Ödülü", "100"), _winner(GD_CHAMPION[0], "100"),
+        _winner("Otonom Mod Ödülü", "100"), _winner(JURY_SPECIAL, "100"),
     ]).get_json()
     assert r["ok"] is True and r["warnings"] == []
 
@@ -188,6 +209,10 @@ def test_one_jury_award_per_team_warns_but_saves():
     assert warning["awards"] == ["Kalite Ödülü", "Kontrol Ödülü"]
     winners = {w["award_name"]: w["winner_team_number"] for w in client.get("/api/award-winners").get_json()}
     assert winners["Kontrol Ödülü"] == "100" and len(winners) == 5
+
+    # Sunucu kuralı ve hariç tutulan ödülü Ödül Atama sayfasına bildirir
+    rules = client.get("/api/awards/suggestions").get_json()["rules"]
+    assert rules == {"one_jury_award_per_team": True, "jury_limit_exempt_prefixes": ["Jüri Özel Ödülü"]}
 
     # Takımı boşaltılan ödül tören listesinden çıkar, uyarı kalkar
     r = client.post("/api/award-winners", json=[_winner("Kontrol Ödülü", "")]).get_json()
@@ -207,3 +232,35 @@ def test_legacy_game_has_no_jury_rule():
         _winner("Kalite Ödülü Şampiyonu", "100"), _winner("Kontrol Ödülü Şampiyonu", "100"),
     ]).get_json()
     assert r["ok"] is True and r["warnings"] == []
+
+
+# ------------------------------------------------------------------ play-off ödülleri
+def test_playoff_writes_alliance_awards_with_game_names():
+    """Play-off bitince ittifak ödülleri Geri Dönüştür şablonundaki adlarla yazılır."""
+    app, ds = _build_app_on_temp_db()
+    client = _client(app)
+    ev = _new_event(client, "GD Final", GD)
+    _teams(ds, 12)
+    alliances = [[str(100 + 2 * i), str(100 + 2 * i + 1)] for i in range(6)]
+    r = client.post("/api/match-schedule/generate-finals", json={
+        "start_date": "2027-01-21", "start_time": "14:00",
+        "format": "double_elimination_6", "alliances": alliances, "clear_existing": True,
+    })
+    assert r.status_code == 200, r.get_data(as_text=True)
+
+    def final(label):
+        finals = ds.get_match_schedule(event_id=ev["id"], match_type="final")
+        return next(x for x in finals if _label_of(x) == label)
+
+    # Her maçı kırmızı kazanır; M10'da üst kademe şampiyonu (kırmızı) kazanınca turnuva biter
+    for label in ["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10"]:
+        match = final(label)
+        assert match["red_alliance"] and match["blue_alliance"], label
+        _play(client, match["id"], {"teleop_gdt": 10}, {"teleop_gdt": 5})
+
+    m10 = final("M10")
+    winners = {w["award_name"]: w["winner_team_number"] for w in client.get("/api/award-winners").get_json()}
+    assert winners == {
+        GD_CHAMPION[0]: m10["red_alliance"][0], GD_CHAMPION[1]: m10["red_alliance"][1],
+        GD_FINALIST[0]: m10["blue_alliance"][0], GD_FINALIST[1]: m10["blue_alliance"][1],
+    }

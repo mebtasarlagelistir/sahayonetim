@@ -294,6 +294,13 @@
         return !!award && (award.type || '').trim() === 'Jüri';
       }
 
+      // "Takım başına en fazla bir jüri ödülü" sınırına sayılan ödül mü (ör. Jüri Özel Ödülü sayılmaz)
+      function countsForJuryLimit(awardName) {
+        if (!isJuryAward(awardName)) return false;
+        const exempt = rules.jury_limit_exempt_prefixes || [];
+        return !exempt.some(prefix => prefix && awardName.startsWith(prefix));
+      }
+
       function formatValue(value) {
         return Number(value).toLocaleString('tr-TR', { maximumFractionDigits: 2 });
       }
@@ -390,7 +397,7 @@
 
         const hint = document.getElementById('rule_hint');
         if (hint && rules.one_jury_award_per_team) {
-          hint.textContent = '💡 Kural: bir takım en fazla bir jüri ödülü alır. Aynı takım iki jüri ödülüne atanırsa uyarı gösterilir; kayıt engellenmez.';
+          hint.textContent = '💡 Kural: bir takım en fazla bir jüri ödülü alır (Jüri Özel Ödülü hariç; robot performansı ödülleri bundan bağımsızdır). Aynı takım iki jüri ödülüne atanırsa uyarı gösterilir; kayıt engellenmez.';
         }
       }
       
@@ -417,7 +424,7 @@
         selects.forEach(s => {
           if (!s.value) return;
           counts[s.value] = (counts[s.value] || 0) + 1;
-          if (isJuryAward(s.dataset.award)) {
+          if (countsForJuryLimit(s.dataset.award)) {
             (juryAwards[s.value] = juryAwards[s.value] || []).push(s.dataset.award);
           }
         });
@@ -430,7 +437,7 @@
           if (s.value && juryRule) {
             // Kural yalnız jüri ödülleri için geçerli; ittifak/performans ödülü ayrıca alınabilir
             const others = (juryAwards[s.value] || []).filter(name => name !== s.dataset.award);
-            if (isJuryAward(s.dataset.award) && others.length > 0) {
+            if (countsForJuryLimit(s.dataset.award) && others.length > 0) {
               text = '⚠️ Bu takım başka bir jüri ödülüne de atanmış: ' + others.join(', ') + '. Bir takım en fazla bir jüri ödülü alır.';
               isRule = true;
             }

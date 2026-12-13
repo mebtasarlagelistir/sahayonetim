@@ -46,7 +46,6 @@ def _normalize_match_source(value: str | None) -> str:
 
 
 from src.core.games import get_game_for_event, rank_event_teams
-from src.core.games.awards import PLAYOFF_CHAMPION_AWARDS, PLAYOFF_FINALIST_AWARDS
 
 
 def _build_match_key(event_id: int, match_id: int, match_source: str) -> str:
@@ -261,13 +260,6 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
         datastore.update_match(match_id=match_obj.get("id"), **update_data)
         return True, "updated"
 
-    # Otomatik doldurulan ittifak ödüllerinin adları: oyun paketlerinin ödül
-    # şablonlarıyla aynı kaynaktan gelir (src/core/games/awards.py).
-    PLAYOFF_AWARD_LABELS = {
-        "champion": list(PLAYOFF_CHAMPION_AWARDS),
-        "finalist": list(PLAYOFF_FINALIST_AWARDS),
-    }
-
     def _populate_alliance_awards(event_id: int, champion_teams: list, finalist_teams: list) -> None:
         """
         Playoff şampiyon ve finalist ittifaklarını ilgili 'Robot Performansı' ödüllerine
@@ -279,11 +271,13 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
                 str(t.get("number")): (t.get("name") or "")
                 for t in (datastore.get_teams() or [])
             }
+            # Ödül adları etkinliğin oyunundan gelir (oyun paketinin ödül şablonuyla aynı adlar)
+            labels = get_game_for_event(datastore, event_id).playoff_award_names()
             pairs = []
-            for i, label in enumerate(PLAYOFF_AWARD_LABELS["champion"]):
+            for i, label in enumerate(labels["champion"]):
                 num = champion_teams[i] if i < len(champion_teams or []) else None
                 pairs.append((label, num))
-            for i, label in enumerate(PLAYOFF_AWARD_LABELS["finalist"]):
+            for i, label in enumerate(labels["finalist"]):
                 num = finalist_teams[i] if i < len(finalist_teams or []) else None
                 pairs.append((label, num))
 

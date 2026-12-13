@@ -31,6 +31,7 @@ from .awards import alliance_awards, jury_award, performance_award
 from .base import GameDefinition, as_dict, as_list, to_int
 
 AUTONOMOUS_AWARD = "Otonom Mod Ödülü"
+JURY_SPECIAL_AWARD = "Jüri Özel Ödülü"
 # Otonom Mod önerisinde gösterilen aday sayısı (son sıradaki eşitlik listeye dâhil edilir)
 AUTONOMOUS_AWARD_CANDIDATES = 5
 
@@ -150,7 +151,8 @@ class GeriDonusturGame(GameDefinition):
                             {"key": "auto_park", "type": "per_robot", "label": "Otonom park", "points": a["park"],
                              "hint": "Önce alandan ayrılmış olmalı"},
                             {"key": "auto_controller_touch", "type": "per_robot", "label": "Kumandaya dokundu",
-                             "hint": "Robotun ayrılma ve park puanı silinir", "warn": True},
+                             "hint": "Robotun tüm OKS puanları silinir: ayrılma ve park kendiliğinden düşer; "
+                                     "bu robotun OKS'de bıraktığı şişeleri sayaca yazmayın", "warn": True},
                         ]},
                         {"title": "Geri dönüşüm", "fields": [
                             {"key": "auto_gdt", "type": "counter", "label": "GDT'ye ulaşan şişe", "points": a["gdt"],
@@ -595,37 +597,59 @@ class GeriDonusturGame(GameDefinition):
         }
 
     # ---------------------------------------------------------------- ödüller
+    # Kaynak: Oyun Kılavuzu "Ödüller" bölümü (13.12.2026'da okunan metin). Adlar kılavuzdaki
+    # adlardır; açıklamalar jüri ödüllerinde ve Otonom Mod'da kılavuzun "Kısaca" satırıdır.
     award_template_title = "Geri Dönüştür ödül şablonu"
-    # Bir takım en fazla bir jüri ödülü alır; Ödül Atama'da uyarı olarak denetlenir.
-    award_rules = {"one_jury_award_per_team": True}
+    # Kılavuz: "Bir takım en fazla bir jüri ödülü alabilir (Jüri Özel Ödülü HARİÇ); robot
+    # performansına dayalı ödüller bundan bağımsızdır." Ödül Atama'da uyarı olarak denetlenir.
+    award_rules = {
+        "one_jury_award_per_team": True,
+        "jury_limit_exempt_prefixes": [JURY_SPECIAL_AWARD],
+    }
+
+    def playoff_award_names(self) -> Dict[str, List[str]]:
+        return {
+            "champion": ["Kazanan İttifak Ödülü (1)", "Kazanan İttifak Ödülü (2)"],
+            "finalist": ["Finalist İttifak Ödülü (1)", "Finalist İttifak Ödülü (2)"],
+        }
 
     def award_templates(self) -> List[Dict[str, Any]]:
         return [
             jury_award("İlham Verici Takım Ödülü", "🏆",
-                       "Robot performansı, mühendislik süreci, iş birliği çalışmaları ve Tasarla Geliştir değerlerinde dengeli ve üstün başarı gösteren takıma verilir."),
+                       "Robotuyla, takım çalışmasıyla ve çevresine kattıklarıyla herkese örnek olan takımın ödülü. "
+                       "Jüri bu üç alanı birlikte değerlendirir."),
             jury_award("Yaratıcı Tasarım Ödülü", "✏️",
-                       "Özgün ve yaratıcı mekanik çözümler üreten, tasarım kararlarını mühendislik gerekçeleriyle açıklayan ve bunu iyi belgeleyen takıma verilir."),
+                       "Robotunda akıllıca ve özgün bir fikir kullanan takımın ödülü. Örneğin şişeyi ya da topu "
+                       "yeni bir yolla tutan, taşıyan veya atan bir mekanizma."),
             jury_award("Kontrol Ödülü", "🎮",
-                       "Yazılım mimarisi, sensör kullanımı ve otonom/sürücü kontrolünde teknik üstünlük gösteren takıma verilir."),
+                       "Robotunu sensörler ve akıllı yazılımla en iyi yöneten takımın ödülü. Robotun bazı kararları "
+                       "kendi başına doğru verebilmesi bu ödülün özüdür."),
             jury_award("Kalite Ödülü", "⭐",
-                       "Yüksek mühendislik standartlarıyla tasarlanmış, güvenilir, düzenli ve istikrarlı çalışan bir robot geliştiren takıma verilir."),
+                       "Sağlam, düzenli ve güvenli yapılmış robotun ödülü. Kabloları toplu, parçaları sıkı, "
+                       "her maçta aynı işi aynı güvenle yapan bir robot düşünün."),
             jury_award("İletişim Ödülü", "📣",
-                       "Topluluk, kurumlar ve diğer takımlarla kurduğu etkili ve sürdürülebilir iletişimle öne çıkan takıma verilir."),
+                       "Bildiklerini okuluyla, çevresiyle ve diğer takımlarla paylaşan, mühendis ve uzmanlarla "
+                       "tanışıp onlardan öğrenen takımın ödülü."),
             jury_award("Takım Ruhu Ödülü", "💪",
-                       "Ekip çalışması, takım içi motivasyon ve sahadaki olumlu tutumuyla Tasarla Geliştir değerlerini en iyi yansıtan takıma verilir."),
-            jury_award("Usta–Çırak Ödülü", "🤝",
-                       "Takım içi bilgi aktarımını, yol göstericiliği ve birlikte öğrenme kültürünü en etkili şekilde hayata geçiren takıma verilir."),
-            jury_award("Jüri Özel Ödülü", "💎",
-                       "Ödül kategorilerinin dışında kalan olağanüstü çabası, dikkat çekici gelişimi ya da özgün yönüyle fark yaratan takıma verilir."),
+                       "Herkesin söz hakkı olduğu, birbirine destek olan ve birlikte eğlenerek çalışan takımın ödülü."),
+            jury_award("Usta-Çırak Ödülü", "🤝",
+                       "Lise öğrencilerinin ortaokul öğrencilerine en iyi rehberlik ettiği takımın ödülü. "
+                       "Ustalar öğretir, çıraklar öğrenir ve takıma katkı verir."),
+            jury_award(JURY_SPECIAL_AWARD + " (Parlak Takım Ödülü)", "💎",
+                       "Başka bir ödülün tanımına tam uymayan ama çabası ve gelişimiyle jüriyi çok etkileyen takıma verilir."),
             performance_award(AUTONOMOUS_AWARD, "🤖",
-                              "Otonom kontrol sürecinde (OKS) doğru, tutarlı ve stratejik performans gösteren takıma verilir. "
-                              "Ödül Atama sayfası eleme maçlarındaki ortalama OKS puanına göre aday önerir; karar jürinindir.",
+                              "Robotunun ilk 30 saniyede, kimse kumandaya dokunmadan en çok ve en doğru işi yaptığı "
+                              "takımın ödülü. Sıralama maçlarındaki ortalama OKS puanı ve jüri gözlemi birlikte değerlendirilir.",
                               auto="auto_average"),
-            *alliance_awards(),
+            *alliance_awards(
+                self.playoff_award_names(),
+                champion_text="Robot Performansı 1.’lik Ödülü. Play-off finalini (M10, oynanırsa M11) kazanan ittifaka verilir.",
+                finalist_text="Robot Performansı 2.’lik Ödülü. Play-off finalini (M10, oynanırsa M11) kaybeden ittifaka verilir.",
+            ),
         ]
 
     def award_suggestions(self, ranked: List[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
-        """Otonom Mod Ödülü adayları: eleme maçlarında ortalama OKS puanı en yüksek takımlar."""
+        """Otonom Mod Ödülü adayları: sıralama maçlarında ortalama OKS puanı en yüksek takımlar."""
         rows = [r for r in ranked or [] if r.get("matches_played")]
         if not rows:
             return {}
@@ -647,9 +671,10 @@ class GeriDonusturGame(GameDefinition):
             })
         return {
             AUTONOMOUS_AWARD: {
-                "basis": "Eleme maçlarında ortalama OKS puanı",
-                "note": "OKS puanı ittifak puanıdır: takımın oynadığı eleme maçlarındaki "
-                        "ittifak OKS puanlarının ortalaması alınır. Karar jürinindir.",
+                "basis": "Sıralama maçlarında ortalama OKS puanı",
+                "note": "OKS puanı ittifak puanıdır: takımın oynadığı sıralama maçlarındaki "
+                        "ittifak OKS puanlarının ortalaması alınır. Kılavuza göre bu ortalama "
+                        "jüri gözlemiyle birlikte değerlendirilir; karar jürinindir.",
                 "candidates": candidates,
             }
         }

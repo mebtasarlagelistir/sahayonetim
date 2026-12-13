@@ -222,6 +222,11 @@ class GameDefinition:
     # Ödül atamada denetlenen kurallar (yalnız uyarı; kaydı engellemez)
     award_rules: Dict[str, Any] = {"one_jury_award_per_team": False}
 
+    def playoff_award_names(self) -> Dict[str, List[str]]:
+        """Play-off bitince kendiliğinden yazılan ittifak ödüllerinin adları (takım başına bir ad)."""
+        from .awards import PLAYOFF_CHAMPION_AWARDS, PLAYOFF_FINALIST_AWARDS
+        return {"champion": list(PLAYOFF_CHAMPION_AWARDS), "finalist": list(PLAYOFF_FINALIST_AWARDS)}
+
     def award_templates(self) -> List[Dict[str, Any]]:
         return []
 
