@@ -48,7 +48,9 @@ RULES: Dict[str, Any] = {
     "max_bottles": 40,
     # Bu ittifakın ihlali → karşı ittifaka puan
     "penalties": {
-        "pen_auto_early_ball": {"points": 5, "label": "Erken top sürme (OKS)"},
+        # Kılavuz bu ihlali sarı kart ihlalleri arasında da sayar; ceza tektir (+5).
+        "pen_auto_early_ball": {"points": 5, "label": "Erken top sürme (OKS)",
+                                "hint": "Yalnız buraya yazılır; sarı kart sayacına ayrıca yazılmaz"},
         "pen_auto_midline": {"points": 5, "label": "Orta çizgi ihlali (OKS)", "max": 2},
         "pen_field_exit": {"points": 5, "label": "Saha dışına parça çıkarma"},
         "pen_protected_zone": {"points": 5, "label": "Korunan bölge (5 sn'yi aşan her 5 sn)"},
@@ -207,7 +209,8 @@ class GeriDonusturGame(GameDefinition):
                     "groups": [
                         {"title": "Cezalar", "fields": [
                             {"key": key, "type": "counter", "label": rule["label"], "points": rule["points"],
-                             "to_opponent": True, **({"max": rule["max"]} if "max" in rule else {})}
+                             "to_opponent": True, **({"max": rule["max"]} if "max" in rule else {}),
+                             **({"hint": rule["hint"]} if "hint" in rule else {})}
                             for key, rule in pen.items()
                         ]},
                         {"title": "Kırmızı kart", "fields": [
@@ -593,7 +596,7 @@ class GeriDonusturGame(GameDefinition):
                     item("4.3", "Motor sürücüleri kurala uygun mu? (9-18 V aralığını kapsar; kanal başına sürekli akımı "
                                 "motorun kilitlenme akımından az değildir)", "Kılavuz 3.5.3"),
                     item("4.4", "Aktüatörler üzerinde izin verilmeyen değişiklik yok mu?", "Kılavuz 3.4.6"),
-                    item("4.5", "Aktüatörler röle veya alternatif akımla değil, motor sürücülerle mi kontrol ediliyor?", "Kılavuz 3.4.6"),
+                    item("4.5", "Aktüatörler röle veya alternatif akımla değil, motor sürücülerle mi kontrol ediliyor?", "Kılavuz 3.4.7"),
                     item("4.6", "Soğutma Fanı (varsa): En fazla 12 V ile çalışıyor ve en fazla 1 A çekiyor mu? Hava akımı "
                                 "oyun parçaları ya da robot hareketi için kullanılmıyor mu?", "Kılavuz 3.4.4", na_allowed=True),
                 ]},

@@ -32,8 +32,10 @@ async function confirmInspectionGate(match, teamStatuses) {
   }
   if (!check || !check.gate_active || !(check.blocked || []).length || check.override) return true;
   const reason = window.prompt(
-    check.message + "\n\nMaç yalnızca Baş Hakem kararıyla başlatılabilir. " +
-    "Başlatmak için kararın gerekçesini yazın (vazgeçmek için İptal):", "");
+    check.message + "\n\nTeftişi geçmeyen robot maça çıkarılmaz; takım o maçta 0 SP alır (Oyun Kılavuzu 4.1.2). " +
+    "İptal'e basın ve bu takımı \"Robot Yok\" (RY) işaretleyip maçı başlatın.\n\n" +
+    "Yalnızca robot teftişi geçtiği hâlde kaydı yazılıma girilmediyse, Baş Hakem kararıyla başlatmak için " +
+    "gerekçeyi yazın:", "");
   if (reason === null) return false;
   if (reason.trim().length < 5) {
     showToast("Gerekçe yazılmadı; maç başlatılmadı", "warning");
