@@ -47,6 +47,40 @@ class MatchStateManager:
         
         # Güncelleme callback'leri: {match_key: list(callbacks)}
         self._update_callbacks: Dict[str, list] = {}
+
+        # Etkinliğin oyununa göre durum sürelerini veren fonksiyon (event_id -> dict).
+        # app_web.create_app() set_timings_resolver ile bağlar; yoksa varsayılan süreler.
+        self._timings_resolver = None
+
+    def set_timings_resolver(self, resolver) -> None:
+        self._timings_resolver = resolver
+        self._timings_cache = {}
+
+    def get_timings(self, event_id) -> Dict[str, int]:
+        """Etkinliğin oyununa ait durum süreleri (saniye)."""
+        if self._timings_resolver is not None:
+            # get_active_match her istekte çağrılır; veritabanına her seferinde gitmemek
+            # için kısa süreli önbellek (oyun, maç oynanırken değişmez).
+            import time as _time
+            cached = getattr(self, "_timings_cache", {}).get(event_id)
+            if cached and _time.monotonic() - cached[0] < 3.0:
+                return dict(cached[1])
+            try:
+                timings = self._timings_resolver(event_id)
+                if timings:
+                    if not hasattr(self, "_timings_cache"):
+                        self._timings_cache = {}
+                    self._timings_cache[event_id] = (_time.monotonic(), dict(timings))
+                    return dict(timings)
+            except Exception as exc:  # süre çözülemezse maç akışı durmasın
+                logger.warning(f"Oyun süreleri alınamadı (event_id={event_id}): {exc}")
+        from src.core.constants import MatchConstants
+        return {
+            "autonomous": MatchConstants.AUTONOMOUS_DURATION,
+            "prepare_teleop": MatchConstants.PREPARE_TELEOP_DURATION,
+            "driver_controlled": MatchConstants.DRIVER_CONTROLLED_DURATION,
+            "post_match": MatchConstants.POST_MATCH_DURATION,
+        }
     
     def get_active_match(self, event_id: int) -> Optional[Dict[str, Any]]:
         """
@@ -165,13 +199,7 @@ class MatchStateManager:
                     del self._match_cache[event_id][key]
             
             # Aktif maçı cache'e ekle
-            from src.core.constants import MatchConstants
-            MATCH_TIMINGS = {
-                "autonomous": MatchConstants.AUTONOMOUS_DURATION,
-                "prepare_teleop": MatchConstants.PREPARE_TELEOP_DURATION,
-                "driver_controlled": MatchConstants.DRIVER_CONTROLLED_DURATION,
-                "post_match": MatchConstants.POST_MATCH_DURATION,
-            }
+            MATCH_TIMINGS = self.get_timings(event_id)
             
             self._match_cache[event_id][match_key] = {
                 "match_id": match_id,
@@ -214,13 +242,7 @@ class MatchStateManager:
             
             match_state = self._match_cache[event_id][match_key]
             
-            from src.core.constants import MatchConstants
-            MATCH_TIMINGS = {
-                "autonomous": MatchConstants.AUTONOMOUS_DURATION,
-                "prepare_teleop": MatchConstants.PREPARE_TELEOP_DURATION,
-                "driver_controlled": MatchConstants.DRIVER_CONTROLLED_DURATION,
-                "post_match": MatchConstants.POST_MATCH_DURATION,
-            }
+            MATCH_TIMINGS = self.get_timings(event_id)
             
             match_state["state"] = state
             match_state["time_remaining"] = time_remaining if time_remaining is not None else MATCH_TIMINGS.get(state, 0)
@@ -476,23 +498,7 @@ class MatchStateManager:
         # Timer güncellemesi (lock dışında - performans için)
         if match_state.get("status") == "in_progress" and match_state.get("started_at"):
             from datetime import datetime
-            try:
-                from src.core.constants import MatchConstants
-                
-                MATCH_TIMINGS = {
-                    "autonomous": MatchConstants.AUTONOMOUS_DURATION,
-                    "prepare_teleop": MatchConstants.PREPARE_TELEOP_DURATION,
-                    "driver_controlled": MatchConstants.DRIVER_CONTROLLED_DURATION,
-                    "post_match": MatchConstants.POST_MATCH_DURATION,
-                }
-            except ImportError:
-                # Fallback değerler (constants.py ile birebir aynı olmalı)
-                MATCH_TIMINGS = {
-                    "autonomous": 30,
-                    "prepare_teleop": 5,  # PREPARE_TELEOP_DURATION ile aynı
-                    "driver_controlled": 120,  # SKS tek dönem (90 + 30 birleştirildi)
-                    "post_match": 10,
-                }
+            MATCH_TIMINGS = self.get_timings(event_id)
             
             try:
                 start_time = datetime.fromisoformat(match_state["started_at"])

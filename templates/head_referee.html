@@ -1,3 +1,4 @@
+{% import "games/_schema_form.html" as gf %}
 <!doctype html>
 <html lang="tr">
   <head>
@@ -84,9 +85,13 @@
           <div class="head-referee-alliance-section-compact" id="head_blue_detailed_section">
             <h4 class="alliance-title-blue">Mavi İttifak</h4>
             <div class="head-referee-scoring-form-compact" id="head_blue_scoring_form">
+              {% if game_schema %}
+              {{ gf.scoring_form(game_schema, "head_blue_") }}
+              {% else %}
               <div class="scoring-summary">
                 <p>Mavi hakem skorları yükleniyor...</p>
               </div>
+              {% endif %}
             </div>
             <div class="referee-actions-compact">
               <button class="btn-primary btn-small" id="btn_head_save_blue">Kaydet</button>
@@ -97,9 +102,13 @@
           <div class="head-referee-alliance-section-compact" id="head_red_detailed_section">
             <h4 class="alliance-title-red">Kırmızı İttifak</h4>
             <div class="head-referee-scoring-form-compact" id="head_red_scoring_form">
+              {% if game_schema %}
+              {{ gf.scoring_form(game_schema, "head_red_") }}
+              {% else %}
               <div class="scoring-summary">
                 <p>Kırmızı hakem skorları yükleniyor...</p>
               </div>
+              {% endif %}
             </div>
             <div class="referee-actions-compact">
               <button class="btn-primary btn-small" id="btn_head_save_red">Kaydet</button>
@@ -168,6 +177,7 @@
     <script src="/static/vendor/socket.io.min.js"></script>
     <script src="/static/js/utils.js"></script>
     <script src="/static/js/constants.js"></script>
+    <script src="/js/scoring_constants.js"></script>
     <script src="/static/js/endgame_banner.js"></script>
     <script src="/static/js/network_utils.js"></script>
     <script src="/static/js/users.js"></script>
@@ -175,6 +185,7 @@
     <!-- Match Core (diğer modüllerden ÖNCE yüklenmeli) -->
     <script src="/static/js/match_core.js"></script>
     <script src="/static/js/head_referee.js"></script>
+    <script src="/static/js/game_form.js"></script>
     <script src="/static/app.js"></script>
   </body>
 </html>

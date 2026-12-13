@@ -105,7 +105,7 @@ function updateStateDisplay() {
 
   // Oyun sonu uyarısı: SKS (driver_controlled) bitimine 30 sn kala bir kez ses çal.
   // "end_game" artık ayrı bir faz değil; uyarı eşiği END_GAME_DURATION'dan gelir.
-  const warnThreshold = (typeof MATCH_CONSTANTS !== "undefined" && MATCH_CONSTANTS.END_GAME_DURATION) || 30;
+  const warnThreshold = (typeof endgameWarnSeconds === "function") ? endgameWarnSeconds() : 30;
   const inEndgame = currentState === "driver_controlled" && timeRemaining > 0 && timeRemaining <= warnThreshold;
   if (typeof endgameWarningPlayed !== "undefined") {
     if (currentState !== "driver_controlled") {

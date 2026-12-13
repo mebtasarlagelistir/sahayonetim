@@ -92,6 +92,16 @@ class GameDefinition:
             "description": self.description,
         }
 
+    def state_durations(self) -> Dict[str, int]:
+        """Maç durum makinesinin süreleri (saniye): durum adı -> süre."""
+        t = self.timings
+        return {
+            "autonomous": int(t.get("autonomous", 30)),
+            "prepare_teleop": int(t.get("transition", 5)),
+            "driver_controlled": int(t.get("driver", 120)),
+            "post_match": int(t.get("post_match", 10)),
+        }
+
     def client_info(self) -> Dict[str, Any]:
         """Her sayfaya giden kısa oyun bilgisi (window.GAME_INFO ve şablonlar)."""
         return {

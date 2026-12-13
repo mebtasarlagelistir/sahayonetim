@@ -32,6 +32,35 @@ const MATCH_CONSTANTS = {
 };
 
 /**
+ * Aktif oyunun sürelerini MATCH_CONSTANTS'a uygular.
+ * /js/scoring_constants.js (window.GAME_INFO) yüklenince çağrılır; süreler oyun
+ * paketinde tanımlıdır (src/core/games/). Çağrılmazsa yukarıdaki varsayılanlar kalır.
+ */
+function applyGameTimings(info) {
+  const t = info && info.timings;
+  if (!t) return;
+  const num = (v, fallback) => (Number.isFinite(Number(v)) ? Number(v) : fallback);
+  MATCH_CONSTANTS.AUTONOMOUS_DURATION = num(t.autonomous, MATCH_CONSTANTS.AUTONOMOUS_DURATION);
+  MATCH_CONSTANTS.PREPARE_TELEOP_DURATION = num(t.transition, MATCH_CONSTANTS.PREPARE_TELEOP_DURATION);
+  MATCH_CONSTANTS.DRIVER_CONTROLLED_DURATION = num(t.driver, MATCH_CONSTANTS.DRIVER_CONTROLLED_DURATION);
+  MATCH_CONSTANTS.END_GAME_DURATION = num(t.endgame_warning, MATCH_CONSTANTS.END_GAME_DURATION);
+  MATCH_CONSTANTS.POST_MATCH_DURATION = num(t.post_match, MATCH_CONSTANTS.POST_MATCH_DURATION);
+}
+
+/**
+ * Oyun sonu uyarısının SKS bitimine kaç saniye kala verileceği.
+ * 0: bu oyunda oyun sonu uyarısı yok (ses ve rozet çıkmaz).
+ */
+function endgameWarnSeconds() {
+  const v = Number(MATCH_CONSTANTS.END_GAME_DURATION);
+  return Number.isFinite(v) && v >= 0 ? v : 30;
+}
+
+if (typeof window !== "undefined" && window.GAME_INFO) {
+  applyGameTimings(window.GAME_INFO);
+}
+
+/**
  * Network ve API ile ilgili sabitler
  */
 const NETWORK_CONSTANTS = {

@@ -239,6 +239,9 @@ def create_app() -> Flask:
     from src.core.games import get_game_for_event
     from src.core.scoring.realtime import get_realtime_manager
     get_realtime_manager().set_game_resolver(lambda ev_id: get_game_for_event(datastore, ev_id))
+    from src.core.match_state import get_match_state_manager
+    get_match_state_manager(datastore).set_timings_resolver(
+        lambda ev_id: get_game_for_event(datastore, ev_id).state_durations())
     
     # Flask-SocketIO'yu başlat
     # CORS ayarları: Tüm origin'lere izin ver (aynı ağdaki cihazlar için)
@@ -326,6 +329,7 @@ def create_app() -> Flask:
             "   Puan değerlerini değiştirmek için oyun paketini düzenleyin. */\n"
             "window.GAME_INFO = " + _json.dumps(info, ensure_ascii=False, indent=2) + ";\n"
             "window.SCORING_CONSTANTS = " + _json.dumps(game.frontend_constants(), ensure_ascii=False, indent=2) + ";\n"
+            "if (typeof applyGameTimings === \"function\") { applyGameTimings(window.GAME_INFO); }\n"
         )
         resp = Response(body, mimetype="application/javascript")
         # Puanlar veya aktif etkinlik değişince eski değer önbellekten gelmesin.

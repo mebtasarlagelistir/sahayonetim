@@ -64,7 +64,7 @@ function updateTimerDisplay(timeRemaining, currentState, timeOffset = 0) {
     audienceEndgameWarned = false;
   }
   // Oyun sonu uyarısı eşiği (sn): SKS bitimine bu kadar kala ses çalınır.
-  var warnThreshold = (typeof MATCH_CONSTANTS !== "undefined" && MATCH_CONSTANTS.END_GAME_DURATION) || 30;
+  var warnThreshold = (typeof endgameWarnSeconds === "function") ? endgameWarnSeconds() : 30;
 
   function maybeWarnEndgame(remaining) {
     if (currentState === "driver_controlled" && !audienceEndgameWarned &&

@@ -310,3 +310,35 @@ def test_playoff_tie_uses_game_rule_and_replay():
     by_label = {m.get("label"): m for rnd in bracket["bracket_rounds"] for m in rnd["matches"]}
     assert by_label["M1"]["winner"] == "blue"
     assert by_label["M2"]["winner"] == "tie"
+
+
+def test_match_timings_follow_event_game():
+    """Geçiş süresi oyundan gelir: Geri Dönüştür 10 sn, İstanbul ve Su 5 sn."""
+    from src.core.games import get_game
+    from src.core.match_state import get_match_state_manager
+
+    assert get_game(GD).state_durations() == {
+        "autonomous": 30, "prepare_teleop": 10, "driver_controlled": 120, "post_match": 10}
+    assert get_game(IS).state_durations() == {
+        "autonomous": 30, "prepare_teleop": 5, "driver_controlled": 120, "post_match": 10}
+    assert get_game(GD).timings["endgame_warning"] == 0
+    assert get_game(IS).timings["endgame_warning"] == 30
+
+    app, ds = _build_app_on_temp_db()
+    client = _client(app)
+    gd = _new_event(client, "GD Süre", GD)
+    old = _new_event(client, "IS Süre", IS)
+    manager = get_match_state_manager(ds)
+    assert manager.get_timings(gd["id"])["prepare_teleop"] == 10
+    assert manager.get_timings(old["id"])["prepare_teleop"] == 5
+
+    # Durum geçişi ucu da etkinliğin oyununa göre süre döndürür
+    _teams(ds, 4)
+    client.post("/api/events/active", json={"id": gd["id"]})
+    mid = _qual(ds, gd["id"], 1, ["100", "101"], ["102", "103"])
+    r = client.post("/api/match-control/state", json={"match_id": mid, "state": "prepare_teleop"})
+    assert r.status_code == 200, r.get_data(as_text=True)
+    assert r.get_json()["time_remaining"] == 10
+
+    js = client.get("/js/scoring_constants.js").get_data(as_text=True)
+    assert '"transition": 10' in js and "applyGameTimings" in js

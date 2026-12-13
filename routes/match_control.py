@@ -74,6 +74,10 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
     
     # Merkezi maç durumu yöneticisi
     match_state_manager = get_match_state_manager(datastore)
+
+    def _timings(event_id=None):
+        """Etkinliğin oyununa ait durum süreleri; oyun çözülemezse varsayılanlar."""
+        return match_state_manager.get_timings(event_id if event_id else datastore.get_active_event_id())
     def _parse_playoff_meta(notes: str) -> dict:
         """
         Playoff meta bilgisini notes alanından parse eder.
@@ -936,7 +940,7 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
             match["status"] = "in_progress"
             match["match_source"] = match_source
             match["current_state"] = "autonomous"
-            match["time_remaining"] = MATCH_TIMINGS["autonomous"]
+            match["time_remaining"] = _timings()["autonomous"]
             match["started_at"] = datetime.now().isoformat()
             
             return jsonify({
@@ -1216,7 +1220,7 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
                 match_id=match_id,
                 match_source=match_source,
                 state=new_state,
-                time_remaining=MATCH_TIMINGS[new_state]
+                time_remaining=_timings(event_id)[new_state]
             )
             
             logger.info(f"Maç durumu güncellendi: match_id={match_id}, state={new_state} (kullanıcı: {session.get('user', 'unknown')})")
@@ -1245,7 +1249,7 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
             return jsonify({
                 "ok": True,
                 "state": new_state,
-                "time_remaining": MATCH_TIMINGS[new_state],
+                "time_remaining": _timings(event_id)[new_state],
             })
         except Exception as e:
             logger.error(f"Maç durumu güncelleme hatası: {str(e)} (match_id: {data.get('match_id')}, state: {data.get('state')}, kullanıcı: {session.get('user', 'unknown')})", exc_info=True)

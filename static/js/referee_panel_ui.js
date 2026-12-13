@@ -212,7 +212,7 @@ function updateRefereeTimer(currentState, timeRemaining, timeOffset = 0) {
 
         // "OYUN SONU" rozeti: SKS son 30 sn'sinde sürenin altında göster
         if (typeof showEndgameBanner === "function") {
-          const warn = (typeof MATCH_CONSTANTS !== "undefined" && MATCH_CONSTANTS.END_GAME_DURATION) || 30;
+          const warn = (typeof endgameWarnSeconds === "function") ? endgameWarnSeconds() : 30;
           showEndgameBanner(currentState === "driver_controlled" && remaining > 0 && remaining <= warn, timerDisplayEl);
         }
 
@@ -247,7 +247,7 @@ function updateRefereeTimer(currentState, timeRemaining, timeOffset = 0) {
 
   // Durum değiştiğinde / sayım olmayan durumlarda rozeti senkronla (örn. SKS dışına çıkınca gizle)
   if (typeof showEndgameBanner === "function") {
-    const warnInit = (typeof MATCH_CONSTANTS !== "undefined" && MATCH_CONSTANTS.END_GAME_DURATION) || 30;
+    const warnInit = (typeof endgameWarnSeconds === "function") ? endgameWarnSeconds() : 30;
     showEndgameBanner(currentState === "driver_controlled" && (timeRemaining || 0) > 0 && (timeRemaining || 0) <= warnInit, timerDisplayEl);
   }
 }

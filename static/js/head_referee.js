@@ -146,7 +146,7 @@ async function initializeHeadReferee() {
           }
         } else {
           // Aynı maç: form hiç oluşturulmadıysa (sayfa geç yüklendi vb.) bir kez oluştur
-          var formExists = qs("head_red_auto_bent1_own") || qs("head_blue_auto_bent1_own");
+          var formExists = headRefereeFormReady("red") || headRefereeFormReady("blue");
           if (!formExists && typeof loadHeadRefereeMatch === "function") {
             loadHeadRefereeMatch();
           }
@@ -165,6 +165,7 @@ async function initializeHeadReferee() {
             var blueEl = qs("head_blue_score");
             if (redEl) redEl.textContent = redTotal;
             if (blueEl) blueEl.textContent = blueTotal;
+            showHeadRefereeWarnings(calc);
           }
           if (state.scores && state.scores.referee_meta) {
             refereeMeta = state.scores.referee_meta;
@@ -779,7 +780,7 @@ function updateHeadRefereeTimer(currentState, timeRemaining, timeOffset = 0) {
     timerDisplayEl.textContent = String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
     // "OYUN SONU" rozeti: SKS son 30 sn'sinde sürenin altında göster
     if (typeof showEndgameBanner === "function") {
-      var warn = (typeof MATCH_CONSTANTS !== "undefined" && MATCH_CONSTANTS.END_GAME_DURATION) || 30;
+      var warn = (typeof endgameWarnSeconds === "function") ? endgameWarnSeconds() : 30;
       showEndgameBanner(currentState === "driver_controlled" && remaining > 0 && remaining <= warn, timerDisplayEl);
     }
     if (remaining <= 0 && headTimerInterval) {
@@ -813,6 +814,29 @@ function loadDetailedScores(data) {
   }
 }
 
+/** Bu ittifağın formu şemadan mı üretildi (sunucu-yetkili oyun)? */
+function isHeadRefereeSchemaForm(alliance) {
+  if (typeof GameForm === "undefined" || !GameForm.active) return false;
+  const formEl = qs(`head_${alliance}_scoring_form`);
+  return !!(formEl && formEl.querySelector("[data-game-form]"));
+}
+
+/** Formda puan alanı var mı (hangi oyun olursa olsun)? */
+function headRefereeFormReady(alliance) {
+  const formEl = qs(`head_${alliance}_scoring_form`);
+  return !!(formEl && formEl.querySelector("input"));
+}
+
+/** Sunucunun hesapladığı uyarıları (ör. top hakkı aşımı) şema formunda gösterir. */
+function showHeadRefereeWarnings(calculatedScores) {
+  if (!calculatedScores) return;
+  ["red", "blue"].forEach(function (alliance) {
+    if (!isHeadRefereeSchemaForm(alliance)) return;
+    var extras = (calculatedScores[alliance] || {}).extras || {};
+    GameForm.showWarnings(`head_${alliance}_`, extras.warnings || []);
+  });
+}
+
 /**
  * Skorlama verilerini baş hakem formuna uygular (kompakt, yan yana görünüm için)
  */
@@ -821,7 +845,20 @@ function applyScoringDataToHeadRefereeForm(alliance, scoringData) {
   
   const formEl = qs(`head_${alliance}_scoring_form`);
   if (!formEl) return;
-  
+
+  // Sunucu-yetkili oyun (ör. Geri Dönüştür): form şemadan sunucuda üretildi
+  // (templates/games/_schema_form.html); burada yalnızca değerler uygulanır.
+  if (isHeadRefereeSchemaForm(alliance)) {
+    const prefix = `head_${alliance}_`;
+    GameForm.apply(prefix, scoringData);
+    GameForm.setTeams(prefix, (currentMatch && currentMatch[`${alliance}_alliance`]) || []);
+    if (!formEl.dataset.eventsBound) {
+      formEl.dataset.eventsBound = "1";
+      setupHeadRefereeFormEvents(alliance);
+    }
+    return;
+  }
+
   // Kompakt form oluştur (yan yana görünüm için)
   let html = '<div class="scoring-section auto-section">';
   html += '<h4 class="section-title">Otonom - İlk 30 Saniye</h4>';
@@ -1046,6 +1083,9 @@ function updateHeadRefereeFormFields(alliance, scoringData) {
       console.warn(`updateHeadRefereeFormFields: Alan güncellenirken hata (${key}):`, err);
     }
   });
+  if (isHeadRefereeSchemaForm(alliance)) {
+    GameForm.refreshComputed(`head_${alliance}_`);
+  }
 }
 
 function startRealtimeUpdates(matchId, matchSource) {
@@ -1336,11 +1376,17 @@ function setupHeadRefereeFormEvents(alliance) {
       if (field) {
         const currentValue = parseInt(field.value || 0);
         if (btn.classList.contains("btn-score-plus")) {
-          field.value = currentValue + 1;
+          const max = field.max !== "" ? parseInt(field.max, 10) : NaN;
+          field.value = Number.isNaN(max) ? currentValue + 1 : Math.min(max, currentValue + 1);
         } else {
           field.value = Math.max(0, currentValue - 1);
         }
-        field.dispatchEvent(new Event("change"));
+        if (isHeadRefereeSchemaForm(alliance)) {
+          field.dispatchEvent(new Event("input", { bubbles: true }));
+          field.dispatchEvent(new Event("change", { bubbles: true }));
+        } else {
+          field.dispatchEvent(new Event("change"));
+        }
       }
     });
   });
