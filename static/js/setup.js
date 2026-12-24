@@ -1029,6 +1029,12 @@ async function initializeSetup() {
     };
     // Tıklama/hashchange handler'larıyla tutarlı: bilinmeyen ad da kendisine düşer
     step = stepMap[stepName] || stepName || "event";
+  } else {
+    // Yalnız bazı adımları gören hesaplar kendi ilk adımlarıyla açılır.
+    const roleLower = (typeof currentUserRole === "string" ? currentUserRole : "").toLowerCase();
+    const isEventAdmin = roleLower === "admin" || roleLower.includes("etkinlik_yoneticisi");
+    if (!isEventAdmin && roleLower.includes("saha_yoneticisi")) step = "match-schedule";
+    else if (!isEventAdmin && roleLower.includes("seremoni")) step = "awards";
   }
   await loadStep(step);
   
@@ -1095,6 +1101,7 @@ async function initializeSetup() {
         "inspection-schedule": "inspection-schedule",
         "practice-matches": "practice-matches",
         "match-schedule": "match-schedule",
+        "playoff": "playoff",
         "wifi": "wifi",
         "awards": "awards",
         "archive": "archive",

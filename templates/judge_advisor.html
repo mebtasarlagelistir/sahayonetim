@@ -33,6 +33,11 @@
       table.slots tr.assigned td { background: #f5f3ff; }
       .muted { color: #999; }
 
+      .ja-wide { grid-column: 1 / -1; }
+      .sugg-note { font-size: 0.82rem; color: #555; margin: 6px 0 10px; }
+      table.sugg { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+      table.sugg th, table.sugg td { padding: 7px 10px; border-bottom: 1px solid #eee; text-align: left; }
+      table.sugg th { background: #f4f5fa; }
       @media (max-width: 900px) { .ja-layout { grid-template-columns: 1fr; } }
       @media (max-width: 700px) {
         .ja-layout { padding: 10px; gap: 12px; }
@@ -85,8 +90,8 @@
         <h2>📋 Görüşme Atamaları</h2>
 
         <div class="map-box" id="room_map_section">
-          <h3>🪄 Oda → Jüri Eşlemesi</h3>
-          <p class="muted" style="margin:0 0 10px;font-size:0.82rem;">Her odaya bir jüri ata; o odadaki tüm görüşmeler o jüriye geçer. "Otomatik Doldur" sırayla dağıtır.</p>
+          <h3>🪄 Panel → Jüri Eşlemesi</h3>
+          <p class="muted" style="margin:0 0 10px;font-size:0.82rem;">Her panele bir jüri hesabı ata; o paneldeki tüm görüşmeler o hesaba geçer. "Otomatik Doldur" sırayla dağıtır.</p>
           <div id="room_map_rows"></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
             <button class="button btn-small" id="auto_fill_map">🪄 Otomatik Doldur</button>
@@ -96,7 +101,7 @@
 
         <div class="filter-row">
           <label>Takım <input type="text" id="f_team" placeholder="Takım no" /></label>
-          <label>Oda <input type="text" id="f_room" placeholder="Oda" /></label>
+          <label>Panel <input type="text" id="f_room" placeholder="Panel" /></label>
           <label>Tarih <input type="date" id="f_date" /></label>
           <button class="button btn-small" id="apply_filters">Filtrele</button>
           <button class="button btn-small" id="clear_filters">Temizle</button>
@@ -104,10 +109,18 @@
 
         <div style="max-height:60vh;overflow:auto;border:1px solid #eee;border-radius:6px;">
           <table class="slots">
-            <thead><tr><th>Takım</th><th>Tarih / Saat</th><th>Oda</th><th>Atanan Jüri</th></tr></thead>
+            <thead><tr><th>Takım</th><th>Tarih / Saat</th><th>Panel</th><th>Atanan Jüri</th></tr></thead>
             <tbody id="slots_body"><tr><td colspan="4" class="muted">Yükleniyor...</td></tr></tbody>
           </table>
         </div>
+      </section>
+      <section class="card ja-wide" id="award_suggestions_section">
+        <h2>🤖 Saha Verisinden Ödül Adayları</h2>
+        <p class="sugg-note">Otonom Mod Ödülü için sıralama maçlarındaki ortalama OKS puanı. Liste öneridir; karar jürinindir.
+          Bu listeyi Otonom Mod değerlendirmesi yapan jüriye verin.
+          <button type="button" class="button btn-small" id="reload_suggestions">Yenile</button>
+        </p>
+        <div id="award_suggestions"><p class="muted">Yükleniyor...</p></div>
       </section>
     </main>
 
@@ -160,7 +173,7 @@
         const rooms=distinctRooms();
         if(!rooms.length){ box.innerHTML='<p class="muted">Önce jüri görüşme takvimi oluşturulmalı.</p>'; return; }
         box.innerHTML=rooms.map(function(r){
-          return '<div class="map-row"><span class="r-name">'+esc(r||'(Odasız)')+'</span><select class="map-select" data-room="'+esc(r)+'"></select></div>';
+          return '<div class="map-row"><span class="r-name">'+esc(r||'(Panelsiz)')+'</span><select class="map-select" data-room="'+esc(r)+'"></select></div>';
         }).join('');
         box.querySelectorAll('.map-select').forEach(function(sel){
           const r=sel.dataset.room;
@@ -178,7 +191,7 @@
         const sels=Array.from(document.querySelectorAll('#room_map_rows .map-select'));
         const mapping=sels.map(function(sel){return {room:sel.dataset.room,username:sel.value};}).filter(function(m){return m.username;});
         if(!mapping.length){ if(typeof showToast==='function') showToast('Önce jüri seçin','warning'); return; }
-        if(!confirm(mapping.length+' oda için atama uygulansın mı?')) return;
+        if(!confirm(mapping.length+' panel için atama uygulansın mı?')) return;
         let total=0;
         for(const m of mapping){
           const ids=slots.filter(function(s){return (s.room||'')===m.room;}).map(function(s){return s.id;});
@@ -214,7 +227,7 @@
           return '<tr class="'+assigned+'" data-id="'+s.id+'">'+
             '<td data-label="Takım"><strong>'+esc(s.team_number)+'</strong></td>'+
             '<td data-label="Tarih/Saat">'+date+' '+esc(s.slot_time||'')+'</td>'+
-            '<td data-label="Oda">'+esc(s.room||'—')+'</td>'+
+            '<td data-label="Panel">'+esc(s.room||'—')+'</td>'+
             '<td data-label="Jüri" class="assign-cell"><select class="assign" data-id="'+s.id+'"></select></td>'+
             '</tr>';
         }).join('');
@@ -236,14 +249,44 @@
         }catch(e){ if(typeof showToast==='function') showToast('Atama kaydedilemedi','error'); }
       }
 
+      async function loadSuggestions(){
+        const box = document.getElementById('award_suggestions');
+        if (!box) return;
+        let data = null;
+        try { const r = await fetch('/api/awards/suggestions'); data = r.ok ? await r.json() : null; }
+        catch(e){ data = null; }
+        if (!data) { box.innerHTML = '<p class="muted">Adaylar alınamadı.</p>'; return; }
+        const entries = Object.entries(data.suggestions || {});
+        if (!entries.length) {
+          box.innerHTML = '<p class="muted">' + (data.completed_count
+            ? 'Bu oyun için saha verisinden ödül adayı üretilmiyor.'
+            : 'Henüz tamamlanmış sıralama maçı yok.') + '</p>';
+          return;
+        }
+        box.innerHTML = entries.map(function(entry){
+          const name = entry[0], s = entry[1] || {};
+          const rows = (s.candidates || []).map(function(c){
+            const value = (typeof c.value === 'number') ? c.value.toFixed(2).replace('.', ',') : esc(c.value);
+            return '<tr><td>' + esc(c.place) + (c.tied ? ' (eşit)' : '') + '</td><td>' + esc(c.team) + '</td><td>'
+              + esc(c.name || '') + '</td><td>' + value + '</td><td>' + esc(c.matches_played == null ? '' : c.matches_played)
+              + '</td><td>' + esc(c.rank == null ? '' : c.rank) + '</td></tr>';
+          }).join('');
+          return '<h3 style="margin:10px 0 4px;">' + esc(name) + '</h3>'
+            + '<div class="sugg-note">' + esc(s.basis || '') + '. ' + esc(s.note || '') + '</div>'
+            + '<table class="sugg"><thead><tr><th>Sıra</th><th>Takım</th><th>Ad</th><th>Ortalama</th><th>Maç</th><th>Sıralama</th></tr></thead>'
+            + '<tbody>' + rows + '</tbody></table>';
+        }).join('') + '<p class="sugg-note">Tamamlanan sıralama maçı: ' + esc(data.completed_count) + '</p>';
+      }
+
       function init(){
+        document.getElementById('reload_suggestions').addEventListener('click', loadSuggestions);
         document.getElementById('apply_filters').addEventListener('click', renderSlots);
         document.getElementById('clear_filters').addEventListener('click', function(){
           document.getElementById('f_team').value=''; document.getElementById('f_room').value=''; document.getElementById('f_date').value=''; renderSlots();
         });
         document.getElementById('auto_fill_map').addEventListener('click', autoFillMapping);
         document.getElementById('apply_map').addEventListener('click', applyMapping);
-        loadJudges(); loadSlots();
+        loadJudges(); loadSlots(); loadSuggestions();
       }
       if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', init); } else { init(); }
     })();

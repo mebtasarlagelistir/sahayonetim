@@ -76,74 +76,76 @@ def create_decorators(datastore):
         
         return wrapper
     
-    def require_event_manager(handler):
-        """
-        Decorator: Admin veya etkinlik yöneticisi için erişim kontrolü.
-        
-        Admin veya etkinlik yöneticisi olmayan kullanıcılar için 403 Forbidden döner.
-        Etkinlik yöneticisi sadece kendi etkinliğine erişebilir.
-        
-        Kullanım:
-            @app.post("/api/event-manager-only")
-            @require_login
-            @require_event_manager
-            def event_manager_route():
-                return jsonify({"ok": True})
-        """
-        @wraps(handler)
-        def wrapper(*args, **kwargs):
-            username = session.get("user")
-            if not username:
-                if request.path.startswith("/api/"):
-                    return jsonify({"error": "unauthorized"}), 401
-                return redirect(url_for("login"))
-            
-            role = datastore.get_user_role(username)
-            if not role:
-                if request.path.startswith("/api/"):
-                    return jsonify({"error": "unauthorized"}), 401
-                return redirect(url_for("login"))
-            
-            role_lower = role.lower()
-            # Admin her şeye erişebilir
-            if role_lower == "admin":
-                return handler(*args, **kwargs)
-            
-            # Müfettiş/hakem/saha yöneticisi kontrolü (inceleme ve maç işlemleri için)
-            if "mufettis" in role_lower or "inspector" in role_lower or "hakem" in role_lower or "saha_yoneticisi" in role_lower:
-                # Bu roller kendi etkinliklerine erişebilir
-                user_event_id = datastore.get_user_event_id(username)
-                active_event_id = datastore.get_active_event_id()
-                
-                if user_event_id is not None and active_event_id is not None:
-                    if user_event_id != active_event_id:
-                        if request.path.startswith("/api/"):
-                            return jsonify({"error": "forbidden", "message": "Bu etkinliğe erişim yetkiniz yok"}), 403
-                        return redirect(url_for("setup"))
-                
-                return handler(*args, **kwargs)
-            
-            # Etkinlik yöneticisi kontrolü
-            if "etkinlik_yoneticisi" in role_lower or "yonetici" in role_lower:
-                # Etkinlik yöneticisi sadece kendi etkinliğine erişebilir
-                user_event_id = datastore.get_user_event_id(username)
-                active_event_id = datastore.get_active_event_id()
-                
-                if user_event_id is not None and active_event_id is not None:
-                    if user_event_id != active_event_id:
-                        if request.path.startswith("/api/"):
-                            return jsonify({"error": "forbidden", "message": "Bu etkinliğe erişim yetkiniz yok"}), 403
-                        return redirect(url_for("setup"))
-                
-                return handler(*args, **kwargs)
-            
-            # Diğer roller erişemez
-            if request.path.startswith("/api/"):
-                return jsonify({"error": "forbidden", "message": "Bu işlem için yetkiniz yok"}), 403
-            # Setup sayfasına erişim denemesi - login sayfasına yönlendir
-            return redirect(url_for("login"))
+    def _role_of(username):
+        return (datastore.get_user_role(username) or "").lower()
 
-        return wrapper
+    def is_event_admin(role_lower: str) -> bool:
+        """Admin ya da etkinlik yöneticisi (kurulum ve tüm işlemler)."""
+        return role_lower == "admin" or "etkinlik_yoneticisi" in role_lower
+
+    def _same_event_or_forbidden(username, role_lower):
+        """Admin dışındaki hesaplar yalnız kendi etkinliklerinde işlem yapar."""
+        if role_lower == "admin":
+            return None
+        user_event_id = datastore.get_user_event_id(username)
+        active_event_id = datastore.get_active_event_id()
+        if user_event_id is not None and active_event_id is not None and user_event_id != active_event_id:
+            if request.path.startswith("/api/"):
+                return jsonify({"error": "forbidden", "message": "Bu etkinliğe erişim yetkiniz yok"}), 403
+            return redirect(home_for_role(role_lower))
+        return None
+
+    def _make_role_gate(extra_substrings, description):
+        """
+        Admin ve etkinlik yöneticisine ek olarak rolünde extra_substrings'ten biri
+        geçen hesaplara izin veren dekoratör üretir (aynı-etkinlik kontrolüyle).
+        """
+        def gate(handler):
+            @wraps(handler)
+            def wrapper(*args, **kwargs):
+                username = session.get("user")
+                if not username:
+                    if request.path.startswith("/api/"):
+                        return jsonify({"error": "unauthorized"}), 401
+                    return redirect(url_for("login"))
+                role_lower = _role_of(username)
+                if not role_lower:
+                    if request.path.startswith("/api/"):
+                        return jsonify({"error": "unauthorized"}), 401
+                    return redirect(url_for("login"))
+                if not (is_event_admin(role_lower) or any(sub in role_lower for sub in extra_substrings)):
+                    if request.path.startswith("/api/"):
+                        return jsonify({"error": "forbidden", "message": "Bu işlem için yetkiniz yok"}), 403
+                    return redirect(home_for_role(role_lower))
+                blocked = _same_event_or_forbidden(username, role_lower)
+                if blocked is not None:
+                    return blocked
+                return handler(*args, **kwargs)
+
+            wrapper.__doc__ = (handler.__doc__ or "") + f"\n\nYetki: {description}"
+            return wrapper
+
+        return gate
+
+    # Kurulum ve etkinlik yönetimi: yalnız admin ve etkinlik yöneticisi.
+    # (Eskiden hakem/müfettiş/saha ve pit yöneticisi hesapları da geçiyordu.)
+    require_event_manager = _make_role_gate((), "admin, etkinlik yöneticisi")
+
+    # Etkinlik günü çizelge işleri (maç çizelgesi, antrenman maçları, ittifaklar).
+    require_field_manager = _make_role_gate(("saha_yoneticisi",), "admin, etkinlik yöneticisi, saha yöneticisi")
+
+    # Maç Kontrol ve ekranlar: Skor Tutucu ve saha yöneticisi.
+    require_match_operator = _make_role_gate(
+        ("saha_yoneticisi", "skor_tutucu"),
+        "admin, etkinlik yöneticisi, saha yöneticisi, skor tutucu",
+    )
+
+    # Seyirci ekranları: Maç Kontrol hesapları ve töreni yürüten seremoni hesapları
+    # (tören sırasında ekranları tören görünümüne alırlar).
+    require_screen_operator = _make_role_gate(
+        ("saha_yoneticisi", "skor_tutucu", "seremoni"),
+        "admin, etkinlik yöneticisi, saha yöneticisi, skor tutucu, seremoni",
+    )
 
     def home_for_role(role: str | None) -> str:
         """
@@ -153,12 +155,16 @@ def create_decorators(datastore):
         ana sayfasına yönlendirilir. app_web.py index rol-yönlendirmesiyle hizalı.
         """
         role_lower = (role or "").lower()
-        if role_lower == "admin" or "etkinlik_yoneticisi" in role_lower or "yonetici" in role_lower:
+        if role_lower == "admin" or "etkinlik_yoneticisi" in role_lower or "saha_yoneticisi" in role_lower:
             return "/setup"
+        if "skor_tutucu" in role_lower:
+            return "/match-control"
+        if "pit_yoneticisi" in role_lower:
+            return "/pit-admin"
         if "bas_mufettis" in role_lower:
             return "/head-inspector"
         if "mufettis" in role_lower or "inspector" in role_lower:
-            return "/inspection-progress"
+            return "/inspection-checklist" if _event_has_checklist() else "/inspection-progress"
         if "juri_danismani" in role_lower or "juri_danışmanı" in role_lower:
             return "/judge-advisor"
         if "juri" in role_lower or "jüri" in role_lower:
@@ -169,9 +175,16 @@ def create_decorators(datastore):
             return "/referee-panel"
         if "seremoni" in role_lower:
             return "/award-assignment"
-        if "pit" in role_lower:
-            return "/pit-admin"
         return "/setup"
+
+    def _event_has_checklist() -> bool:
+        """Aktif etkinliğin oyunu dijital teftiş listesi kullanıyor mu?"""
+        try:
+            from src.core.games import get_game_for_event
+            game = get_game_for_event(datastore, datastore.get_active_event_id())
+            return bool(game.inspection_checklist())
+        except Exception:
+            return False
 
     def require_roles(*allowed_substrings):
         """
@@ -199,12 +212,9 @@ def create_decorators(datastore):
                 role = datastore.get_user_role(username)
                 role_lower = (role or "").lower()
 
-                # Admin ve etkinlik yöneticisi her şeye erişir
-                privileged = (
-                    role_lower == "admin"
-                    or "etkinlik_yoneticisi" in role_lower
-                    or "yonetici" in role_lower
-                )
+                # Yalnız admin ve etkinlik yöneticisi her şeye erişir. Saha ve pit
+                # yöneticisi yalnız kendilerine açıkça verilen sayfalara girer.
+                privileged = is_event_admin(role_lower)
                 allowed = privileged or any(sub in role_lower for sub in allowed_substrings)
 
                 if not allowed:
@@ -212,16 +222,10 @@ def create_decorators(datastore):
                         return jsonify({"error": "forbidden", "message": "Bu işlem için yetkiniz yok"}), 403
                     return redirect(home_for_role(role))
 
-                # Yetkili roller için aynı-etkinlik kontrolü (admin hariç)
-                if not privileged or "etkinlik_yoneticisi" in role_lower or "yonetici" in role_lower:
-                    if role_lower != "admin":
-                        user_event_id = datastore.get_user_event_id(username)
-                        active_event_id = datastore.get_active_event_id()
-                        if user_event_id is not None and active_event_id is not None:
-                            if user_event_id != active_event_id:
-                                if request.path.startswith("/api/"):
-                                    return jsonify({"error": "forbidden", "message": "Bu etkinliğe erişim yetkiniz yok"}), 403
-                                return redirect(home_for_role(role))
+                # Aynı-etkinlik kontrolü (admin hariç)
+                blocked = _same_event_or_forbidden(username, role_lower)
+                if blocked is not None:
+                    return blocked
 
                 return handler(*args, **kwargs)
 
@@ -233,6 +237,10 @@ def create_decorators(datastore):
         "require_login": require_login,
         "require_admin": require_admin,
         "require_event_manager": require_event_manager,
+        "require_field_manager": require_field_manager,
+        "require_match_operator": require_match_operator,
+        "require_screen_operator": require_screen_operator,
         "require_roles": require_roles,
         "home_for_role": home_for_role,
+        "is_event_admin": is_event_admin,
     }

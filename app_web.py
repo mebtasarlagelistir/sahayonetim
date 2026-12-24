@@ -304,6 +304,9 @@ def create_app() -> Flask:
     require_login = decorators["require_login"]
     require_admin = decorators["require_admin"]
     require_event_manager = decorators["require_event_manager"]
+    require_field_manager = decorators["require_field_manager"]
+    require_match_operator = decorators["require_match_operator"]
+    require_screen_operator = decorators["require_screen_operator"]
     require_roles = decorators["require_roles"]
     home_for_role = decorators["home_for_role"]
 
@@ -470,12 +473,21 @@ def create_app() -> Flask:
         İnceleme durum girişi sayfası.
 
         Takımların inceleme sonuçlarını (geçti/geçmedi) ve notlarını girme ekranı.
+        Oyunun dijital teftiş listesi varsa (Geri Dönüştür) sonuç orada girilir; maç
+        kapısı ve seyirci ekranı da oradan okur. Bu yüzden eski Geçti/Kaldı ekranı
+        yerine dijital listeye yönlendirilir.
         """
+        try:
+            from routes.inspection_checklist import get_definition
+            if get_definition(datastore):
+                return redirect("/inspection-checklist")
+        except Exception as e:
+            logger.warning("Teftiş listesi denetlenemedi: %s", e)
         return render_template("inspection_progress.html")
 
     @app.get("/award-assignment")
     @require_login
-    @require_roles("seremoni")
+    @require_roles("seremoni", "juri_danismani")
     def award_assignment():
         """
         Ödül atama sayfası.
@@ -536,11 +548,7 @@ def create_app() -> Flask:
         # Rol bazlı adım erişim kontrolü (sunucu-taraflı; frontend gizlemesinin
         # backend karşılığı). Admin/yönetici tüm adımlara erişir.
         role_lower = (datastore.get_user_role(session.get("user")) or "").lower()
-        is_manager = (
-            role_lower == "admin"
-            or "etkinlik_yoneticisi" in role_lower
-            or "yonetici" in role_lower
-        )
+        is_manager = role_lower == "admin" or "etkinlik_yoneticisi" in role_lower
         # İnceleme takvimi (inspection-schedule) yalnız yönetici/admin tarafından
         # Kurulum adımında oluşturulur. Müfettişler setup adımlarına erişemez;
         # işlerini İnceleme Durum Girişi / Baş Müfettiş paneli üzerinden yapar.
@@ -548,6 +556,9 @@ def create_app() -> Flask:
             allowed_steps = set()
             if "seremoni" in role_lower:
                 allowed_steps = {"awards"}
+            if "saha_yoneticisi" in role_lower:
+                # Etkinlik günü çizelge işleri: deneme/sıralama maçları, play-off ittifakları
+                allowed_steps = {"practice-matches", "match-schedule", "playoff"}
             if step not in allowed_steps:
                 return jsonify({"error": "forbidden", "message": "Bu adıma erişim yetkiniz yok"}), 403
 
@@ -916,6 +927,7 @@ def create_app() -> Flask:
 
     @app.get("/api/awards/suggestions")
     @require_login
+    @require_roles("juri", "seremoni")
     def get_award_suggestions():
         """
         Saha verisinden çıkan ödül adayları (ör. Otonom Mod için ortalama OKS puanı)
@@ -1044,10 +1056,16 @@ def create_app() -> Flask:
         definition = get_definition(datastore, event_id)
         if definition:
             records = datastore.list_inspection_checklists(event_id)
-            payload["checklist"] = {
-                str(t.get("number")): checklist.summarize(records.get(str(t.get("number"))), definition)
-                for t in teams if t.get("number")
-            }
+            public_summary = {}
+            for t in teams:
+                if not t.get("number"):
+                    continue
+                summary = checklist.summarize(records.get(str(t.get("number"))), definition)
+                # Açık uçta müfettiş ve onaylayan hesap adları gösterilmez
+                summary.pop("inspector", None)
+                summary.pop("approved_by", None)
+                public_summary[str(t.get("number"))] = summary
+            payload["checklist"] = public_summary
         return jsonify(payload)
 
     @app.post("/api/awards")
@@ -1068,7 +1086,6 @@ def create_app() -> Flask:
         can_edit = (
             role_lower == "admin"
             or "etkinlik_yoneticisi" in role_lower
-            or "yonetici" in role_lower
             or "seremoni" in role_lower
         )
         if not can_edit:
@@ -1099,11 +1116,35 @@ def create_app() -> Flask:
 
     # --- ÖDÜL KAZANANLARI VE TÖREN YÖNETİMİ ---
     
+    def _public_ceremony_payload(state):
+        """
+        Seyirci ekranına giden tören verisi: kazanan takım yalnız "showing_winner"
+        adımında, jüri notu "showing_note" adımından itibaren gönderilir. Daha önce
+        açıklanmış bir ödül yeniden gösterilirse bilgiler olduğu gibi gider.
+        """
+        if not isinstance(state, dict):
+            return state
+        out = dict(state)
+        award = out.get("current_award")
+        if isinstance(award, dict) and not award.get("announced"):
+            step = out.get("current_step") or "showing_award"
+            hidden = dict(award)
+            if step != "showing_winner":
+                hidden["winner_team_number"] = None
+                hidden["winner_team_name"] = None
+            if step not in ("showing_note", "showing_winner"):
+                hidden["jury_note"] = None
+            out["current_award"] = hidden
+        return out
+
     @app.get("/api/award-winners")
     @require_login
+    @require_roles("seremoni", "juri_danismani")
     def get_award_winners():
         """
-        Aktif etkinliğin ödül kazananlarını döndürür.
+        Aktif etkinliğin ödül kazananlarını döndürür (jüri notlarıyla).
+        Yalnız ödülleri giren Jüri Danışmanı, töreni yürüten seremoni hesapları
+        ve etkinlik yöneticisi görür.
         """
         try:
             winners = datastore.get_award_winners()
@@ -1115,9 +1156,11 @@ def create_app() -> Flask:
     def get_award_winners_public():
         """
         Seyirci ekranı için ödül kazananlarını döndürür (giriş gerektirmez).
+        Yalnız törende açıklanmış ödüller döner; açıklanmamış kazanan ve jüri
+        notu tören öncesinde bu adresten okunamaz.
         """
         try:
-            winners = datastore.get_award_winners()
+            winners = [w for w in datastore.get_award_winners() if w.get("announced")]
             return jsonify(winners)
         except Exception as e:
             return jsonify({"error": str(e)}), 500
@@ -1145,11 +1188,12 @@ def create_app() -> Flask:
         username = session.get("user")
         role = datastore.get_user_role(username) or ""
         role_lower = role.lower()
+        # Ödül kararlarını Jüri Danışmanı girer; seremoni hesapları töreni yürütür.
+        # Jüri üyeleri ve saha/pit yöneticisi ödül yazamaz.
         can_edit = (
             role_lower == "admin"
             or "etkinlik_yoneticisi" in role_lower
-            or "yonetici" in role_lower
-            or "juri" in role_lower
+            or "juri_danismani" in role_lower
             or "seremoni" in role_lower
         )
         if not can_edit:
@@ -1205,7 +1249,8 @@ def create_app() -> Flask:
         can_edit = (
             role_lower == "admin"
             or "etkinlik_yoneticisi" in role_lower
-            or "yonetici" in role_lower
+            or "juri_danismani" in role_lower
+            or "seremoni" in role_lower
         )
         if not can_edit:
             return jsonify({"error": "forbidden", "message": "Bu işlem için yetkiniz yok"}), 403
@@ -1237,10 +1282,11 @@ def create_app() -> Flask:
     def get_ceremony_state_public():
         """
         Seyirci ekranı için tören durumunu döndürür (giriş gerektirmez).
+        Kazanan takım açıklanma adımına kadar gönderilmez.
         """
         try:
             state = datastore.get_ceremony_state()
-            return jsonify(state)
+            return jsonify(_public_ceremony_payload(state))
         except Exception as e:
             return jsonify({"error": str(e)}), 500
     
@@ -1268,7 +1314,7 @@ def create_app() -> Flask:
                 return jsonify(result), 400
             
             # SocketIO ile tüm seyirci ekranlarına bildir (/audience namespace)
-            socketio.emit("ceremony_update", result, namespace="/audience")
+            socketio.emit("ceremony_update", _public_ceremony_payload(result), namespace="/audience")
             return jsonify(result)
         except Exception as e:
             return jsonify({"error": str(e)}), 500
@@ -1297,7 +1343,7 @@ def create_app() -> Flask:
                 return jsonify(result), 400
             
             # SocketIO ile tüm seyirci ekranlarına bildir (/audience namespace)
-            socketio.emit("ceremony_update", result, namespace="/audience")
+            socketio.emit("ceremony_update", _public_ceremony_payload(result), namespace="/audience")
             return jsonify(result)
         except Exception as e:
             return jsonify({"error": str(e)}), 500
@@ -1326,7 +1372,7 @@ def create_app() -> Flask:
                 return jsonify(result), 400
             
             # SocketIO ile tüm seyirci ekranlarına bildir (/audience namespace)
-            socketio.emit("ceremony_update", result, namespace="/audience")
+            socketio.emit("ceremony_update", _public_ceremony_payload(result), namespace="/audience")
             return jsonify(result)
         except Exception as e:
             return jsonify({"error": str(e)}), 500
@@ -1393,7 +1439,7 @@ def create_app() -> Flask:
                 return jsonify(result), 400
             
             # SocketIO ile tüm seyirci ekranlarına bildir (/audience namespace)
-            socketio.emit("ceremony_update", result, namespace="/audience")
+            socketio.emit("ceremony_update", _public_ceremony_payload(result), namespace="/audience")
             return jsonify(result)
         except Exception as e:
             return jsonify({"error": str(e)}), 500
@@ -1698,7 +1744,7 @@ def create_app() -> Flask:
     # Teftiş kontrol listesi (oyun paketinden gelen maddeler)
     inspection_checklist_bp = Blueprint("inspection_checklist", __name__, url_prefix="/api")
     register_inspection_checklist_routes(
-        inspection_checklist_bp, datastore, require_login, require_event_manager, require_roles
+        inspection_checklist_bp, datastore, require_login, require_match_operator, require_roles
     )
     app.register_blueprint(inspection_checklist_bp)
     register_inspection_checklist_page(app, datastore, require_login, require_roles)
@@ -1710,12 +1756,12 @@ def create_app() -> Flask:
 
     # Practice Matches route'larını Blueprint'e kaydet
     practice_matches_bp = Blueprint("practice_matches", __name__, url_prefix="/api")
-    register_practice_matches_routes(practice_matches_bp, datastore, require_login, require_event_manager)
+    register_practice_matches_routes(practice_matches_bp, datastore, require_login, require_field_manager)
     app.register_blueprint(practice_matches_bp)
 
     # Match Schedule route'larını Blueprint'e kaydet
     match_schedule_bp = Blueprint("match_schedule", __name__, url_prefix="/api")
-    register_match_schedule_routes(match_schedule_bp, datastore, require_login, require_event_manager)
+    register_match_schedule_routes(match_schedule_bp, datastore, require_login, require_field_manager)
     app.register_blueprint(match_schedule_bp)
 
     # WiFi Kanal Atama route'larını Blueprint'e kaydet
@@ -1730,7 +1776,7 @@ def create_app() -> Flask:
     
     # Maç Kontrol route'larını Blueprint'e kaydet
     match_control_bp = Blueprint("match_control", __name__, url_prefix="")
-    register_match_control_routes(match_control_bp, datastore, require_login, require_event_manager, socketio)
+    register_match_control_routes(match_control_bp, datastore, require_login, require_match_operator, socketio)
     app.register_blueprint(match_control_bp)
     
     # Hakem Paneli route'larını Blueprint'e kaydet
@@ -1750,7 +1796,7 @@ def create_app() -> Flask:
     
     # Seyirci ekranları route'larını Blueprint'e kaydet
     screens_bp = Blueprint("screens", __name__, url_prefix="")
-    register_screen_routes(screens_bp, datastore, require_login, require_event_manager, socketio)
+    register_screen_routes(screens_bp, datastore, require_login, require_screen_operator, socketio)
     app.register_blueprint(screens_bp)
 
     # Sıralama sonuçları sayfası (blueprint'lerden sonra kayıt - 404 önlemek için)

@@ -111,23 +111,21 @@ def default_config_dict() -> Dict:
                     "hardware": 20,
                     "custom": 15,
                 },
+                # Tasarla Geliştir oyunlarında ağırlık sınırı, tampon ve FRC radyosu yoktur;
+                # bu türler (ve pnömatik) varsayılan olarak seçilmez.
                 "selected_types": [
-                    "weight",
                     "size",
                     "general_hardware",
                     "electrical",
-                    "radio",
                     "software",
-                    "bumpers",
                     "game_specific",
                     "safety"
-                    # pneumatics is optional, not selected by default
                 ],
                 "print_note": (
-                    "İnceleme İstanyonu Ekipleri programda bir sakma olmama durumunda belirtilen saatte "
-                    "Pit Alanınıza inceleme için ziyaret gerçekleştirecektir. Bu saatte robotunuz ve ilgili "
-                    "kişiler mutlaka Pit Alanınızda yer bulunmalıdır. Oyun kılavuzunda izin verilen kurallara "
-                    "göre robotunuzun yarışmaya hazır olduğunuzdan emin olacaklardır. Bir itirazınız olduğun "
+                    "Robot Müfettişleri, programda bir kayma olmazsa belirtilen saatte teftiş için "
+                    "pit alanınıza gelir. Bu saatte robotunuz ve takım öğrencileri pit alanınızda bulunmalıdır. "
+                    "Müfettişler, robotunuzun oyun kılavuzundaki kurallara uygun ve yarışmaya hazır olduğunu "
+                    "Robot Teftiş Kontrol Çizelgesi ile kontrol eder. Bir itirazınız olursa "
                     "Baş Robot Müfettişine danışınız."
                 ),
             },

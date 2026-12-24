@@ -272,7 +272,20 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
                 for t in (datastore.get_teams() or [])
             }
             # Ödül adları etkinliğin oyunundan gelir (oyun paketinin ödül şablonuyla aynı adlar)
-            labels = get_game_for_event(datastore, event_id).playoff_award_names()
+            game = get_game_for_event(datastore, event_id)
+            labels = game.playoff_award_names()
+            # Tören sırası: Ödül Atama ekranı sırayı etkinliğin ödül listesindeki yerden verir;
+            # otomatik yazılan ödül de aynı yeri alır (eskiden 0 alıp törenin başına geçiyordu).
+            event_awards = [a.get("name") for a in ((datastore.get_event() or {}).get("awards") or [])
+                            if isinstance(a, dict)]
+            template_names = [t.get("name") for t in (game.award_templates() or [])]
+
+            def _order_of(name: str) -> int:
+                if name in event_awards:
+                    return event_awards.index(name)
+                if name in template_names:
+                    return len(event_awards) + template_names.index(name)
+                return len(event_awards) + len(template_names)
             pairs = []
             for i, label in enumerate(labels["champion"]):
                 num = champion_teams[i] if i < len(champion_teams or []) else None
@@ -290,6 +303,7 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
                     winner_team_name=team_names.get(str(team_num), ""),
                     award_category="Robot Performansı",
                     award_description="Playoff sonucuna göre otomatik atandı (Ödül Atama'dan düzenlenebilir).",
+                    presentation_order=_order_of(award_name),
                     event_id=event_id,
                 )
             logger.info(

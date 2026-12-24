@@ -343,6 +343,7 @@ class UsersStorage:
             "saha_yoneticisi_1",
             "saha_yoneticisi_2",
             "saha_yoneticisi_3",
+            "skor_tutucu",
             "bas_hakem",
             "hakem_1",
             "hakem_2",

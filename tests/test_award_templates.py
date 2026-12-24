@@ -65,7 +65,8 @@ def test_legacy_templates_are_unchanged():
 def test_geri_donustur_templates():
     templates = get_game(GD).award_templates()
     names = [t["name"] for t in templates]
-    assert names == GD_JURY + ["Otonom Mod Ödülü"] + GD_CHAMPION + GD_FINALIST
+    # Kılavuzdaki "Robot Performansına Dayalı Ödüller" sırası: Kazanan, Finalist, Otonom Mod
+    assert names == GD_JURY + GD_CHAMPION + GD_FINALIST + ["Otonom Mod Ödülü"]
     assert get_game(GD).playoff_award_names() == {"champion": GD_CHAMPION, "finalist": GD_FINALIST}
     assert get_game(IS).playoff_award_names() == {
         "champion": PLAYOFF_CHAMPION_AWARDS, "finalist": PLAYOFF_FINALIST_AWARDS,
@@ -259,7 +260,12 @@ def test_playoff_writes_alliance_awards_with_game_names():
         _play(client, match["id"], {"teleop_gdt": 10}, {"teleop_gdt": 5})
 
     m10 = final("M10")
-    winners = {w["award_name"]: w["winner_team_number"] for w in client.get("/api/award-winners").get_json()}
+    rows = client.get("/api/award-winners").get_json()
+    # Tören sırası ödül listesindeki yerden gelir (eskiden 0 alıp törenin başına geçiyordu)
+    order = {w["award_name"]: w["presentation_order"] for w in rows}
+    sequence = [order[n] for n in GD_CHAMPION + GD_FINALIST]
+    assert sequence == sorted(sequence) and min(sequence) > 0, order
+    winners = {w["award_name"]: w["winner_team_number"] for w in rows}
     assert winners == {
         GD_CHAMPION[0]: m10["red_alliance"][0], GD_CHAMPION[1]: m10["red_alliance"][1],
         GD_FINALIST[0]: m10["blue_alliance"][0], GD_FINALIST[1]: m10["blue_alliance"][1],

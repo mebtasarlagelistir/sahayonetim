@@ -223,6 +223,8 @@ class GameDefinition:
 
     # Ödül şablonunun adı (Ödül Yönetimi'ndeki "şablon yükle" onayında görünür)
     award_template_title = ""
+    # Jüri görüşmesinin varsayılan süresi (dakika); kurulumda değiştirilebilir.
+    judging_duration_minutes = 10
     # Ödül atamada denetlenen kurallar (yalnız uyarı; kaydı engellemez)
     award_rules: Dict[str, Any] = {"one_jury_award_per_team": False}
 

@@ -84,17 +84,17 @@ def register_inspection_routes(bp, datastore, require_login, require_event_manag
             if key not in type_durations:
                 type_durations[key] = value
         
-        # Default selected types (FRC core inspections)
-        default_selected = ["weight", "size", "general_hardware", "electrical", "radio", "software", "bumpers", "game_specific", "safety"]
+        # Varsayılan türler: ağırlık, tampon, radyo ve pnömatik seçilmez (TG oyunlarında yok)
+        default_selected = ["size", "general_hardware", "electrical", "software", "game_specific", "safety"]
         selected_types = inspection_settings.get("selected_types", default_selected)
         
         print_note = inspection_settings.get(
             "print_note",
             (
-                "İnceleme İstanyonu Ekipleri programda bir sakma olmama durumunda belirtilen saatte "
-                "Pit Alanınıza inceleme için ziyaret gerçekleştirecektir. Bu saatte robotunuz ve ilgili "
-                "kişiler mutlaka Pit Alanınızda yer bulunmalıdır. Oyun kılavuzunda izin verilen kurallara "
-                "göre robotunuzun yarışmaya hazır olduğunuzdan emin olacaklardır. Bir itirazınız olduğun "
+                "Robot Müfettişleri, programda bir kayma olmazsa belirtilen saatte teftiş için "
+                "pit alanınıza gelir. Bu saatte robotunuz ve takım öğrencileri pit alanınızda bulunmalıdır. "
+                "Müfettişler, robotunuzun oyun kılavuzundaki kurallara uygun ve yarışmaya hazır olduğunu "
+                "Robot Teftiş Kontrol Çizelgesi ile kontrol eder. Bir itirazınız olursa "
                 "Baş Robot Müfettişine danışınız."
             ),
         )

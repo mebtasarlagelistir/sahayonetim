@@ -517,8 +517,12 @@ function updateDashboardSectionsForRole() {
 
   const isAdminOrManager =
     roleLower === "admin" ||
-    roleLower.includes("etkinlik_yoneticisi") ||
-    roleLower.includes("yonetici");
+    roleLower.includes("etkinlik_yoneticisi");
+  // Saha yöneticisi: maç akışı ve çizelgeler; Skor Tutucu: Maç Kontrol ve ekranlar;
+  // pit yöneticisi: pit alanı. Bu hesaplar kurulumun geri kalanını görmez.
+  const isFieldManager = roleLower.includes("saha_yoneticisi");
+  const isScoreKeeper = roleLower.includes("skor_tutucu");
+  const isPitManager = roleLower.includes("pit_yoneticisi");
 
   // Baş Müfettiş Paneli linki yalnız baş müfettişe gösterilir
   document.querySelectorAll(".head-inspector-only").forEach((el) => {
@@ -553,6 +557,26 @@ function updateDashboardSectionsForRole() {
     if (eventSwitcher) eventSwitcher.style.display = "";
     const setupLink = document.querySelector('a[href="/setup"]');
     if (setupLink) setupLink.style.display = "";
+    return;
+  }
+
+  if (isFieldManager || isScoreKeeper) {
+    showOnlySections(isFieldManager
+      ? ["Etkinlik Bilgileri", "Ekranlar", "Etkinlik Yönetimi"]
+      : ["Etkinlik Bilgileri", "Ekranlar"]);
+    if (isFieldManager) {
+      const setupLink = document.querySelector('a[href="/setup"]');
+      if (setupLink) setupLink.style.display = "";
+    }
+    const summary = document.querySelector(".dashboard-summary");
+    if (summary) summary.style.display = "";
+    return;
+  }
+
+  if (isPitManager) {
+    showOnlySections(["Pit Yönetimi"]);
+    const summary = document.querySelector(".dashboard-summary");
+    if (summary) summary.style.display = "";
     return;
   }
 

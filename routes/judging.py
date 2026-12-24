@@ -20,6 +20,14 @@ logger = logging.getLogger(__name__)
 
 def register_judging_routes(bp, datastore, require_login, require_event_manager, require_roles, socketio=None):
     """Jüri görüşme route'larını Blueprint'e kaydeder (url_prefix="")."""
+    def _default_duration():
+        """Aktif oyunun varsayılan jüri görüşme süresi (Geri Dönüştür: 8 dk)."""
+        try:
+            from src.core.games import get_game_for_event
+            return int(get_game_for_event(datastore, datastore.get_active_event_id()).judging_duration_minutes)
+        except Exception:
+            return 10
+
 
     # ---- Sayfalar ----
     @bp.get("/judge-advisor")
@@ -42,8 +50,8 @@ def register_judging_routes(bp, datastore, require_login, require_event_manager,
         event_data = datastore.get_event()
         settings = event_data.get("judging_settings", {})
         return jsonify({
-            "duration_minutes": settings.get("duration_minutes", 10),
-            "rooms": settings.get("rooms", ["Oda 1"]),
+            "duration_minutes": settings.get("duration_minutes", _default_duration()),
+            "rooms": settings.get("rooms", ["Panel 1"]),
         })
 
     @bp.post("/api/judging-settings")
@@ -153,8 +161,9 @@ def register_judging_routes(bp, datastore, require_login, require_event_manager,
     @require_event_manager
     def generate_judging_slots():
         """
-        Her takıma bir jüri görüşme slotu üretir; odalara (panel) sırayla dağıtır.
-        Her oda kendi zaman çizgisini takip eder (aynı anda oda başına tek görüşme).
+        Her takıma bir jüri pit görüşmesi slotu üretir; jüri panellerine sırayla dağıtır.
+        Her panel kendi zaman çizgisini takip eder (aynı anda panel başına tek görüşme).
+        (Veride alan adı "room" olarak kalır.)
         """
         data = request.get_json(force=True) or {}
         start_date = (data.get("start_date") or "").strip()
@@ -174,12 +183,12 @@ def register_judging_routes(bp, datastore, require_login, require_event_manager,
 
         rooms = [str(r).strip() for r in rooms if str(r).strip()]
         if not rooms:
-            rooms = ["Oda 1"]
+            rooms = ["Panel 1"]
 
         try:
             duration = max(1, int(duration))
         except (TypeError, ValueError):
-            duration = int(datastore.get_event().get("judging_settings", {}).get("duration_minutes", 10))
+            duration = int(datastore.get_event().get("judging_settings", {}).get("duration_minutes", _default_duration()))
         try:
             break_minutes = max(0, int(break_minutes))
         except (TypeError, ValueError):

@@ -314,7 +314,7 @@
         s.candidates.forEach(c => {
           const sel = c.team === selectedTeam ? ' selected' : '';
           const label = c.place + '. ' + c.team + (c.name ? ' - ' + c.name : '') + ' (' + formatValue(c.value) + ')' + (c.tied ? ' • eşit' : '');
-          const title = c.matches_played + ' eleme maçı; sıralamada ' + (c.rank || '-') + '.';
+          const title = c.matches_played + ' sıralama maçı; sıralamada ' + (c.rank || '-') + '.';
           html += '<button type="button" class="candidate' + sel + '" data-team="' + esc(c.team) + '" title="' + esc(title) + '">' + esc(label) + '</button>';
         });
         html += '</div>';

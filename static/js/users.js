@@ -84,7 +84,10 @@ function updateSectionsForRole() {
   
   const roleLower = currentUserRole.toLowerCase();
   const isAdmin = roleLower === "admin";
-  const isEventManager = roleLower.includes("etkinlik_yoneticisi") || roleLower.includes("yonetici");
+  const isEventManager = roleLower.includes("etkinlik_yoneticisi");
+  // Saha yöneticisi kurulumda yalnız maç çizelgesi adımlarını görür.
+  const isFieldManager = roleLower.includes("saha_yoneticisi");
+  const FIELD_STEPS = ["step-practice-matches", "step-match-schedule", "step-playoff"];
   const isReferee = roleLower.includes("hakem");
   const isInspector = roleLower.includes("mufettis");
   const isCeremony = roleLower.includes("seremoni");
@@ -97,6 +100,8 @@ function updateSectionsForRole() {
     
     if (isAdmin || isEventManager) {
       shouldShow = true; // Admin ve etkinlik yöneticisi tüm adımları görebilir
+    } else if (isFieldManager && FIELD_STEPS.includes(stepId)) {
+      shouldShow = true;
     } else if (isCeremony && stepId === "step-awards") {
       shouldShow = true; // Seremoni sadece ödül adımını görebilir
     }
@@ -118,7 +123,7 @@ function updateUIForRole() {
   
   const roleLower = currentUserRole.toLowerCase();
   const isAdmin = roleLower === "admin";
-  const isEventManager = roleLower.includes("etkinlik_yoneticisi") || roleLower.includes("yonetici");
+  const isEventManager = roleLower.includes("etkinlik_yoneticisi");
   
   // Event selector ve butonları kontrol et
   const eventSelector = qs("event_selector");

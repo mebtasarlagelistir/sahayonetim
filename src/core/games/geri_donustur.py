@@ -581,7 +581,7 @@ class GeriDonusturGame(GameDefinition):
                     item("3.5", "Yalıtım: Pil kablo uçları ve bağlantılar tamamen yalıtılmış mı?", "Kılavuz 3.5.10"),
                     item("3.6", "Kablo Kesitleri: Ana güç ve motor hatları en az 1,5 mm² (ya da 16 AWG silikon kablo) mi? "
                                 "(Pil paketinin üreticiden gelen kabloları hariç; diğer hatlar için oyun kılavuzundaki "
-                                "kablo kesiti tablosu)", "Kılavuz 3.5"),
+                                "kablo kesiti tablosu)", "Kılavuz 3.5.15"),
                     item("3.7", "Yardımcı işlemci ana pilden regülatörle besleniyor mu?", "Kılavuz 3.5.6", na_allowed=True),
                     item("3.8", "Robotta pil geriliminden yüksek gerilim üreten yükseltici (boost) regülatör yok mu?", "Kılavuz 3.5.4"),
                     item("3.9", "Robotta ana pil dışında pil, powerbank ya da süper kapasitör yok mu?", "Kılavuz 3.5.6"),
@@ -621,7 +621,11 @@ class GeriDonusturGame(GameDefinition):
                 ]},
             ],
             "measurements": [
-                {"id": "size_mm", "item": "1.1", "label": "En büyük kenar", "unit": "mm", "max": 460},
+                # Kılavuz 3.1.1: 460 mm küp; esnek malzemeler, cıvata ve somun başları ile
+                # bağlantı elemanları bu sınırın en fazla 6,5 mm dışına taşabilir.
+                {"id": "size_mm", "item": "1.1", "label": "En büyük kenar (çıkıntılar hariç)", "unit": "mm", "max": 460},
+                {"id": "protrusion_mm", "item": "1.1", "label": "En büyük çıkıntı (esnek malzeme, cıvata/somun başı)",
+                 "unit": "mm", "max": 6.5},
                 {"id": "fuse_a", "item": "3.3", "label": "Ana sigorta", "unit": "A", "max": 20},
                 {"id": "motor_count", "item": "4.1", "label": "DC motor sayısı", "max": 8, "integer": True},
                 {"id": "motor_min_ohm", "item": "4.1", "label": "En düşük sargı direnci", "unit": "Ω", "min": 0.9},
@@ -634,6 +638,8 @@ class GeriDonusturGame(GameDefinition):
     # Kaynak: Oyun Kılavuzu "Ödüller" bölümü (13.12.2026'da okunan metin). Adlar kılavuzdaki
     # adlardır; açıklamalar jüri ödüllerinde ve Otonom Mod'da kılavuzun "Kısaca" satırıdır.
     award_template_title = "Geri Dönüştür ödül şablonu"
+    # Kılavuz 6: "Jüri pit görüşmeleri her takım için 8 dakikadır."
+    judging_duration_minutes = 8
     # Kılavuz: "Bir takım en fazla bir jüri ödülü alabilir (Jüri Özel Ödülü HARİÇ); robot
     # performansına dayalı ödüller bundan bağımsızdır." Ödül Atama'da uyarı olarak denetlenir.
     award_rules = {
@@ -671,15 +677,17 @@ class GeriDonusturGame(GameDefinition):
                        "Ustalar öğretir, çıraklar öğrenir ve takıma katkı verir."),
             jury_award(JURY_SPECIAL_AWARD + " (Parlak Takım Ödülü)", "💎",
                        "Başka bir ödülün tanımına tam uymayan ama çabası ve gelişimiyle jüriyi çok etkileyen takıma verilir."),
-            performance_award(AUTONOMOUS_AWARD, "🤖",
-                              "Robotunun ilk 30 saniyede, kimse kumandaya dokunmadan en çok ve en doğru işi yaptığı "
-                              "takımın ödülü. Sıralama maçlarındaki ortalama OKS puanı ve jüri gözlemi birlikte değerlendirilir.",
-                              auto="auto_average"),
+            # Kılavuzdaki "Robot Performansına Dayalı Ödüller" sırası: Kazanan İttifak,
+            # Finalist İttifak, Otonom Mod.
             *alliance_awards(
                 self.playoff_award_names(),
                 champion_text="Robot Performansı 1.’lik Ödülü. Play-off finalini (M10, oynanırsa M11) kazanan ittifaka verilir.",
                 finalist_text="Robot Performansı 2.’lik Ödülü. Play-off finalini (M10, oynanırsa M11) kaybeden ittifaka verilir.",
             ),
+            performance_award(AUTONOMOUS_AWARD, "🤖",
+                              "Robotunun ilk 30 saniyede, kimse kumandaya dokunmadan en çok ve en doğru işi yaptığı "
+                              "takımın ödülü. Sıralama maçlarındaki ortalama OKS puanı ve jüri gözlemi birlikte değerlendirilir.",
+                              auto="auto_average"),
         ]
 
     def award_suggestions(self, ranked: List[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:

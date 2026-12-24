@@ -97,8 +97,13 @@ def blocked_message(blocked: List[Dict[str, Any]]) -> str:
     return "Teftişten geçmemiş takım var: " + ", ".join(parts) + "."
 
 
-def register_inspection_checklist_routes(bp, datastore, require_login, require_event_manager, require_roles):
-    """Teftiş kontrol listesi uçlarını Blueprint'e kaydeder (url_prefix: /api)."""
+def register_inspection_checklist_routes(bp, datastore, require_login, require_match_operator, require_roles):
+    """
+    Teftiş kontrol listesi uçlarını Blueprint'e kaydeder (url_prefix: /api).
+
+    require_match_operator: Maç Kontrol'ü kullanan hesaplar (Skor Tutucu, saha
+    yöneticisi, etkinlik yöneticisi). Teftiş kapısı yalnız oradan, gerekçeyle aşılır.
+    """
 
     inspector_only = require_roles("mufettis", "bas_mufettis")
     head_only = require_roles("bas_mufettis")
@@ -196,7 +201,7 @@ def register_inspection_checklist_routes(bp, datastore, require_login, require_e
 
     @bp.post("/inspection-checklist/match-override")
     @require_login
-    @require_event_manager
+    @require_match_operator
     def checklist_match_override():
         """Baş Hakem kararıyla, teftişten geçmemiş takımı olan maçın başlatılmasına izin verir."""
         event_id = datastore.get_active_event_id()
@@ -367,7 +372,7 @@ def register_inspection_checklist_page(app, datastore, require_login, require_ro
     @require_roles("mufettis", "bas_mufettis")
     def inspection_checklist_page():
         role = (datastore.get_user_role(session.get("user")) or "").lower()
-        can_approve = role == "admin" or "bas_mufettis" in role or "yonetici" in role
+        can_approve = role == "admin" or "bas_mufettis" in role or "etkinlik_yoneticisi" in role
         return render_template(
             "inspection_checklist.html",
             checklist_available=bool(get_definition(datastore)),

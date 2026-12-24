@@ -253,11 +253,22 @@ async function loadInspectionView() {
       return statusMap[apiStatus] || 'not-started';
     };
     
+    // Oyunun dijital teftiş listesi varsa durum oradan gelir (randevu durumunun yerine).
+    // Maç kapısı da aynı sonucu kullanır.
+    const checklist = data.checklist || null;
+    if (checklist) {
+      Object.keys(teamStatuses).forEach((key) => delete teamStatuses[key]);
+      Object.entries(checklist).forEach(([teamNum, summary]) => {
+        if (!summary || !summary.result) return;
+        teamStatuses[teamNum] = { status: summary.result, inProgress: summary.result === 'in_progress' };
+      });
+    }
+
     let passed = 0, failed = 0, notStarted = 0;
     const teamRows = [];
     
     teams.forEach(team => {
-      const statusInfo = teamStatuses[team.number];
+      const statusInfo = teamStatuses[team.number] || teamStatuses[String(team.number)];
       let status = 'not-started';
       if (statusInfo) {
         status = mapStatus(statusInfo.status);
@@ -267,7 +278,7 @@ async function loadInspectionView() {
       else if (status === 'failed') failed++;
       else notStarted++;
       
-      teamRows.push({ team, status });
+      teamRows.push({ team, status, inProgress: !!(statusInfo && statusInfo.inProgress) });
     });
     
     const total = teams.length;
@@ -315,20 +326,22 @@ async function loadInspectionView() {
     
     const table = qs("audience_inspection_table");
     if (table) {
-      const getStatusLabel = (status) => {
+      const getStatusLabel = (status, inProgress) => {
         switch(status) {
           case 'passed': return '<span class="status-badge passed">✅ Geçti</span>';
           case 'failed': return '<span class="status-badge failed">❌ Kaldı</span>';
-          default: return '<span class="status-badge not-started">📋 Başlamadı</span>';
+          default: return inProgress
+            ? '<span class="status-badge not-started">🔧 Teftiş sürüyor</span>'
+            : '<span class="status-badge not-started">📋 Başlamadı</span>';
         }
       };
       
       const escI = (typeof escapeHtml === "function") ? escapeHtml : (s) => String(s);
-      table.innerHTML = teamRows.map(({ team, status }) => {
+      table.innerHTML = teamRows.map(({ team, status, inProgress }) => {
         return `<div class="inspection-team-row ${status}">
           <span class="team-number">${escI(String(team.number ?? ""))}</span>
           <span class="team-name">${escI(team.name || '-')}</span>
-          <span class="team-status">${getStatusLabel(status)}</span>
+          <span class="team-status">${getStatusLabel(status, inProgress)}</span>
         </div>`;
       }).join("");
     }
@@ -352,7 +365,7 @@ async function loadAwardsView() {
     const assignedWinners = (winners || []).filter(w => w.winner_team_number);
     
     if (!assignedWinners.length) {
-      list.innerHTML = "<div class='audience-placeholder'>Henüz ödül kazananı belirlenmemiş.</div>";
+      list.innerHTML = "<div class='audience-placeholder'>Ödüller törende açıklanacak.</div>";
       if (container) container.removeAttribute("data-award-count");
       return;
     }

@@ -4,16 +4,16 @@
  * API: /api/judging-settings, /api/judging-slots, /api/judging-slots/generate
  */
 
-/** Ayarları yükler (oda/süre) ve slot listesini çizer. */
+/** Ayarları yükler (panel/süre) ve slot listesini çizer. */
 async function loadJudgingSetup() {
   try {
     const settings = await apiGet("/api/judging-settings");
     if (qs("judging_duration") && settings.duration_minutes) {
       qs("judging_duration").value = settings.duration_minutes;
     }
-    renderJudgingRooms(settings.rooms && settings.rooms.length ? settings.rooms : ["Oda 1"]);
+    renderJudgingRooms(settings.rooms && settings.rooms.length ? settings.rooms : ["Panel 1"]);
   } catch (err) {
-    renderJudgingRooms(["Oda 1"]);
+    renderJudgingRooms(["Panel 1"]);
   }
   // Başlangıç tarihini etkinlik başlangıcına ayarla (boşsa)
   if (qs("judging_start_date") && !qs("judging_start_date").value) {
@@ -25,7 +25,7 @@ async function loadJudgingSetup() {
   await loadJudgingSlots();
 }
 
-/** Oda giriş satırlarını çizer. */
+/** Panel giriş satırlarını çizer. */
 function renderJudgingRooms(rooms) {
   const container = qs("judging_rooms_container");
   if (!container) return;
@@ -33,21 +33,21 @@ function renderJudgingRooms(rooms) {
     .map(
       (r) =>
         '<div class="room-input-group" style="display:flex;gap:8px;margin-bottom:8px;align-items:center;">' +
-        '<input type="text" class="room-name-input" value="' + escapeHtml(r) + '" placeholder="Oda" style="flex:1;" />' +
+        '<input type="text" class="room-name-input" value="' + escapeHtml(r) + '" placeholder="Panel" style="flex:1;" />' +
         '<button type="button" class="btn-danger remove-room-btn" style="padding:6px 10px;">Sil</button>' +
         "</div>"
     )
     .join("");
 }
 
-/** Formdaki oda isimlerini toplar. */
+/** Formdaki panel adlarını toplar. */
 function collectJudgingRooms() {
   const rooms = [];
   document.querySelectorAll("#judging_rooms_container .room-name-input").forEach((inp) => {
     const v = inp.value.trim();
     if (v) rooms.push(v);
   });
-  return rooms.length ? rooms : ["Oda 1"];
+  return rooms.length ? rooms : ["Panel 1"];
 }
 
 /** Slot listesini yükler ve tabloya çizer. */
@@ -75,7 +75,7 @@ async function loadJudgingSlots() {
         '<td data-label="Tarih">' + date + "</td>" +
         '<td data-label="Saat">' + escapeHtml(s.slot_time || "") + "</td>" +
         '<td data-label="Süre">' + (s.duration_minutes || "") + " dk</td>" +
-        '<td data-label="Oda">' + escapeHtml(s.room || "—") + "</td>" +
+        '<td data-label="Panel">' + escapeHtml(s.room || "—") + "</td>" +
         '<td data-label="Jüri">' + escapeHtml(s.judge_name || s.judge_username || "—") + "</td>" +
         "</tr>"
       );
@@ -95,15 +95,15 @@ async function generateJudgingSlots() {
   if (!confirm(`Tüm takımlar için ${rooms.length} odada jüri görüşme takvimi oluşturulsun mu?`)) return;
   try {
     setButtonLoading(qs("generate_judging_slots"), true);
-    // Oda/süre ayarını da kaydet (sonradan panelde kullanılır)
+    // Panel/süre ayarını da kaydet (sonradan panelde kullanılır)
     await apiPost("/api/judging-settings", {
-      duration_minutes: Number(qs("judging_duration")?.value || 10),
+      duration_minutes: Number(qs("judging_duration")?.value || 8),
       rooms,
     });
     const res = await apiPost("/api/judging-slots/generate", {
       start_date: startDate,
       start_time: startTime,
-      duration_minutes: Number(qs("judging_duration")?.value || 10),
+      duration_minutes: Number(qs("judging_duration")?.value || 8),
       break_minutes: Number(qs("judging_break")?.value || 0),
       rooms,
       sort_order: qs("judging_sort_order")?.value || "ascending",
@@ -147,7 +147,7 @@ function setupJudgingSetupListeners() {
       div.style.cssText = "display:flex;gap:8px;margin-bottom:8px;align-items:center;";
       const n = container.querySelectorAll(".room-name-input").length + 1;
       div.innerHTML =
-        '<input type="text" class="room-name-input" placeholder="Oda" value="Oda ' + n + '" style="flex:1;" />' +
+        '<input type="text" class="room-name-input" placeholder="Panel" value="Panel ' + n + '" style="flex:1;" />' +
         '<button type="button" class="btn-danger remove-room-btn" style="padding:6px 10px;">Sil</button>';
       container.appendChild(div);
     });
