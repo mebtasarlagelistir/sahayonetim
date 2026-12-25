@@ -802,7 +802,7 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
                     logger.warning("Maç başlatma engellendi (teftiş): match_id=%s takımlar=%s", match_id, blocked)
                     return jsonify({
                         "error": blocked_message(blocked) + " Teftişi geçmeyen robot maça çıkarılmaz: takımı "
-                                 "\"Robot Yok\" işaretleyin (0 SP). Robot teftişi geçtiği hâlde kaydı girilmediyse "
+                                 "\"Robot Yok\" işaretleyin (0 SP). Yalnız onay eksikse Baş Robot Müfettişi onay versin. Robot teftişi geçtiği hâlde kaydı girilmediyse "
                                  "Baş Hakem kararıyla başlatmak için gerekçe girin.",
                         "inspection_blocked": blocked,
                     }), 400

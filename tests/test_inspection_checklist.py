@@ -187,7 +187,16 @@ def test_match_gate_and_head_referee_override():
         inspector.put(f"{API}/{team}", json={"items": _all_ok(definition)})
         assert inspector.post(f"{API}/{team}/finish").get_json()["summary"]["result"] == "passed"
 
-    check = admin.get(f"{API}/match-check?match_id={mid}&source=schedule&red_statuses=ready,ready&blue_statuses=ready,ready").get_json()
+    # Teftişi geçmek yetmez: Baş Robot Müfettişi onayı da gerekir
+    url = f"{API}/match-check?match_id={mid}&source=schedule&red_statuses=ready,ready&blue_statuses=ready,ready"
+    check = admin.get(url).get_json()
+    assert [b["team"] for b in check["blocked"]] == ["100", "101", "102", "103"]
+    assert "Baş Robot Müfettişi onayı yok" in check["message"]
+    head = _login(app, "basmuf")
+    for team in ("100", "101", "102"):
+        assert head.post(f"{API}/{team}/approve", json={}).status_code == 200
+
+    check = admin.get(url).get_json()
     assert check["gate_active"] and [b["team"] for b in check["blocked"]] == ["103"]
     r = admin.post("/api/match-control/start", json=start)
     assert r.status_code == 400 and r.get_json()["inspection_blocked"][0]["team"] == "103"

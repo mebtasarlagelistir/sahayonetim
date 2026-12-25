@@ -156,6 +156,31 @@ def test_autonomous_candidates_keep_ties_at_the_cut():
     assert game.award_suggestions([]) == {}
 
 
+def test_autonomous_average_skips_matches_robot_did_not_play():
+    from src.core.games import get_game
+    game = get_game(GD)
+
+    def m(n, red, oks, statuses=None):
+        sd = {"red": {"auto_gdt": oks}, "blue": {}}
+        if statuses:
+            sd["team_statuses"] = {"red": statuses}
+        return {"id": n, "status": "completed", "match_type": "qualification",
+                "red_alliance": red, "blue_alliance": ["8", "9"], "scoring_data": sd}
+
+    ranked = game.rank_teams([
+        m(1, ["1", "2"], 10, {"r1": "ready", "r2": "ry"}),
+        m(2, ["1", "3"], 10, {"r1": "ready", "r2": "bypass"}),
+        m(3, ["2", "4"], 1),
+    ])
+    rows = {r["team"]: r for r in ranked}
+    # Sıralama eşitliğindeki ortalama kılavuzdaki gibi bütün maçları sayar
+    assert rows["2"]["average_auto"] == 22 and rows["2"]["average_robot_auto"] == 4
+    candidates = {c["team"]: c for c in game.award_suggestions(ranked)["Otonom Mod Ödülü"]["candidates"]}
+    assert candidates["1"]["value"] == 40 and candidates["1"]["place"] == 1
+    assert candidates["2"]["value"] == 4 and candidates["2"]["matches_played"] == 1
+    assert "3" not in candidates  # robotu hiç oynamadı
+
+
 def test_legacy_game_has_no_suggestions():
     app, ds = _build_app_on_temp_db()
     client = _client(app)

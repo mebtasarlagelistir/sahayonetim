@@ -74,6 +74,9 @@ OPEN_QUESTIONS: Dict[str, Any] = {
 }
 
 ZERO_SP_STATUSES = {"dq": "Diskalifiye", "ry": "Robot yok"}
+# Robotu sahada oynamayan durumlar. Bypass'ta takım maça katılmış sayılır ve SP alır, ama robotu
+# oynamadığı için o maç Otonom Mod Ödülü ortalamasına girmez.
+ROBOT_ABSENT_STATUSES = {"dq", "ry", "bypass"}
 
 COUNTER_LIMITS = {
     "auto_gdt": RULES["max_bottles"],
@@ -417,6 +420,7 @@ class GeriDonusturGame(GameDefinition):
         stats: Dict[str, Dict[str, Any]] = defaultdict(lambda: {
             "total_sp": 0, "wins": 0, "ties": 0, "losses": 0, "matches_played": 0,
             "total_score": 0, "sum_no_penalty": 0, "sum_auto": 0, "sum_pota": 0,
+            "robot_matches": 0, "sum_robot_auto": 0,
             "yellow_cards": 0, "red_cards": 0,
             "ranking_points_detail": {"result": 0, "auto_bonus": 0, "bottle_bonus": 0},
         })
@@ -445,6 +449,7 @@ class GeriDonusturGame(GameDefinition):
             for side, teams in (("red", red_team_list), ("blue", blue_team_list)):
                 other = "blue" if side == "red" else "red"
                 side_data = self._norm(sd.get(side))
+                side_status = as_dict(as_dict(sd.get("team_statuses")).get(side))
                 for idx, team in enumerate(teams, start=1):
                     # Fikstürdeki yedek (surrogate) takım için bu maç sıralamaya sayılmaz.
                     # "Robot yok" işaretli takım yedek değildir: maç oynanmış sayılır, 0 SP.
@@ -459,6 +464,9 @@ class GeriDonusturGame(GameDefinition):
                     s["total_score"] += scores[side]
                     s["sum_no_penalty"] += calc[side]["extras"]["score_without_penalties"]
                     s["sum_auto"] += calc[side]["autonomous_total"]
+                    if str(side_status.get(f"r{idx}") or "") not in ROBOT_ABSENT_STATUSES:
+                        s["robot_matches"] += 1
+                        s["sum_robot_auto"] += calc[side]["autonomous_total"]
                     s["sum_pota"] += calc[side]["extras"]["pota_points"]
                     if scores[side] > scores[other]:
                         s["wins"] += 1
@@ -485,6 +493,9 @@ class GeriDonusturGame(GameDefinition):
                 "average_no_penalty": avg(s["sum_no_penalty"]),
                 "average_auto": avg(s["sum_auto"]),
                 "average_pota": avg(s["sum_pota"]),
+                # Otonom Mod Ödülü için: yalnız takımın robotunun oynadığı maçlar
+                "robot_matches": s["robot_matches"],
+                "average_robot_auto": round(s["sum_robot_auto"] / s["robot_matches"], 2) if s["robot_matches"] else 0.0,
                 "yellow_cards": s["yellow_cards"],
                 "red_cards": s["red_cards"],
                 "ranking_points_detail": s["ranking_points_detail"],
@@ -691,31 +702,41 @@ class GeriDonusturGame(GameDefinition):
         ]
 
     def award_suggestions(self, ranked: List[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
-        """Otonom Mod Ödülü adayları: sıralama maçlarında ortalama OKS puanı en yüksek takımlar."""
-        rows = [r for r in ranked or [] if r.get("matches_played")]
+        """
+        Otonom Mod Ödülü adayları: sıralama maçlarında ortalama OKS puanı en yüksek takımlar.
+        Takımın robotunun oynamadığı maçlar (Robot Yok, Bypass, DQ) bu ortalamaya girmez.
+        """
+        def value(r):
+            return r.get("average_robot_auto", r["average_auto"])
+
+        def played(r):
+            return r.get("robot_matches", r.get("matches_played"))
+
+        rows = [r for r in ranked or [] if played(r)]
         if not rows:
             return {}
-        rows.sort(key=lambda r: (-r["average_auto"], -r["total_sp"], str(r["team"])))
+        rows.sort(key=lambda r: (-value(r), -r["total_sp"], str(r["team"])))
         cut = rows[:AUTONOMOUS_AWARD_CANDIDATES]
-        last_value = cut[-1]["average_auto"]
+        last_value = value(cut[-1])
         # Son sıradaki değerle eşit olan takımlar dışarıda bırakılmaz
-        cut += [r for r in rows[len(cut):] if r["average_auto"] == last_value]
+        cut += [r for r in rows[len(cut):] if value(r) == last_value]
         candidates = []
         for r in cut:
-            place = 1 + sum(1 for o in rows if o["average_auto"] > r["average_auto"])
+            place = 1 + sum(1 for o in rows if value(o) > value(r))
             candidates.append({
                 "team": str(r["team"]),
-                "value": r["average_auto"],
+                "value": value(r),
                 "place": place,
-                "tied": sum(1 for o in rows if o["average_auto"] == r["average_auto"]) > 1,
-                "matches_played": r["matches_played"],
+                "tied": sum(1 for o in rows if value(o) == value(r)) > 1,
+                "matches_played": played(r),
                 "rank": r.get("rank"),
             })
         return {
             AUTONOMOUS_AWARD: {
                 "basis": "Sıralama maçlarında ortalama OKS puanı",
-                "note": "OKS puanı ittifak puanıdır: takımın oynadığı sıralama maçlarındaki "
-                        "ittifak OKS puanlarının ortalaması alınır. Kılavuza göre bu ortalama "
+                "note": "OKS puanı ittifak puanıdır: takımın robotunun oynadığı sıralama maçlarındaki "
+                        "ittifak OKS puanlarının ortalaması alınır; Robot Yok, Bypass ve DQ maçları "
+                        "hesaba katılmaz. Kılavuza göre bu ortalama "
                         "jüri gözlemiyle birlikte değerlendirilir; karar jürinindir.",
                 "candidates": candidates,
             }

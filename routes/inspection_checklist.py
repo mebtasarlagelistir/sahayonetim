@@ -57,7 +57,7 @@ def gate_active(datastore, event_id: int) -> bool:
 def blocked_teams_for_match(datastore, event_id: int, match: Dict[str, Any],
                             team_statuses: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
     """
-    Maçta sahaya çıkacak ama teftişten GEÇMEMİŞ takımlar.
+    Maçta sahaya çıkacak ama teftişi GEÇMEMİŞ ya da Baş Robot Müfettişi onayı olmayan takımlar.
 
     team_statuses verilirse yalnız "Hazır"/"Bypass" işaretli robotlar denetlenir.
     Dönen liste boşsa maç teftiş açısından başlatılabilir.
@@ -75,7 +75,7 @@ def blocked_teams_for_match(datastore, event_id: int, match: Dict[str, Any],
             if statuses and status not in PLAYING_STATUSES:
                 continue
             summary = checklist.summarize(records.get(str(team)), definition)
-            if summary["result"] != checklist.RESULT_PASSED:
+            if summary["result"] != checklist.RESULT_PASSED or not summary["approved"]:
                 blocked.append({"team": str(team), "alliance": alliance, "result": summary["result"]})
     return blocked
 
@@ -89,12 +89,13 @@ def find_override(datastore, event_id: int, match_id: Any) -> Optional[Dict[str,
     return None
 
 
-RESULT_LABELS = {None: "teftişe başlanmadı", "in_progress": "teftiş sürüyor", "failed": "teftişten geçmedi"}
+RESULT_LABELS = {None: "teftişe başlanmadı", "in_progress": "teftiş sürüyor", "failed": "teftişten geçmedi",
+                 "passed": "teftişi geçti, Baş Robot Müfettişi onayı yok"}
 
 
 def blocked_message(blocked: List[Dict[str, Any]]) -> str:
     parts = [f"{b['team']} ({RESULT_LABELS.get(b['result'], b['result'])})" for b in blocked]
-    return "Teftişten geçmemiş takım var: " + ", ".join(parts) + "."
+    return "Teftişi tamamlanmamış takım var: " + ", ".join(parts) + "."
 
 
 def register_inspection_checklist_routes(bp, datastore, require_login, require_match_operator, require_roles):
