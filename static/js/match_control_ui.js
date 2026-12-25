@@ -202,7 +202,9 @@ function renderMatchDisplay() {
     btnCompleteMatch.style.display = showComplete ? "inline-block" : "none";
   }
   const btnCommitPost = qs("btn_commit_post");
-  if (btnCommitPost) btnCommitPost.style.display = isCompleted ? "inline-block" : "none";
+  // Skoru sunucunun hesapladığı oyunda maç "Maçı Tamamla" ile kaydedilir; bu düğmenin işi kalmaz
+  const serverScored = !!(window.GameForm && window.GameForm.active);
+  if (btnCommitPost) btnCommitPost.style.display = isCompleted && !serverScored ? "inline-block" : "none";
   
   // Skor dökümünü hesapla
   if (typeof calculateScoreBreakdown === "function") {
