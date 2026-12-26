@@ -333,6 +333,7 @@ def create_app() -> Flask:
     require_screen_operator = decorators["require_screen_operator"]
     require_roles = decorators["require_roles"]
     home_for_role = decorators["home_for_role"]
+    is_event_admin = decorators["is_event_admin"]
 
 
     # ============================================================================
@@ -1631,6 +1632,20 @@ def create_app() -> Flask:
 
     # --- KULLANICI YÖNETİMİ ---
 
+    def _may_see_login_token(viewer_role_lower: str, user: dict) -> bool:
+        """
+        Bir hesabın giriş kodunu (QR kartını) isteği yapan rol görebilir mi?
+
+        Giriş kodu şifre yerine geçer. Admin hepsini görür; etkinlik yöneticisi kendi
+        turnuvasının hesaplarını görür, turnuvaya bağlı olmayan admin hesabını göremez
+        (yoksa kartı okutup admin olurdu). Diğer roller hiçbirini göremez.
+        """
+        if viewer_role_lower == "admin":
+            return True
+        if not is_event_admin(viewer_role_lower):
+            return False
+        return (user.get("role") or "").lower() != "admin"
+
     @app.get("/api/users")
     @require_login
     def list_users():
@@ -1645,14 +1660,19 @@ def create_app() -> Flask:
         Returns:
             JSON: Kullanıcı listesi
             [{"username": "...", "role": "...", "password": "..."}, ...]
+            Admin ve etkinlik yöneticisine ayrıca "login_token" döner.
         """
-        include_password = request.args.get("include_password") == "1"
+        role_lower = (datastore.get_user_role(session.get("user")) or "").lower()
         # Güvenlik: Düz şifreler yalnızca admin kullanıcılara döndürülür.
-        if include_password:
-            current_role = datastore.get_user_role(session.get("user"))
-            if not current_role or current_role.lower() != "admin":
-                include_password = False
-        return jsonify(datastore.list_users(include_password=include_password))
+        include_password = request.args.get("include_password") == "1" and role_lower == "admin"
+        users = datastore.list_users(include_password=include_password)
+        # Giriş kodu (login_token) şifre yerine geçer: kodu bilen /qr/<kod> ile o hesap
+        # olarak girer. Yalnız hesapları yöneten rollere döner; yönetici (admin) hesabının
+        # kodu etkinlik yöneticisine de verilmez.
+        for user in users:
+            if not _may_see_login_token(role_lower, user):
+                user.pop("login_token", None)
+        return jsonify(users)
 
     @app.post("/api/users")
     @require_login
@@ -1855,9 +1875,13 @@ def create_app() -> Flask:
 
     @app.get("/api/users/qr")
     @require_login
+    @require_event_manager
     def get_user_qr_list():
         """
         Tüm kullanıcılar için QR kod oluşturur.
+
+        Kart, okutanı o hesap olarak içeri alır; bu yüzden liste yalnız admin ve
+        etkinlik yöneticisine açıktır. Admin hesabının kartı yalnız admine döner.
         
         QR kodlar LAN IP adresi ile oluşturulur, böylece aynı ağdaki
         cihazlar QR kod ile giriş yapabilir.
@@ -1867,11 +1891,12 @@ def create_app() -> Flask:
             [{"username": "...", "role": "...", "url": "...", "qr": "data:image..."}, ...]
         """
         base_url = _get_lan_base_url(request)
+        role_lower = (datastore.get_user_role(session.get("user")) or "").lower()
         users = datastore.list_users()
         results = []
         for user in users:
             token = user.get("login_token")
-            if not token:
+            if not token or not _may_see_login_token(role_lower, user):
                 continue
             url = f"{base_url}/qr/{token}"
             qr = qrcode.QRCode(box_size=2, border=1)

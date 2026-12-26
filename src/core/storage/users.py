@@ -66,69 +66,26 @@ class UsersStorage:
         if event_id is None:
             event_id = self.get_active_event_id()
         
+        columns = "id, username, role, login_token" + (", password_plain" if include_password else "")
         with self._get_connection() as conn:
-            if include_password:
-                if event_id is not None:
-                    rows = conn.execute(
-                        """SELECT username, role, login_token, password_plain 
-                           FROM users 
-                           WHERE event_id IS NULL OR event_id = ?
-                           ORDER BY username""",
-                        (event_id,)
-                    ).fetchall()
-                else:
-                    rows = conn.execute(
-                        """SELECT username, role, login_token, password_plain 
-                           FROM users 
-                           WHERE event_id IS NULL
-                           ORDER BY username"""
-                    ).fetchall()
-            else:
-                if event_id is not None:
-                    rows = conn.execute(
-                        """SELECT username, role, login_token 
-                           FROM users 
-                           WHERE event_id IS NULL OR event_id = ?
-                           ORDER BY username""",
-                        (event_id,)
-                    ).fetchall()
-                else:
-                    rows = conn.execute(
-                        """SELECT username, role, login_token 
-                           FROM users 
-                           WHERE event_id IS NULL
-                           ORDER BY username"""
-                    ).fetchall()
-            if include_password:
-                rows = [
-                    (
-                        row[0],
-                        row[1],
-                        row[2] or self._ensure_user_token(conn, row[0], event_id),
-                        row[3],
-                    )
-                    for row in rows
-                ]
-            else:
-                rows = [
-                    (
-                        row[0],
-                        row[1],
-                        row[2] or self._ensure_user_token(conn, row[0], event_id),
-                    )
-                    for row in rows
-                ]
-        if include_password:
-            return [
-                {
-                    "username": row[0],
-                    "role": row[1],
-                    "login_token": row[2],
-                    "password": row[3],
+            rows = conn.execute(
+                f"""SELECT {columns}
+                    FROM users
+                    WHERE event_id IS NULL OR event_id = ?
+                    ORDER BY username""",
+                (event_id,),
+            ).fetchall()
+            users = []
+            for row in rows:
+                user = {
+                    "username": row[1],
+                    "role": row[2],
+                    "login_token": row[3] or self._ensure_user_token(conn, row[0]),
                 }
-                for row in rows
-            ]
-        return [{"username": row[0], "role": row[1], "login_token": row[2]} for row in rows]
+                if include_password:
+                    user["password"] = row[4]
+                users.append(user)
+        return users
     
     def create_user(self, username: str, password: str, role: str = "admin", event_id: int | None = None) -> str:
         """Yeni kullanıcı oluşturur (etkinlik bazlı)."""
@@ -196,19 +153,15 @@ class UsersStorage:
             conn.commit()
         return token
     
-    def _ensure_user_token(self, conn: sqlite3.Connection, username: str, event_id: int | None = None) -> str:
-        """Kullanıcı için login token oluşturur veya günceller."""
+    def _ensure_user_token(self, conn: sqlite3.Connection, user_id: int) -> str:
+        """
+        Giriş kodu olmayan hesaba kod üretir ve kaydeder.
+
+        Satır kimliğiyle yazılır: kullanıcı adı + etkinlik ile aranınca etkinliğe bağlı
+        olmayan admin satırı (event_id NULL) bulunmuyor, dönen kod kaydedilmiyordu.
+        """
         token = secrets.token_urlsafe(24)
-        if event_id is None:
-            conn.execute(
-                "UPDATE users SET login_token = ? WHERE username = ? AND event_id IS NULL",
-                (token, username),
-            )
-        else:
-            conn.execute(
-                "UPDATE users SET login_token = ? WHERE username = ? AND event_id = ?",
-                (token, username, event_id),
-            )
+        conn.execute("UPDATE users SET login_token = ? WHERE id = ?", (token, user_id))
         conn.commit()
         return token
     

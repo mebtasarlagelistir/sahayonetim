@@ -281,6 +281,11 @@ async function createDefaultUsers() {
  * @returns {Object} {username: qrImageDataUrl, ...}
  */
 async function fetchQrMap() {
+  // QR kartları yalnız admin ve etkinlik yöneticisine verilir; diğer rollerde istek atma (403)
+  const roleLower = (currentUserRole || "").toLowerCase();
+  if (roleLower && roleLower !== "admin" && !roleLower.includes("etkinlik_yoneticisi")) {
+    return {};
+  }
   try {
     const items = await apiGet("/api/users/qr");
     return items.reduce((acc, item) => {
