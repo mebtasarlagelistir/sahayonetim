@@ -571,13 +571,6 @@ document.addEventListener("DOMContentLoaded", () => {
       initCeremony();
     });
   }
-  
-  // Sayfa doğrudan #tab-ceremony hash ile açıldıysa init et
-  setTimeout(() => {
-    if (window.location.hash === "#tab-ceremony") {
-      initCeremony();
-    }
-  }, 200);
 });
 
 // Global fonksiyonları dışa aktar

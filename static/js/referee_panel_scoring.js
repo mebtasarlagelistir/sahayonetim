@@ -20,18 +20,18 @@ async function loadCurrentScores(applyScores = true) {
     return;
   }
   
+  const matchId = currentMatch.id;
   try {
-    const source = currentMatch.match_source || "schedule";
-    const data = await apiGet(`/api/referee/score/get/${currentMatch.id}?source=${encodeURIComponent(source)}`);
+    const data = await withRefRetry(fetchRefScores);
+    if (!currentMatch || currentMatch.id !== matchId) return; // yanıt gelene kadar maç değişti
     
     // Atanan ittifakın skorlarını uygula (sadece applyScores=true ise ve kullanıcı input yapmıyorsa)
-    if (applyScores && !isUserEditing && assignedAlliance && data && data[assignedAlliance]) {
-      const scoringData = data[assignedAlliance].scoring_data || data[assignedAlliance];
-      if (scoringData) {
-        console.log("loadCurrentScores: Skorlar forma uygulanıyor");
-        applyScoringDataToForm(scoringData); // Bu fonksiyon içinde loadRefereeRobotStatuses çağrılır
-      }
-    } else if (applyScores && isUserEditing) {
+    if (applyScores && !isUserEditing && !hasUnsavedRefEdits() && assignedAlliance && data && data[assignedAlliance]) {
+      applyScoringDataToForm(refScoresOf(data));
+      loadRefereeRobotStatuses({ team_statuses: data.team_statuses || {} });
+      refFormLoaded = true;
+      updateRefFormLock();
+    } else if (applyScores && (isUserEditing || hasUnsavedRefEdits())) {
       console.log("loadCurrentScores: Kullanıcı input yapıyor, skorlar uygulanmıyor");
     }
 
@@ -67,40 +67,40 @@ function clearRefereeScoringForm() {
   if (typeof loadRefereeRobotStatuses === "function") {
     loadRefereeRobotStatuses({});
   }
+  // Önceki maçın özeti ve uyarısı da kalmasın
+  showRefereeLiveSummary({});
+  if (window.GameForm && window.GameForm.active) window.GameForm.refreshComputed("ref_");
 }
 
 /**
  * Puanlama verilerini forma uygular
+ *
+ * Sunucu kaydı bütün form için geçerlidir: kayıtta olmayan alan sıfırlanır. Maç başlatılınca
+ * sunucu puanı boşaltır; formda kalan eski değer ilk kayıtta geri yazılırdı.
+ *
+ * @param {Object} scoringData - Alan → değer
+ * @param {Map|null} keepFields - Dokunulmayacak alanlar (hakemin henüz kaydedilmemiş girişleri)
  */
-function applyScoringDataToForm(scoringData) {
+function applyScoringDataToForm(scoringData, keepFields = null) {
   if (!scoringData || typeof scoringData !== "object") {
     console.warn("applyScoringDataToForm: Geçersiz scoringData", scoringData);
     return;
   }
   
+  document.querySelectorAll("#scoring_panel input").forEach((input) => {
+    const key = input.id.replace("ref_", "");
+    if (!input.id || key in scoringData || (keepFields && keepFields.has(key))) return;
+    if (input.type === "checkbox") input.checked = false;
+    else if (input.type === "number") input.value = 0;
+  });
+
   // Tüm alanları güncelle
   Object.keys(scoringData).forEach(key => {
     try {
-      // team_statuses için özel işlem (robot durumları butonlar için)
-      if (key === "team_statuses") {
-        // Robot durumları loadRefereeRobotStatuses ile işlenecek
-        return;
-      }
-      
-      // Eski format desteği: robot_X_status (geriye dönük uyumluluk)
-      if (key.startsWith("robot_") && key.endsWith("_status")) {
-        // Eski formatı team_statuses formatına çevir (migration)
-        if (!scoringData.team_statuses) {
-          scoringData.team_statuses = {};
-        }
-        if (!scoringData.team_statuses[assignedAlliance]) {
-          scoringData.team_statuses[assignedAlliance] = {};
-        }
-        const robotIndex = key.replace("robot_", "").replace("_status", "");
-        scoringData.team_statuses[assignedAlliance][`r${robotIndex}`] = scoringData[key];
-        // Eski key'i kaldırma (geriye dönük uyumluluk için bırakıyoruz)
-        return;
-      }
+      // Robot durumları ittifakın puan verisinden okunmaz: orada yalnız tabletten son gönderilen
+      // durum bulunur. Güncel hâli maçın ortak team_statuses kaydındadır (loadRefereeRobotStatuses).
+      if (key === "team_statuses") return;
+      if (keepFields && keepFields.has(key)) return;
       
       const element = qs(`ref_${key}`);
       if (element) {
@@ -118,11 +118,6 @@ function applyScoringDataToForm(scoringData) {
     }
   });
   
-  // Robot durumlarını yükle (butonlara uygula)
-  if (typeof loadRefereeRobotStatuses === "function") {
-    loadRefereeRobotStatuses(scoringData);
-  }
-
   // Şemadan üretilen formda türetilmiş göstergeleri (ör. top hakkı) güncelle
   if (window.GameForm && window.GameForm.active) {
     window.GameForm.refreshComputed("ref_");
@@ -164,8 +159,238 @@ function markRefScoreEdit() {
 }
 
 function isRefScoreEditActive() {
-  return (Date.now() - lastRefScoreEditAt) < REF_SCORE_EDIT_GRACE_MS;
+  return hasUnsavedRefEdits() || (Date.now() - lastRefScoreEditAt) < REF_SCORE_EDIT_GRACE_MS;
 }
+
+// ============================================================================
+// Kaydedilmemiş giriş takibi
+// Tabletin bağlantısı koparsa hakemin girdiği değer sunucuya ulaşana kadar formda
+// kalır: sunucudan gelen eski puan üzerine yazmaz, kayıt kendiliğinden yeniden denenir.
+// Her kayıttan önce sunucudaki puan okunur ve yalnız hakemin değiştirdiği alanlar üzerine
+// yazılır: Baş Hakemin düzelttiği ya da yedek tabletten girilen alanlar eski formla ezilmez.
+// ============================================================================
+const REF_RETRY_MS = 3000;
+const REF_BANNER_AFTER_MS = 4000;
+const REF_REQUEST_TIMEOUT_MS = 8000;
+const REF_ATTEMPTS = 3;
+const REF_ATTEMPT_DELAY_MS = 1000;
+let refEditSeq = 0; // her yerel değişiklikte artar
+let refSavedSeq = 0; // sunucunun kabul ettiği son değişiklik
+let refDirtyFields = new Map(); // alan → son değişikliğin sırası (sunucuya ulaşana kadar)
+let refWaitingSince = 0; // yanıt beklenen ilk kayıt denemesinin zamanı
+let refSyncing = false; // sunucudaki puan yüklenirken form kapalıdır, otomatik kayıt durur
+let refFormLoaded = false; // maçın puanı sunucudan gelene kadar form kapalıdır
+let refLoadRetryAt = 0;
+let refRetryAt = 0;
+let refRejectedMessage = ""; // sunucu girişi reddettiyse nedeni
+let refPendingStatuses = {}; // { r1: "dq", r2: null }
+let refPostQueue = Promise.resolve();
+
+function hasUnsavedRefEdits() {
+  return refEditSeq > refSavedSeq;
+}
+
+function noteRefEdit(fieldKey) {
+  markRefScoreEdit();
+  refEditSeq += 1;
+  if (fieldKey) refDirtyFields.set(fieldKey, refEditSeq);
+  refRetryAt = 0;
+  refRejectedMessage = "";
+}
+
+function queueRefRobotStatus(robotKey, status) {
+  refPendingStatuses[robotKey] = status;
+  noteRefEdit();
+}
+
+/** Kaydedilmemiş girişi bırakır (maç değiştiğinde ya da hakem sunucudaki puanı istediğinde). */
+function discardUnsavedRefEdits() {
+  refSavedSeq = refEditSeq;
+  refDirtyFields.clear();
+  refPendingStatuses = {};
+  refRejectedMessage = "";
+  refWaitingSince = 0;
+  _pendingRefScores = null;
+  if (autoSaveTimer) {
+    clearTimeout(autoSaveTimer);
+    autoSaveTimer = null;
+  }
+  renderRefUnsavedBanner();
+}
+
+/** Ekranda gösterilen maç bitti ya da değişti: kaydedilmemiş giriş varsa hakem uyarılır ve giriş bırakılır. */
+function leaveRefMatch() {
+  if (hasUnsavedRefEdits() && typeof showToast === "function") {
+    showToast("Önceki maçın son girişi kaydedilemedi. Baş Hakeme bildirin.", "error");
+  }
+  discardUnsavedRefEdits();
+  isAutoSaving = false;
+  isUserEditing = false;
+  if (userEditingTimeout) {
+    clearTimeout(userEditingTimeout);
+    userEditingTimeout = null;
+  }
+  refFormLoaded = false;
+  refLoadRetryAt = Date.now() + REF_RETRY_MS;
+  updateRefFormLock();
+}
+
+/**
+ * Sunucudaki puan gelmeden forma dokunulursa sayaç 0'dan artar ve gerçek değerin üzerine yazar;
+ * bu yüzden yükleme sürerken form dokunmaya kapatılır.
+ */
+function updateRefFormLock() {
+  const panel = document.getElementById("scoring_panel");
+  if (panel) panel.classList.toggle("ref-form-loading", !refFormLoaded || refSyncing);
+}
+
+/**
+ * Tek denemelik istek. Ortak yardımcının (apiPost) kendi yeniden denemesi kullanılmaz: aynı eski
+ * içeriği yollar ve araya giren düzeltmeyi ezer. Yanıt gelmezse istek kesilir, sıra tıkanmaz.
+ */
+function refRequest(url, body) {
+  const options = body
+    ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
+    : { method: "GET" };
+  if (typeof AbortSignal !== "undefined" && AbortSignal.timeout) {
+    options.signal = AbortSignal.timeout(REF_REQUEST_TIMEOUT_MS);
+  }
+  return apiCall(url, options, 1);
+}
+
+/** Bağlantı hatasında kısa aralıklarla yeniden dener; her denemede send baştan çalışır. */
+async function withRefRetry(send) {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await send();
+    } catch (err) {
+      if (attempt >= REF_ATTEMPTS || !isRefNetworkError(err)) throw err;
+      await new Promise((resolve) => setTimeout(resolve, REF_ATTEMPT_DELAY_MS));
+    }
+  }
+}
+
+async function fetchRefScores() {
+  if (!currentMatch) throw new Error("Aktif maç bulunamadı");
+  const source = currentMatch.match_source || "schedule";
+  return refRequest(`/api/referee/score/get/${currentMatch.id}?source=${encodeURIComponent(source)}`);
+}
+
+/** Sunucu yanıtından bu tabletin ittifakına ait alan → değer sözlüğü */
+function refScoresOf(data) {
+  const own = (data && data[assignedAlliance]) || {};
+  return own.scoring_data || own;
+}
+
+function isRefNetworkError(err) {
+  const message = (err && err.message) || "";
+  const timedOut = !!err && (err.name === "TimeoutError" || err.name === "AbortError");
+  return navigator.onLine === false || timedOut || err instanceof TypeError || (err && err.status >= 500) || message.startsWith("Server error");
+}
+
+function refErrorText(err, fallback) {
+  if (isRefNetworkError(err)) return "Sunucuya ulaşılamadı. Bağlantı gelince yeniden deneyin.";
+  return err?.response?.error || err?.message || fallback;
+}
+
+function renderRefUnsavedBanner() {
+  const banner = document.getElementById("ref_unsaved_banner");
+  if (!banner) return;
+  const waiting = hasUnsavedRefEdits() && refWaitingSince > 0 && Date.now() - refWaitingSince >= REF_BANNER_AFTER_MS;
+  banner.hidden = !waiting && !refRejectedMessage;
+  if (banner.hidden) return;
+  banner.textContent = refRejectedMessage
+    ? `Son giriş kaydedilemedi: ${refRejectedMessage}`
+    : "Son giriş henüz kaydedilemedi. Bağlantı gelince kendiliğinden kaydedilir. Sayfayı yenilemeyin.";
+}
+
+/** Tabletin istekleri sıraya girer: biri bitmeden sonraki gönderilmez. */
+function enqueueRefRequest(send) {
+  const run = refPostQueue.then(send, send);
+  refPostQueue = run.catch(() => {});
+  return run;
+}
+
+/**
+ * Formdaki güncel değerleri sunucuya yazar. İstekler sıraya girer: yeniden denenen eski bir
+ * istek, sonradan gönderilen yeni değerin üzerine yazamaz.
+ *
+ * @param {boolean} force - Kaydedilmemiş giriş yoksa da gönder (Skorları Kaydet düğmesi)
+ */
+function postRefScore(force = false) {
+  const matchId = currentMatch.id;
+  return enqueueRefRequest(() => sendRefScore(matchId, force));
+}
+
+async function sendRefScore(matchId, force) {
+  // Sırada beklerken önceki istek bu girişi kaydettiyse yeniden gönderilmez: "Maç Girişini Bitir"
+  // isteğinden sonra ulaşan gereksiz kayıt, bitirme işaretini kaldırır.
+  if (!force && !hasUnsavedRefEdits()) return null;
+  if (!refWaitingSince) refWaitingSince = Date.now();
+  try {
+    return await withRefRetry(() => saveRefFormOnce(matchId));
+  } catch (err) {
+    if (!currentMatch || currentMatch.id !== matchId) throw err; // önceki maçın hatası yeni maçı etkilemez
+    if (isRefNetworkError(err)) {
+      refRetryAt = Date.now() + REF_RETRY_MS;
+    } else {
+      // Sunucu girişi reddetti: aynı isteği yinelemek işe yaramaz, hakem nedeni görsün
+      refRetryAt = Infinity;
+      refRejectedMessage = hasUnsavedRefEdits() ? refErrorText(err, "bilinmeyen hata") : "";
+    }
+    throw err;
+  } finally {
+    renderRefUnsavedBanner();
+  }
+}
+
+/** Sunucudaki puanı okur, hakemin kaydedilmemiş alanlarını üzerine koyar ve gönderir. */
+async function saveRefFormOnce(matchId) {
+  const checkMatch = () => {
+    if (!currentMatch || currentMatch.id !== matchId) throw new Error("Maç değişti, giriş kaydedilmedi");
+  };
+  checkMatch();
+  const latest = await fetchRefScores();
+  checkMatch();
+  applyScoringDataToForm(refScoresOf(latest), refDirtyFields);
+
+  const seq = refEditSeq;
+  const statuses = { ...refPendingStatuses };
+  const scoringData = collectScoringDataFromForm();
+  if (Object.keys(statuses).length > 0) {
+    scoringData.team_statuses = { [assignedAlliance]: statuses };
+  }
+  const result = await refRequest("/api/referee/score/update", {
+    match_id: matchId,
+    alliance: assignedAlliance,
+    scoring_data: scoringData,
+    match_source: currentMatch.match_source || "schedule"
+  });
+  if (currentMatch && currentMatch.id === matchId) {
+    Object.keys(statuses).forEach((key) => {
+      if (refPendingStatuses[key] === statuses[key]) delete refPendingStatuses[key];
+    });
+    refDirtyFields.forEach((editSeq, key) => {
+      if (editSeq <= seq) refDirtyFields.delete(key);
+    });
+    refSavedSeq = Math.max(refSavedSeq, seq);
+    refRejectedMessage = "";
+    refWaitingSince = 0;
+    if (!hasUnsavedRefEdits()) _pendingRefScores = null; // kayıttan önce gelmiş eski puan artık uygulanmaz
+  }
+  return result;
+}
+
+// Kaydedilemeyen girişi bağlantı gelene kadar yeniden dener ve hakemi uyarır
+setInterval(() => {
+  if (currentMatch && !refFormLoaded && Date.now() >= refLoadRetryAt) {
+    refLoadRetryAt = Date.now() + REF_RETRY_MS;
+    loadCurrentScores(true);
+  }
+  if (!hasUnsavedRefEdits() || refSyncing) return;
+  renderRefUnsavedBanner();
+  if (!autoSaveTimer && !isAutoSaving && Date.now() >= refRetryAt) autoSaveScore();
+}, 1000);
 
 /**
  * Sunucudan gelen skorları forma uygular; hakem aktif giriş yapıyorsa ezmez,
@@ -200,9 +425,9 @@ if (typeof window !== "undefined") {
 /**
  * Otomatik kaydetme için zamanlayıcı ayarlar (debounce)
  */
-function scheduleAutoSave() {
-  // Yerel düzenleme zaman damgasını işaretle (gelen eko'nun bu girişi ezmesini önler)
-  markRefScoreEdit();
+function scheduleAutoSave(field) {
+  // Yerel düzenlemeyi işaretle (gelen eko'nun bu girişi ezmesini önler)
+  noteRefEdit(field && field.id ? field.id.replace("ref_", "") : null);
   // Önceki timer'ı iptal et
   if (autoSaveTimer) {
     clearTimeout(autoSaveTimer);
@@ -210,6 +435,7 @@ function scheduleAutoSave() {
 
   // Yeni timer başlat
   autoSaveTimer = setTimeout(() => {
+    autoSaveTimer = null;
     autoSaveScore();
   }, AUTO_SAVE_DELAY);
 }
@@ -233,17 +459,9 @@ async function autoSaveScore() {
   if (!currentMatch || !currentMatch.id) return;
   if (!assignedAlliance) return;
   
-  const scoringData = collectScoringDataFromForm();
-  if (!scoringData || Object.keys(scoringData).length === 0) return;
-  
   isAutoSaving = true;
   try {
-    const result = await apiPost("/api/referee/score/update", {
-      match_id: currentMatch.id,
-      alliance: assignedAlliance,
-      scoring_data: scoringData,
-      match_source: currentMatch.match_source || "schedule"
-    });
+    const result = await postRefScore();
     
     // Otomatik kaydetmede toast gösterme (kullanıcıyı rahatsız etmemek için)
     // Sadece console'da log
@@ -270,7 +488,7 @@ async function autoSaveScore() {
     }
   } catch (err) {
     console.error("Auto save score error:", err);
-    // Hata durumunda sessizce devam et (kullanıcı manuel kaydetmeyi deneyebilir)
+    // Giriş kaydedilmemiş sayılır: uyarı şeridi görünür, zamanlayıcı yeniden dener
   } finally {
     isAutoSaving = false;
   }
@@ -294,28 +512,20 @@ async function saveScore() {
     return;
   }
   
+  // Değişiklik yokken basılan Kaydet, bitirilmiş girişi ve Baş Hakem onayını geri açmasın
+  if (!hasUnsavedRefEdits() && refereeMeta?.[assignedAlliance]?.submitted) {
+    if (typeof showToast === "function") showToast("Skorlar kayıtlı, maç girişi tamamlandı", "success");
+    return;
+  }
+  
   // Otomatik kaydetme timer'ını iptal et (manuel kaydetme öncelikli)
   if (autoSaveTimer) {
     clearTimeout(autoSaveTimer);
     autoSaveTimer = null;
   }
   
-  const scoringData = collectScoringDataFromForm();
-  
-  if (!scoringData || Object.keys(scoringData).length === 0) {
-    if (typeof showToast === "function") {
-      showToast("Kaydedilecek skor verisi bulunamadı", "warning");
-    }
-    return;
-  }
-  
   try {
-    const result = await apiPost("/api/referee/score/update", {
-      match_id: currentMatch.id,
-      alliance: assignedAlliance,
-      scoring_data: scoringData,
-      match_source: currentMatch.match_source || "schedule"
-    });
+    const result = await postRefScore(true);
     
     showRefereeLiveSummary(result && result.calculated);
     if (result && result.calculated_score !== undefined) {
@@ -348,7 +558,7 @@ async function saveScore() {
     await loadCurrentScores(false); // applyScores=false: Sadece referee meta güncellenir, skorlar uygulanmaz
   } catch (err) {
     console.error("Save score error:", err);
-    const errorMsg = err?.response?.error || err?.message || "Skor kaydedilirken hata oluştu";
+    const errorMsg = refErrorText(err, "Skor kaydedilirken hata oluştu");
     if (typeof showToast === "function") {
       showToast(errorMsg, "error");
     }
@@ -362,16 +572,47 @@ async function saveScore() {
  * Ancak kullanıcı input yapıyorsa uyarı verir.
  */
 async function syncScore() {
-  if (isUserEditing) {
+  if (!currentMatch || !currentMatch.id || !assignedAlliance) {
+    if (typeof showToast === "function") showToast("Aktif maç bulunamadı", "error");
+    return;
+  }
+  if (hasUnsavedRefEdits()) {
+    const ok = window.confirm("Kaydedilmemiş girişiniz var. Sunucudaki puanlar yüklenirse bu giriş silinir. Devam edilsin mi?");
+    if (!ok) return;
+  } else if (isUserEditing) {
     if (typeof showToast === "function") {
       showToast("Input yaparken senkronizasyon yapılamaz. Lütfen önce kaydedin veya bekleyin.", "warning");
     }
     return;
   }
   
-  // Kullanıcı açıkça senkronize etmek istiyor, skorları uygula
-  await loadCurrentScores(true); // applyScores=true: Skorları uygula
-  if (typeof showToast === "function") {
-    showToast("Skorlar senkronize edildi", "success");
+  const matchId = currentMatch.id;
+  if (autoSaveTimer) {
+    clearTimeout(autoSaveTimer);
+    autoSaveTimer = null;
+  }
+  refSyncing = true;
+  updateRefFormLock();
+  try {
+    const data = await enqueueRefRequest(() => withRefRetry(fetchRefScores));
+    if (!currentMatch || currentMatch.id !== matchId) return;
+    // Giriş ancak sunucudaki puan elimize ulaştıktan sonra bırakılır
+    discardUnsavedRefEdits();
+    isUserEditing = false;
+    refFormLoaded = true;
+    clearRefereeScoringForm();
+    applyScoringDataToForm(refScoresOf(data));
+    loadRefereeRobotStatuses({ team_statuses: data.team_statuses || {} });
+    refereeMeta = data.referee_meta || {};
+    if (typeof updateSubmitStatus === "function") updateSubmitStatus();
+    if (typeof showToast === "function") showToast("Skorlar senkronize edildi", "success");
+  } catch (err) {
+    console.error("Sync score error:", err);
+    if (typeof showToast === "function") {
+      showToast(`Skorlar yüklenemedi, girişiniz duruyor. ${refErrorText(err, "")}`.trim(), "error");
+    }
+  } finally {
+    refSyncing = false;
+    updateRefFormLock();
   }
 }

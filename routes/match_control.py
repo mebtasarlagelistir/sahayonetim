@@ -276,9 +276,16 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
             labels = game.playoff_award_names()
             # Tören sırası: Ödül Atama ekranı sırayı etkinliğin ödül listesindeki yerden verir;
             # otomatik yazılan ödül de aynı yeri alır (eskiden 0 alıp törenin başına geçiyordu).
-            event_awards = [a.get("name") for a in ((datastore.get_event() or {}).get("awards") or [])
-                            if isinstance(a, dict)]
-            template_names = [t.get("name") for t in (game.award_templates() or [])]
+            event_award_list = [a for a in ((datastore.get_event() or {}).get("awards") or [])
+                                if isinstance(a, dict)]
+            templates = game.award_templates() or []
+            event_awards = [a.get("name") for a in event_award_list]
+            template_names = [t.get("name") for t in templates]
+            # Açıklama törende seyirci ekranında okunur: ödülün kendi açıklaması yazılır
+            descriptions = {}
+            for award in [*templates, *event_award_list]:
+                if award.get("description"):
+                    descriptions[award.get("name")] = award["description"]
 
             def _order_of(name: str) -> int:
                 if name in event_awards:
@@ -302,7 +309,7 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
                     winner_team_number=str(team_num),
                     winner_team_name=team_names.get(str(team_num), ""),
                     award_category="Robot Performansı",
-                    award_description="Playoff sonucuna göre otomatik atandı (Ödül Atama'dan düzenlenebilir).",
+                    award_description=descriptions.get(award_name, ""),
                     presentation_order=_order_of(award_name),
                     event_id=event_id,
                 )
@@ -770,6 +777,11 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
             if not match:
                 logger.warning(f"Maç başlatma hatası: Maç bulunamadı (match_id: {match_id}, kullanıcı: {session.get('user', 'unknown')})")
                 return jsonify({"error": "Maç bulunamadı"}), 404
+            if match.get("status") == "completed":
+                # Başlatma puanı sıfırlar; resmi sonuç yanlışlıkla silinmesin
+                return jsonify({
+                    "error": "Bu maç tamamlanmış. Yeniden oynamak için önce Maçı Sıfırla düğmesine basın."
+                }), 409
             
             # Tüm robotlar için hazırlık durumu zorunlu: Hazır, DQ, RY veya Bypass
             ALLOWED_START_STATUSES = {"ready", "dq", "ry", "bypass"}
@@ -806,6 +818,17 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
                                  "Baş Hakem kararıyla başlatmak için gerekçe girin.",
                         "inspection_blocked": blocked,
                     }), 400
+
+            # Durdurulup yeniden başlatılan maçta önceki oynanıştan kalan puan, hakem girişi ve
+            # Baş Hakem onayı geçersizdir. Canlı kayıt aşağıda sıfırlanır; veritabanında kalırsa
+            # sunucu yeniden başladığında eski puanlar geri yüklenir.
+            stale_keys = ("red", "blue", "calculated_scores", "ranking_points", "referee_meta")
+            stored = match.get("scoring_data") if isinstance(match.get("scoring_data"), dict) else {}
+            if any(k in stored for k in stale_keys) or match.get("red_score") or match.get("blue_score"):
+                clean = {k: v for k, v in stored.items() if k not in stale_keys}
+                update = datastore.update_practice_match if match_source == "practice" else datastore.update_match
+                update(match_id=match_id, scoring_data=clean, red_score=0, blue_score=0)
+                match.update(scoring_data=clean, red_score=0, blue_score=0)
 
             # Robot durumlarını kaydet (eğer gönderildiyse)
             # ÖNEMLİ: Robot durumları maç başlatıldığında kaydedilmeli
@@ -870,6 +893,10 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
             realtime_manager = get_realtime_manager()
             realtime_manager.cleanup_match(match_key)
             realtime_manager.register_match(match_key)
+            # DQ/RY/Bypass durumları puan değildir, sıfırlanmaz. Canlı kayda aktarılmazsa Maç Kontrol
+            # yenilendiğinde bütün robotlar "Hazır" görünür ve SP yanlış yazılır.
+            if isinstance(team_statuses, dict):
+                realtime_manager.update_team_statuses_only(match_key, team_statuses)
             
             logger.info(f"Maç başlatıldı: Maç {match.get('match_number', '?')} (match_id: {match_id}, kullanıcı: {session.get('user', 'unknown')})")
             
@@ -975,6 +1002,23 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
             logger.error(f"Maç başlatma hatası: {str(e)} (match_id: {data.get('match_id')}, kullanıcı: {session.get('user', 'unknown')})", exc_info=True)
             return jsonify({"error": "Maç başlatılırken bir hata oluştu"}), 500
     
+    def _persist_team_statuses(event_id, match_id, match_source, team_statuses) -> None:
+        """Oynanan maçta değişen robot durumlarını veritabanına da yazar (sunucu yeniden başlarsa kaybolmasın)."""
+        practice = match_source == "practice"
+        list_matches = datastore.get_practice_matches if practice else datastore.get_match_schedule
+        match = next((m for m in list_matches(event_id=event_id, status="in_progress")
+                      if str(m["id"]) == str(match_id)), None)
+        if match is None:
+            return
+        scoring_data = match.get("scoring_data") if isinstance(match.get("scoring_data"), dict) else {}
+        stored = scoring_data.get("team_statuses") if isinstance(scoring_data.get("team_statuses"), dict) else {}
+        for alliance, statuses in team_statuses.items():
+            if isinstance(statuses, dict):
+                stored[alliance] = dict(statuses)
+        scoring_data["team_statuses"] = stored
+        update = datastore.update_practice_match if practice else datastore.update_match
+        update(match_id=match["id"], scoring_data=scoring_data)
+
     @bp.route("/api/match-control/team-status", methods=["POST"])
     @require_login
     @require_event_manager
@@ -998,6 +1042,7 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
             match_key = _build_match_key(event_id, match_id, match_source)
             realtime_manager = get_realtime_manager()
             realtime_manager.update_team_statuses_only(match_key, team_statuses)
+            _persist_team_statuses(event_id, match_id, match_source, team_statuses)
             if socketio:
                 room = _get_match_room(event_id, match_id, match_source)
                 current_scores = realtime_manager.get_current_scores(match_key)
@@ -1311,6 +1356,9 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
             match = next((m for m in matches if m["id"] == match_id), None)
             if not match:
                 return jsonify({"error": "Maç bulunamadı"}), 404
+            if match.get("status") == "in_progress":
+                # Oynanan maçın canlı puanı önizleme isteğiyle silinmez
+                return jsonify({"ok": True})
 
             # Önceki maç skorlarını temizle (yeni maç için temiz başlangıç)
             match_key = _build_match_key(event_id, match_id, match_source)
@@ -1327,8 +1375,10 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
                 match_data=match
             )
             
-            # Hakem ekranlarına WebSocket ile yeni maç bilgisini gönder
-            if socketio:
+            # Hakem ekranlarına WebSocket ile yeni maç bilgisini gönder. Başka bir maç oynanırken
+            # gönderilmez: tabletler oynanan maçtan çıkar ve hakem o sırada puan giremezdi.
+            live_match = match_state_manager.get_active_match(event_id)
+            if socketio and not (live_match and live_match.get("status") == "in_progress"):
                 room = _get_match_room(event_id, match_id, match_source)
                 
                 # Tüm hakem ekranlarına match_preview event'i gönder

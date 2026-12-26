@@ -28,6 +28,22 @@ from src.core.games import LEGACY_GAME_ID, get_game
 logger = logging.getLogger(__name__)
 
 
+def merge_robot_statuses(current: Optional[Dict], incoming: Optional[Dict]) -> Dict:
+    """
+    Bir ittifakın robot durumlarını robot bazında birleştirir.
+
+    Tablet yalnız basılan robotun durumunu gönderir; diğer robotun durumu korunur.
+    None değeri o robotun durumunu siler.
+    """
+    merged = dict(current) if isinstance(current, dict) else {}
+    for robot, status in (incoming.items() if isinstance(incoming, dict) else ()):
+        if status:
+            merged[robot] = status
+        else:
+            merged.pop(robot, None)
+    return merged
+
+
 class RealtimeScoreManager:
     """
     Gerçek zamanlı puanlama yöneticisi.
@@ -118,6 +134,30 @@ class RealtimeScoreManager:
             }
             self._connected_clients[match_key] = set()
     
+    def restore_match(self, match_key: str, scoring_data: Optional[Dict]) -> bool:
+        """
+        Sunucu yeniden başladığında oynanan maçın kayıtlı puanlarını canlı kayda geri yükler.
+
+        Canlı kayıt bellekte tutulur; geri yüklenmezse ekranlar 0 gösterir ve maç bu hâlde
+        tamamlanırsa veritabanındaki puanların üzerine sıfır yazılır.
+
+        Returns:
+            bool: Geri yükleme yapıldıysa True (maç zaten canlıysa dokunulmaz)
+        """
+        if match_key in self._active_scores or not isinstance(scoring_data, dict):
+            return False
+        self.register_match(match_key)
+        entry = self._active_scores[match_key]
+        for alliance in ("red", "blue"):
+            if isinstance(scoring_data.get(alliance), dict):
+                entry[alliance] = self.get_game(match_key).sanitize(scoring_data[alliance])
+        if isinstance(scoring_data.get("team_statuses"), dict):
+            self.update_team_statuses_only(match_key, scoring_data["team_statuses"])
+        if isinstance(scoring_data.get("referee_meta"), dict):
+            self.update_referee_meta(match_key, scoring_data["referee_meta"])
+        self._calculate_and_store_scores(match_key)
+        return True
+
     def initialize_match(self, match_key: str) -> None:
         """
         Bir maç için skorları sıfırlar (yeni maç yüklendiğinde).
@@ -172,8 +212,9 @@ class RealtimeScoreManager:
         if "team_statuses" in scoring_data and isinstance(scoring_data["team_statuses"], dict):
             if "team_statuses" not in self._active_scores[match_key]:
                 self._active_scores[match_key]["team_statuses"] = {}
-            # Mevcut team_statuses'i koru, sadece güncellenen ittifakı güncelle
-            self._active_scores[match_key]["team_statuses"][alliance] = scoring_data["team_statuses"].get(alliance, {})
+            # Mevcut team_statuses'i koru, sadece bildirilen robotun durumunu değiştir
+            stored = self._active_scores[match_key]["team_statuses"]
+            stored[alliance] = merge_robot_statuses(stored.get(alliance), scoring_data["team_statuses"].get(alliance))
         
         # Skorları hesapla ve sakla (tek bir yerde - modüler yapı)
         self._calculate_and_store_scores(match_key)

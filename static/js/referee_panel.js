@@ -138,6 +138,7 @@ async function initializeRefereePanel() {
           // Sadece maç değiştiğinde tam yükleme (loadMatchForReferee API çağırır; her notify'da çağırmak seçimleri siliyordu)
           const matchChanged = state.match.id !== lastRefereeMatchId;
           if (matchChanged) {
+            leaveRefMatch();
             lastRefereeMatchId = state.match.id;
             lastAppliedTeamStatusesKey = "";
             if (typeof clearRefereeScoringForm === "function") {
@@ -157,7 +158,7 @@ async function initializeRefereePanel() {
             // Aynı maç: WebSocket'ten gelen skorları uygula (formu silmeden).
             // Timer ve referee_meta aşağıdaki "her zaman güncelle" bloğunda işlenir
             // (burada tekrar çağırmaya gerek yok).
-            if (!isUserEditing && state.scores) {
+            if (!isUserEditing && !hasUnsavedRefEdits() && state.scores) {
               if (assignedAlliance === "red" && state.scores.red && typeof applyScoringDataToForm === "function") {
                 applyScoringDataToForm(state.scores.red);
               } else if (assignedAlliance === "blue" && state.scores.blue && typeof applyScoringDataToForm === "function") {
@@ -180,7 +181,8 @@ async function initializeRefereePanel() {
           // Sunucunun hesapladığı ittifak özeti ve uyarılar (rakibin cezası, baş hakem düzeltmesi dâhil)
           if (typeof showRefereeLiveSummary === "function" && assignedAlliance) {
             const calcAll = (state.match.scoring_data || {}).calculated_scores || {};
-            showRefereeLiveSummary(calcAll[assignedAlliance]);
+            // Hesap yoksa (maç yeni başladı) önceki özet ekranda kalmasın
+            showRefereeLiveSummary(calcAll[assignedAlliance] || {});
           }
           if (state.scores && state.scores.referee_meta && typeof updateSubmitStatus === "function") {
             refereeMeta = state.scores.referee_meta;
@@ -205,6 +207,9 @@ async function initializeRefereePanel() {
         } else {
           // Aktif maç yok
           console.log("initializeRefereePanel: Match Core'dan maç gelmedi, UI temizleniyor...");
+          // Aynı maç yeniden başlatılırsa form temizlenip baştan yüklensin
+          leaveRefMatch();
+          lastRefereeMatchId = null;
           currentMatch = null;
           if (typeof clearRefereeUI === "function") {
             clearRefereeUI("Aktif maç bulunmuyor. Maç kontrol sayfasından bir maç başlatın.");
@@ -238,7 +243,13 @@ async function initializeRefereePanel() {
     setupRefereeEventListeners();
     
     // Sayfa kapanırken cleanup yap
-    window.addEventListener("beforeunload", () => {
+    window.addEventListener("beforeunload", (event) => {
+      // Kaydedilmemiş giriş varken sayfa yenilenirse tarayıcı önce sorsun
+      if (hasUnsavedRefEdits()) {
+        event.preventDefault();
+        event.returnValue = "";
+        return;
+      }
       if (matchCoreUnsubscribe) {
         matchCoreUnsubscribe();
       }
@@ -459,7 +470,7 @@ function setupRefereeEventListeners() {
         field.dispatchEvent(new Event("change", { bubbles: true }));
         // Otomatik kaydetme için debounce
         if (typeof scheduleAutoSave === "function") {
-          scheduleAutoSave();
+          scheduleAutoSave(field);
         }
       }
     }
@@ -472,7 +483,7 @@ function setupRefereeEventListeners() {
       }
       // Otomatik kaydetme için debounce
       if (typeof scheduleAutoSave === "function") {
-        scheduleAutoSave();
+        scheduleAutoSave(e.target);
       }
     }
   });
@@ -483,7 +494,7 @@ function setupRefereeEventListeners() {
       }
       // Otomatik kaydetme için debounce
       if (typeof scheduleAutoSave === "function") {
-        scheduleAutoSave();
+        scheduleAutoSave(e.target);
       }
     }
   });
@@ -507,12 +518,23 @@ async function submitRefereeEntry() {
     return;
   }
   
+  const submitBody = {
+    match_id: currentMatch.id,
+    alliance: assignedAlliance,
+    match_source: currentMatch.match_source || "schedule"
+  };
   try {
-    await apiPost("/api/referee/submit", {
-      match_id: currentMatch.id,
-      alliance: assignedAlliance,
-      match_source: currentMatch.match_source || "schedule"
-    });
+    // Son giriş sunucuya ulaşmadan maç girişi bitirilmez
+    while (hasUnsavedRefEdits()) {
+      if (autoSaveTimer) {
+        clearTimeout(autoSaveTimer);
+        autoSaveTimer = null;
+      }
+      await postRefScore();
+    }
+    if (!currentMatch || currentMatch.id !== submitBody.match_id) throw new Error("Maç değişti.");
+    // Kayıtlarla aynı sırada gider: daha önce sıraya girmiş bir kayıt bitirme işaretini kaldıramaz
+    await enqueueRefRequest(() => withRefRetry(() => refRequest("/api/referee/submit", submitBody)));
     if (typeof showToast === "function") {
       showToast("Maç girişi tamamlandı", "success");
     }
@@ -522,7 +544,7 @@ async function submitRefereeEntry() {
     }
   } catch (err) {
     console.error("Submit referee entry error:", err);
-    const message = err?.response?.error || err?.message || "Maç girişi tamamlanamadı";
+    const message = `Maç girişi bitirilmedi. ${refErrorText(err, "")}`.trim();
     if (typeof showToast === "function") {
       showToast(message, "error");
     }

@@ -33,6 +33,13 @@ function renderRefereeRobotStatus() {
   // Robot durum bölümünü göster
   robotStatusEl.style.display = "block";
   
+  // Geri Dönüştür'de kart puan formundaki alanlardan girilir; buradaki düğmeler SP'yi değiştirmediği
+  // için gösterilmez (kırmızı kartlı takım SP almaya devam ediyordu).
+  const schemaForm = !!(window.GameForm && window.GameForm.active);
+  const cardButtons = (robotIndex, team) => (schemaForm ? "" : `
+          <button class="referee-robot-status-btn" data-status="yellow" data-robot="${robotIndex}" data-team="${team}" title="Sarı Kart">🟡</button>
+          <button class="referee-robot-status-btn" data-status="red" data-robot="${robotIndex}" data-team="${team}" title="Kırmızı Kart">🔴</button>`);
+
   // Robot durum butonlarını oluştur
   robotStatusGrid.innerHTML = teams.map((team, index) => {
     const robotIndex = index + 1;
@@ -44,8 +51,7 @@ function renderRefereeRobotStatus() {
         </div>
         <div class="referee-robot-status-buttons">
           <button class="referee-robot-status-btn" data-status="ready" data-robot="${robotIndex}" data-team="${team}" title="Hazır">✓</button>
-          <button class="referee-robot-status-btn" data-status="yellow" data-robot="${robotIndex}" data-team="${team}" title="Sarı Kart">🟡</button>
-          <button class="referee-robot-status-btn" data-status="red" data-robot="${robotIndex}" data-team="${team}" title="Kırmızı Kart">🔴</button>
+          ${cardButtons(robotIndex, team)}
           <button class="referee-robot-status-btn" data-status="dq" data-robot="${robotIndex}" data-team="${team}" title="Diskalifiye">DQ</button>
           <button class="referee-robot-status-btn" data-status="ry" data-robot="${robotIndex}" data-team="${team}" title="Robot Yok">RY</button>
           <button class="referee-robot-status-btn" data-status="bypass" data-robot="${robotIndex}" data-team="${team}" title="Bypass">⏭️</button>
@@ -97,53 +103,14 @@ function toggleRefereeRobotStatus(robotIndex, status, button) {
 
 /**
  * Robot durumunu backend'e kaydeder
- * 
- * ÖNEMLİ: Robot durumları team_statuses formatında saklanır (match control ile tutarlılık için)
- * Format: team_statuses: { red: { r1: "ready", r2: "yellow" }, blue: {...} }
+ *
+ * Yalnız basılan robotun durumu gönderilir, sunucu diğer robotun durumunu korur.
+ * Bağlantı yoksa durum, puan girişiyle birlikte kendiliğinden yeniden denenir.
  */
 async function updateRobotStatus(robotIndex, status) {
   if (!currentMatch || !currentMatch.id || !assignedAlliance) return;
-  
-  try {
-    // Mevcut scoring_data'yı al
-    const scoringData = collectScoringDataFromForm();
-    
-    // team_statuses formatını kullan (match control ile tutarlılık)
-    if (!scoringData.team_statuses) {
-      scoringData.team_statuses = {};
-    }
-    if (!scoringData.team_statuses[assignedAlliance]) {
-      scoringData.team_statuses[assignedAlliance] = {};
-    }
-    
-    // Robot durumunu ekle/güncelle (r1, r2 formatında)
-    const robotKey = `r${robotIndex}`;
-    if (status) {
-      scoringData.team_statuses[assignedAlliance][robotKey] = status;
-    } else {
-      // Durum temizleniyorsa, key'i kaldır
-      delete scoringData.team_statuses[assignedAlliance][robotKey];
-      // Eğer ittifakın hiç durumu kalmadıysa, ittifak objesini de kaldır
-      if (Object.keys(scoringData.team_statuses[assignedAlliance]).length === 0) {
-        delete scoringData.team_statuses[assignedAlliance];
-      }
-    }
-    
-    // Backend'e kaydet
-    await apiPost("/api/referee/score/update", {
-      match_id: currentMatch.id,
-      alliance: assignedAlliance,
-      scoring_data: scoringData,
-      match_source: currentMatch.match_source || "schedule"
-    });
-    
-    console.log(`Robot ${robotIndex} durumu kaydedildi (${assignedAlliance}): ${status || "temizlendi"}`);
-  } catch (err) {
-    console.error("Robot durumu kaydedilirken hata:", err);
-    if (typeof showToast === "function") {
-      showToast("Robot durumu kaydedilirken hata oluştu", "error");
-    }
-  }
+  queueRefRobotStatus(`r${robotIndex}`, status || null);
+  await autoSaveScore();
 }
 
 /**
@@ -152,17 +119,10 @@ async function updateRobotStatus(robotIndex, status) {
  * ÖNEMLİ: Robot durumları team_statuses formatından okunur (match control ile tutarlılık)
  * Format: team_statuses: { red: { r1: "ready", r2: "yellow" }, blue: {...} }
  * 
- * NOT: Bu fonksiyon scoring_data'dan robot durumlarını okur ve butonlara uygular.
- * scoring_data parametresi olarak verilmelidir (loadCurrentScores'dan gelir).
+ * NOT: Parametre maçın ortak durum kaydını taşımalıdır ({ team_statuses }), ittifakın puan verisini değil.
  */
 function loadRefereeRobotStatuses(scoringData = null) {
-  if (!currentMatch || !assignedAlliance) return;
-  
-  // Eğer scoringData verilmemişse, formdan topla (ama bu genelde backend'den gelir)
-  if (!scoringData) {
-    // Backend'den yüklenen veriyi kullanmak için bu fonksiyon applyScoringDataToForm'dan çağrılmalı
-    return;
-  }
+  if (!currentMatch || !assignedAlliance || !scoringData) return;
   
   // team_statuses formatından robot durumlarını oku
   const teamStatuses = scoringData.team_statuses || {};

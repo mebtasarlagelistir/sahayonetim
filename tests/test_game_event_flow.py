@@ -17,6 +17,8 @@ import re
 import tempfile
 from pathlib import Path
 
+import pytest
+
 GD = "geri_donustur_2026"
 IS = "istanbul_su_2025"
 
@@ -459,3 +461,229 @@ def test_complete_requires_head_referee_approval():
     m2 = _match(ds, ev["id"], mid2)
     assert m2["status"] == "completed"
     assert "approval_override" not in m2["scoring_data"]["referee_meta"]["head"]
+
+
+# ------------------------------------------------------------------ robot durumları ve yeniden başlatma
+def _start(client, match_id, statuses):
+    r = client.post("/api/match-control/start", json={
+        "match_id": match_id, "match_source": "schedule", "team_statuses": statuses,
+    })
+    assert r.status_code == 200, r.get_data(as_text=True)
+
+
+def _tablet(client, match_id, alliance, data):
+    r = client.post("/api/referee/score/update", json={
+        "match_id": match_id, "alliance": alliance, "scoring_data": data, "match_source": "schedule",
+    })
+    assert r.status_code == 200, r.get_data(as_text=True)
+
+
+def _live(client, match_id):
+    match = client.get("/api/match-control/active").get_json()["match"]
+    assert match["id"] == match_id
+    return match["scoring_data"]
+
+
+@pytest.fixture()
+def fresh_match_state(monkeypatch):
+    """Maç durumu yöneticisi süreç boyunca tektir; test kendi veritabanıyla yenisini kullansın."""
+    from src.core import match_state
+    monkeypatch.setattr(match_state, "_match_state_manager", None)
+
+
+def test_robot_statuses_survive_start_and_tablet_press(fresh_match_state):
+    app, ds = _build_app_on_temp_db()
+    client = _client(app)
+    ev = _new_event(client, "GD Durum", GD)
+    _teams(ds, 4)
+    mid = _qual(ds, ev["id"], 1, ["100", "101"], ["102", "103"])
+    statuses = {"red": {"r1": "ready", "r2": "dq"}, "blue": {"r1": "bypass", "r2": "ry"}}
+
+    # Başlangıçta işaretlenen durumlar canlı kayıtta kalır (Maç Kontrol yenilenince "Hazır"a dönmez)
+    _start(client, mid, statuses)
+    assert _live(client, mid)["team_statuses"] == statuses
+
+    # Tablette bir robotun durumuna basmak diğer robotun durumunu silmez; boş değer durumu kaldırır
+    _tablet(client, mid, "red", {"auto_gdt": 1, "team_statuses": {"red": {"r1": "bypass"}}})
+    expected = {"red": {"r1": "bypass", "r2": "dq"}, "blue": statuses["blue"]}
+    assert _live(client, mid)["team_statuses"] == expected
+    assert _match(ds, ev["id"], mid)["scoring_data"]["team_statuses"] == expected
+    _tablet(client, mid, "red", {"auto_gdt": 1, "team_statuses": {"red": {"r1": None}}})
+    assert _live(client, mid)["team_statuses"]["red"] == {"r2": "dq"}
+
+    # Maç Kontrol'de yapılan değişiklik veritabanına da yazılır
+    r = client.post("/api/match-control/team-status", json={
+        "match_id": mid, "match_source": "schedule", "team_statuses": statuses,
+    })
+    assert r.status_code == 200
+    stored = _match(ds, ev["id"], mid)["scoring_data"]
+    assert stored["team_statuses"] == statuses and stored["red"]["auto_gdt"] == 1
+
+
+def test_live_match_restored_after_server_restart(fresh_match_state):
+    import app_web
+    from src.core.scoring.realtime import get_realtime_manager
+
+    app, ds = _build_app_on_temp_db()
+    client = _client(app)
+    ev = _new_event(client, "GD Yeniden", GD)
+    _teams(ds, 4)
+    mid = _qual(ds, ev["id"], 1, ["100", "101"], ["102", "103"])
+    statuses = {"red": {"r1": "ready", "r2": "dq"}, "blue": {"r1": "ready", "r2": "ready"}}
+    _start(client, mid, statuses)
+    _tablet(client, mid, "red", {"teleop_gdt": 5})
+    _tablet(client, mid, "blue", {"teleop_gdt": 2})
+    for alliance in ("red", "blue"):
+        client.post("/api/referee/submit", json={"match_id": mid, "alliance": alliance, "match_source": "schedule"})
+    before = _live(client, mid)
+
+    # Sunucu yeniden başlar: canlı kayıt boşalır, açılışta veritabanından geri yüklenir
+    get_realtime_manager().cleanup_all_matches(ev["id"])
+    assert get_realtime_manager().get_current_scores(f"{ev['id']}_schedule_{mid}") is None
+    app_web._restore_live_matches(ds)
+    after = _live(client, mid)
+    assert after["red"]["teleop_gdt"] == 5 and after["blue"]["teleop_gdt"] == 2
+    assert after["team_statuses"] == statuses
+    assert after["calculated_scores"]["red"]["total_score"] == before["calculated_scores"]["red"]["total_score"] == 10
+    assert after["referee_meta"]["red"]["submitted"] is True
+
+    # Canlı kayıt varken geri yükleme yeni girişin üzerine yazmaz
+    _tablet(client, mid, "red", {"teleop_gdt": 6})
+    get_realtime_manager()._active_scores[f"{ev['id']}_schedule_{mid}"]["red"]["teleop_gdt"] = 7
+    app_web._restore_live_matches(ds)
+    assert _live(client, mid)["red"]["teleop_gdt"] == 7
+
+
+def test_restarted_match_needs_new_approval(fresh_match_state):
+    app, ds = _build_app_on_temp_db()
+    client = _client(app)
+    ev = _new_event(client, "GD Tekrar", GD)
+    _teams(ds, 4)
+    mid = _qual(ds, ev["id"], 1, ["100", "101"], ["102", "103"])
+    _start(client, mid, READY)
+    _tablet(client, mid, "red", {"teleop_gdt": 5})
+    for alliance in ("red", "blue"):
+        client.post("/api/referee/submit", json={"match_id": mid, "alliance": alliance, "match_source": "schedule"})
+    assert client.post("/api/referee/approve", json={"match_id": mid, "match_source": "schedule"}).status_code == 200
+
+    # Maç durdurulup baştan oynanırsa önceki onay geçmez
+    assert client.post("/api/match-control/stop", json={"match_id": mid, "match_source": "schedule"}).status_code == 200
+    _start(client, mid, READY)
+    check = client.get(f"/api/match-control/approval-check?match_id={mid}&match_source=schedule").get_json()
+    assert check == {"required": True, "approved": False, "red_submitted": False, "blue_submitted": False}
+
+
+def test_restarted_match_forgets_aborted_scores(fresh_match_state):
+    """Durdurulup baştan başlatılan maçta önceki oynanışın puanı sunucu yeniden başlasa da dönmez."""
+    import app_web
+    from src.core.scoring.realtime import get_realtime_manager
+
+    app, ds = _build_app_on_temp_db()
+    client = _client(app)
+    ev = _new_event(client, "GD Yarım", GD)
+    _teams(ds, 4)
+    mid = _qual(ds, ev["id"], 1, ["100", "101"], ["102", "103"])
+    _start(client, mid, READY)
+    _tablet(client, mid, "red", {"teleop_gdt": 20})
+    _tablet(client, mid, "blue", {"teleop_gdt": 12})
+    assert client.post("/api/match-control/stop", json={"match_id": mid, "match_source": "schedule"}).status_code == 200
+
+    _start(client, mid, READY)
+    stored = _match(ds, ev["id"], mid)
+    assert (stored["red_score"], stored["blue_score"]) == (0, 0)
+    assert "red" not in stored["scoring_data"] and "blue" not in stored["scoring_data"]
+    _tablet(client, mid, "red", {"teleop_gdt": 1})
+
+    get_realtime_manager().cleanup_all_matches(ev["id"])
+    app_web._restore_live_matches(ds)
+    live = _live(client, mid)
+    assert live["calculated_scores"]["red"]["total_score"] == 2
+    assert live["calculated_scores"]["blue"]["total_score"] == 0
+
+
+def test_completed_match_rejects_late_tablet_save(fresh_match_state):
+    """Bağlantısı geç gelen tabletin kaydı, tamamlanmış maçın puanını ve onayını değiştirmez."""
+    app, ds = _build_app_on_temp_db()
+    client = _client(app)
+    ev = _new_event(client, "GD Geç Kayıt", GD)
+    _teams(ds, 4)
+    mid = _qual(ds, ev["id"], 1, ["100", "101"], ["102", "103"])
+    _play(client, mid, {"teleop_gdt": 5}, {"teleop_gdt": 2})
+    before = _match(ds, ev["id"], mid)
+    r = client.post("/api/referee/score/update", json={
+        "match_id": mid, "alliance": "blue", "scoring_data": {"teleop_gdt": 30}, "match_source": "schedule",
+    })
+    assert r.status_code == 409 and "tamamlandı" in r.get_json()["error"]
+    after = _match(ds, ev["id"], mid)
+    assert (after["red_score"], after["blue_score"]) == (before["red_score"], before["blue_score"]) == (10, 4)
+    assert after["scoring_data"] == before["scoring_data"]
+
+
+def test_out_of_range_entry_is_clamped_in_database_too(fresh_match_state):
+    app, ds = _build_app_on_temp_db()
+    client = _client(app)
+    ev = _new_event(client, "GD Sınır", GD)
+    _teams(ds, 4)
+    mid = _qual(ds, ev["id"], 1, ["100", "101"], ["102", "103"])
+    _start(client, mid, READY)
+    _tablet(client, mid, "red", {"teleop_gdt": 400})
+    limit = _live(client, mid)["red"]["teleop_gdt"]
+    assert limit < 400
+    assert _match(ds, ev["id"], mid)["scoring_data"]["red"]["teleop_gdt"] == limit
+
+
+@pytest.mark.parametrize("game", [GD, IS])
+def test_playoff_awards_carry_audience_description(game):
+    """Şampiyon ve finalist ödülünün açıklaması törende okunur; görevliye yönelik not taşımaz."""
+    app, ds = _build_app_on_temp_db()
+    client = _client(app)
+    ev = _new_event(client, "Ödül Açıklama", game)
+    _teams(ds, 12)
+    r = client.post("/api/match-schedule/generate-finals", json={
+        "start_date": "2027-01-21", "start_time": "14:00", "format": "double_elimination_6",
+        "alliances": [[str(100 + 2 * i), str(101 + 2 * i)] for i in range(6)], "clear_existing": True,
+    })
+    assert r.status_code == 200, r.get_data(as_text=True)
+    winning = {"teleop_gdt": 5} if game == GD else {"teleop_bent": 5}
+    for n in range(1, 11):  # hep kırmızı kazanır: M10'da şampiyon belli olur
+        final = next(m for m in ds.get_match_schedule(event_id=ev["id"], match_type="final") if _label_of(m) == f"M{n}")
+        _play(client, final["id"], winning, {}, complete_body={"red_score": 10, "blue_score": 0})
+    winners = [w for w in ds.get_award_winners(event_id=ev["id"]) if w["winner_team_number"]]
+    assert len(winners) == 4
+    for award in winners:
+        assert "otomatik" not in award["award_description"].lower() and "Ödül Atama" not in award["award_description"]
+        if game == GD:
+            assert award["award_description"]
+
+
+def test_completed_match_is_not_restarted_without_reset(fresh_match_state):
+    """Tamamlanmış maç doğrudan başlatılırsa resmi sonuç silinirdi; önce Maçı Sıfırla gerekir."""
+    app, ds = _build_app_on_temp_db()
+    client = _client(app)
+    ev = _new_event(client, "GD Tamam", GD)
+    _teams(ds, 4)
+    mid = _qual(ds, ev["id"], 1, ["100", "101"], ["102", "103"])
+    _play(client, mid, {"teleop_gdt": 5}, {"teleop_gdt": 2})
+    body = {"match_id": mid, "match_source": "schedule", "team_statuses": READY}
+    r = client.post("/api/match-control/start", json=body)
+    assert r.status_code == 409 and "Maçı Sıfırla" in r.get_json()["error"]
+    kept = _match(ds, ev["id"], mid)
+    assert (kept["status"], kept["red_score"], kept["blue_score"]) == ("completed", 10, 4)
+
+    assert client.post("/api/match-control/reset-match", json=body).status_code == 200
+    _start(client, mid, READY)
+
+
+def test_preview_does_not_wipe_live_match(fresh_match_state):
+    app, ds = _build_app_on_temp_db()
+    client = _client(app)
+    ev = _new_event(client, "GD Önizleme", GD)
+    _teams(ds, 8)
+    live = _qual(ds, ev["id"], 1, ["100", "101"], ["102", "103"])
+    other = _qual(ds, ev["id"], 2, ["104", "105"], ["106", "107"])
+    _start(client, live, READY)
+    _tablet(client, live, "red", {"teleop_gdt": 3})
+    for mid in (live, other):  # oynanan maç ve sıradaki maç için önizleme isteği
+        r = client.post("/api/match-control/preview", json={"match_id": mid, "match_source": "schedule"})
+        assert r.status_code == 200
+        assert _live(client, live)["red"]["teleop_gdt"] == 3

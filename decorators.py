@@ -172,7 +172,7 @@ def create_decorators(datastore):
         if "bas_hakem" in role_lower:
             return "/head-referee"
         if "hakem" in role_lower:
-            return "/referee-panel"
+            return "/dashboard"  # Kırmızı ya da Mavi ittifak panelini hakem seçer
         if "seremoni" in role_lower:
             return "/award-assignment"
         return "/setup"

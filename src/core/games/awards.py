@@ -49,16 +49,19 @@ def performance_award(name: str, icon: str, description: str, auto: str = "") ->
 
 def alliance_awards(names: Dict[str, List[str]] | None = None,
                     champion_text: str = "", finalist_text: str = "") -> List[Dict[str, Any]]:
-    """Play-off sonucundan kendiliğinden yazılan ittifak ödülleri (takım başına bir satır)."""
+    """
+    Play-off sonucundan kendiliğinden yazılan ittifak ödülleri (takım başına bir satır).
+
+    Açıklama törende seyirci ekranında okunur: görevliye yönelik not eklenmez.
+    """
     names = names or {"champion": PLAYOFF_CHAMPION_AWARDS, "finalist": PLAYOFF_FINALIST_AWARDS}
-    note = "Playoff bitince otomatik atanır; Ödül Atama'dan düzenlenebilir."
     out = []
     for i, name in enumerate(names["champion"], start=1):
         text = champion_text or f"Playoff (çift eleme) büyük finalini kazanan ittifağın {i}. takımına verilir."
-        out.append(performance_award(name, "🥇", f"{text} {note}", auto="playoff_champion"))
+        out.append(performance_award(name, "🥇", text, auto="playoff_champion"))
     for i, name in enumerate(names["finalist"], start=1):
         text = finalist_text or f"Playoff büyük finalinde finalist (ikinci) olan ittifağın {i}. takımına verilir."
-        out.append(performance_award(name, "🥈", f"{text} {note}", auto="playoff_finalist"))
+        out.append(performance_award(name, "🥈", text, auto="playoff_finalist"))
     return out
 
 

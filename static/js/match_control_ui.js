@@ -308,6 +308,12 @@ function renderDetailedAllianceTeams(alliance, teams) {
   
   // Takım durumları
   if (statusContainer && teams && teams.length > 0) {
+    // Geri Dönüştür'de kart hakem tabletindeki alanlardan girilir; buradaki kart düğmeleri
+    // SP'yi değiştirmediği ve maçın başlatılmasını engellediği için gösterilmez.
+    const schemaForm = !!(window.GameForm && window.GameForm.active);
+    const cardButtons = (index) => (schemaForm ? "" : `
+              <button class="team-status-btn" data-status="yellow" data-team="${alliance}-${index + 1}" title="Sarı Kart">🟡</button>
+              <button class="team-status-btn" data-status="red" data-team="${alliance}-${index + 1}" title="Kırmızı Kart">🔴</button>`);
     statusContainer.innerHTML = `
       <div class="team-status-grid">
         ${teams.map((team, index) => `
@@ -318,8 +324,7 @@ function renderDetailedAllianceTeams(alliance, teams) {
             </div>
             <div class="team-status-buttons">
               <button class="team-status-btn" data-status="ready" data-team="${alliance}-${index + 1}" title="Hazır">✓</button>
-              <button class="team-status-btn" data-status="yellow" data-team="${alliance}-${index + 1}" title="Sarı Kart">🟡</button>
-              <button class="team-status-btn" data-status="red" data-team="${alliance}-${index + 1}" title="Kırmızı Kart">🔴</button>
+              ${cardButtons(index)}
               <button class="team-status-btn" data-status="dq" data-team="${alliance}-${index + 1}" title="Diskalifiye">DQ</button>
               <button class="team-status-btn" data-status="ry" data-team="${alliance}-${index + 1}" title="Robot Yok">RY</button>
               <button class="team-status-btn" data-status="bypass" data-team="${alliance}-${index + 1}" title="Bypass">⏭️</button>

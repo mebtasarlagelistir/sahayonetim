@@ -39,7 +39,11 @@ function matchHasRecordedScores(match) {
   if (!hasValue) return false;
   const anyPoint = Number(match.red_score) > 0 || Number(match.blue_score) > 0;
   const sd = match.scoring_data;
-  const hasData = !!sd && typeof sd === "object" && Object.keys(sd).length > 0;
+  // Yalnız robot durumu ya da sıfır değerler kayıtlıysa puan girilmiş sayılmaz
+  const hasData = !!sd && typeof sd === "object" && ["red", "blue"].some((k) => {
+    const own = sd[k];
+    return !!own && typeof own === "object" && Object.entries(own).some(([key, v]) => key !== "team_statuses" && !!v);
+  });
   return anyPoint || hasData;
 }
 

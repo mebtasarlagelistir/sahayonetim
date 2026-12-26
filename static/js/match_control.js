@@ -51,7 +51,12 @@ async function initializeMatchControl() {
   
   // İlk tab'ı göster
   try { 
-    if (typeof switchTab === "function") {
+    // Başka sayfadan "#tab-ceremony" bağlantısıyla gelindiyse o sekme açılır
+    const linkedTab = window.location.hash === "#tab-ceremony"
+      ? document.querySelector('.tab-button[data-tab="ceremony"]') : null;
+    if (linkedTab) {
+      linkedTab.click();
+    } else if (typeof switchTab === "function") {
       switchTab("active-match");
     }
   } catch (err) { 

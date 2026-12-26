@@ -99,7 +99,9 @@ async function apiCall(url, options = {}, maxRetries = window.NETWORK_CONSTANTS?
     } else {
       const error = await response.json().catch(() => ({}));
       console.error(`apiCall: Error response for ${url} (${response.status}):`, error);
-      throw new Error(error.error || `HTTP ${response.status}: ${response.statusText}`);
+      const httpError = new Error(error.error || `HTTP ${response.status}: ${response.statusText}`);
+      httpError.status = response.status;
+      throw httpError;
     }
   } catch (error) {
     console.error(`API call error (${url}):`, error);

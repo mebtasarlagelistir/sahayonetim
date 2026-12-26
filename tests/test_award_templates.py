@@ -59,6 +59,8 @@ def test_legacy_templates_are_unchanged():
     assert [t["name"] for t in templates] == LEGACY_NAMES
     assert [t["type"] for t in templates] == ["Jüri"] * 8 + ["Performans"] * 5
     assert all(t["description"] and t["icon"] for t in templates)
+    # Açıklama törende seyirci ekranında okunur: görevliye yönelik not içermez
+    assert not any("Ödül Atama" in t["description"] for t in templates)
     assert get_game(IS).award_rules["one_jury_award_per_team"] is False
 
 

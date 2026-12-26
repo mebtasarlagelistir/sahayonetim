@@ -142,6 +142,29 @@ def _get_local_ip() -> str:
         return "127.0.0.1"
 
 
+def _restore_live_matches(datastore) -> None:
+    """
+    Sunucu maç sırasında yeniden başladıysa oynanan maçın puanlarını ve onaylarını geri yükler.
+
+    Canlı kayıt bellektedir. Geri yüklenmezse ekranlar 0 gösterir ve maç bu hâlde tamamlanırsa
+    veritabanındaki puanların üzerine sıfır yazılır.
+    """
+    from src.core.scoring.realtime import get_realtime_manager
+    try:
+        event_id = datastore.get_active_event_id()
+        if not event_id:
+            return
+        manager = get_realtime_manager()
+        for source, list_matches in (("schedule", datastore.get_match_schedule),
+                                     ("practice", datastore.get_practice_matches)):
+            for match in list_matches(event_id=event_id, status="in_progress"):
+                if manager.restore_match(f"{event_id}_{source}_{match['id']}", match.get("scoring_data")):
+                    logging.getLogger(__name__).info("Oynanan maçın puanları geri yüklendi: %s %s", source, match["id"])
+    except Exception:
+        # Geri yükleme başarısız olsa da sunucu açılmalı
+        logging.getLogger(__name__).exception("Oynanan maçın puanları geri yüklenemedi")
+
+
 def create_app() -> Flask:
     """
     Flask uygulamasını oluşturur ve yapılandırır.
@@ -246,6 +269,7 @@ def create_app() -> Flask:
     from src.core.match_state import get_match_state_manager
     get_match_state_manager(datastore).set_timings_resolver(
         lambda ev_id: get_game_for_event(datastore, ev_id).state_durations())
+    _restore_live_matches(datastore)
     
     # Flask-SocketIO'yu başlat
     # CORS ayarları: Tüm origin'lere izin ver (aynı ağdaki cihazlar için)
@@ -411,7 +435,8 @@ def create_app() -> Flask:
         Ana sayfa.
         
         Kullanıcının rolüne göre yönlendirme yapar:
-        - Admin ve etkinlik_yoneticisi: dashboard sayfasına
+        - Admin: oyun ve turnuva seçimine
+        - Skor Tutucu: Maç Kontrol; Robot Müfettişi: teftiş kontrol listesi
         - Diğerleri: dashboard sayfasına (okuma/erişim rolüne göre sınırlandırılır)
         """
         username = session.get("user")
@@ -427,6 +452,10 @@ def create_app() -> Flask:
         # roller kendi etkinliklerine bağlıdır; oyunu aktif turnuvadan alırlar.
         if role_lower == "admin":
             return redirect(url_for("select_event_page"))
+
+        # Tek ekranla çalışan roller doğrudan kendi ekranına gider
+        if "skor_tutucu" in role_lower or ("mufettis" in role_lower and "bas_mufettis" not in role_lower):
+            return redirect(home_for_role(role_lower))
 
         # Diğer kullanıcılar dashboard sayfasında rol bazlı içerik görecek
         return redirect(url_for("dashboard"))

@@ -10,9 +10,9 @@ bu sayede puanlama kuralları kolayca güncellenebilir.
 
 from __future__ import annotations
 
-from flask import Blueprint, jsonify, request, render_template, session, current_app
+from flask import Blueprint, jsonify, redirect, request, render_template, session, current_app
 # ScoreCalculator artık realtime_manager içinde kullanılıyor (tek bir yerde hesaplama)
-from src.core.scoring.realtime import get_realtime_manager
+from src.core.scoring.realtime import get_realtime_manager, merge_robot_statuses
 from datetime import datetime
 import logging
 import time
@@ -98,12 +98,12 @@ def register_referee_panel_routes(bp, datastore, require_login, socketio=None, r
     @require_roles("hakem")
     def referee_panel_page():
         """
-        Hakem paneli sayfasını render eder.
+        İttifakı belli olmayan eski adres.
 
-        Bu sayfa hakemlerin tabletlerinden puanlama yapabilmesi için
-        optimize edilmiş bir arayüz sağlar.
+        İttifak seçilmeden açılan panel puanları sessizce kırmızı ittifaka yazıyordu;
+        hakem Kırmızı ya da Mavi panelini ana sayfadan seçer.
         """
-        return render_template("referee_panel.html")
+        return redirect("/dashboard")
 
     @bp.route("/referee/red")
     @require_login
@@ -193,10 +193,17 @@ def register_referee_panel_routes(bp, datastore, require_login, socketio=None, r
             if not match:
                 logger.warning(f"Hakem skor güncelleme hatası: Maç bulunamadı (match_id: {match_id}, kullanıcı: {updated_by})")
                 return jsonify({"error": "Maç bulunamadı"}), 404
+            # Bağlantısı geç gelen tablet, tamamlanmış maçın puanını değiştirmesin: SP yeniden
+            # hesaplanmadığı için puan ile SP birbirini tutmaz. Düzeltme Skor Düzenle'den yapılır.
+            if match.get("status") == "completed":
+                logger.warning(f"Hakem skor güncelleme reddedildi: maç tamamlanmış (match_id: {match_id}, kullanıcı: {updated_by})")
+                return jsonify({"error": "Maç tamamlandı, puan tabletten değiştirilemez. Baş Hakeme bildirin."}), 409
 
             # Gerçek zamanlı yöneticiye kaydet (skor hesaplaması otomatik yapılır)
             match_key = _build_match_key(event_id, match_id, match_source)
             realtime_manager = get_realtime_manager()
+            # Canlı kayıtla veritabanı aynı (sınırlanmış) değerleri taşısın
+            scoring_data = realtime_manager.get_game(match_key).sanitize(scoring_data)
             realtime_manager.update_score(
                 match_key=match_key,
                 alliance=alliance,
@@ -251,8 +258,9 @@ def register_referee_panel_routes(bp, datastore, require_login, socketio=None, r
             if "team_statuses" in scoring_data and isinstance(scoring_data["team_statuses"], dict):
                 if "team_statuses" not in persisted:
                     persisted["team_statuses"] = {}
-                # Mevcut team_statuses'i koru, sadece güncellenen ittifakı güncelle
-                persisted["team_statuses"][alliance] = scoring_data["team_statuses"].get(alliance, {})
+                # Mevcut team_statuses'i koru, sadece bildirilen robotun durumunu değiştir
+                persisted["team_statuses"][alliance] = merge_robot_statuses(
+                    persisted["team_statuses"].get(alliance), scoring_data["team_statuses"].get(alliance))
                 # scoring_data'dan team_statuses'i kaldır (çünkü zaten persisted'e eklendi)
                 # Ama scoring_data[alliance] içinde tutmaya devam ediyoruz (geriye dönük uyumluluk)
 
@@ -388,6 +396,7 @@ def register_referee_panel_routes(bp, datastore, require_login, socketio=None, r
                 "breakdown": blue_result["breakdown"]
             },
             "referee_meta": current_scores.get("referee_meta") or {},
+            "team_statuses": current_scores.get("team_statuses") or {},
             "last_updated": current_scores.get("last_updated"),
             "updated_by": current_scores.get("updated_by")
         })

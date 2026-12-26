@@ -96,6 +96,18 @@ def test_landing_pages(gd_event):
         # Kurulum sayfası yalnız kurulum yetkisi olanlara; diğerleri kendi ana sayfasına döner
         r = _as(app, user).get("/head-referee")
         assert r.status_code == 302 and r.headers["Location"].endswith(path), (user, r.headers.get("Location"))
+    # Girişten sonra: tek ekranla çalışan roller kendi ekranına, diğerleri ana sayfaya gider
+    home = {
+        "tg_skor_tutucu": "/match-control", "tg_mufettis_1": "/inspection-checklist",
+        "tg_hakem_1": "/dashboard", "tg_bas_hakem": "/dashboard", "tg_bas_mufettis": "/dashboard",
+        "tg_saha_yoneticisi_1": "/dashboard", "tg_juri_1": "/dashboard",
+    }
+    for user, path in home.items():
+        r = _as(app, user).get("/")
+        assert r.status_code == 302 and r.headers["Location"].endswith(path), (user, r.headers.get("Location"))
+    # İttifakı belli olmayan panel puanları kırmızıya yazıyordu: hakem ana sayfadan panel seçer
+    r = _as(app, "tg_hakem_1").get("/referee-panel")
+    assert r.status_code == 302 and r.headers["Location"].endswith("/dashboard")
     # Eski Geçti/Kaldı ekranı dijital listeye yönlenir
     r = _as(app, "tg_mufettis_1").get("/inspection-progress")
     assert r.status_code == 302 and r.headers["Location"].endswith("/inspection-checklist")

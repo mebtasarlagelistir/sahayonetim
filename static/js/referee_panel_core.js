@@ -94,11 +94,5 @@ function getMatchTypeLabel(type) {
   return labels[type] || type;
 }
 
-function showToast(message, type = "info") {
-  // Toast mesajı göster (utils.js'den veya kendi implementasyonunuz)
-  if (window.showToast) {
-    window.showToast(message, type);
-  } else {
-    alert(message);
-  }
-}
+// showToast utils.js'dedir. Burada yeniden tanımlanınca kendini çağırıp çöküyor,
+// hakem tabletinde hiçbir bildirim görünmüyordu.
