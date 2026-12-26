@@ -290,6 +290,7 @@ function isRefNetworkError(err) {
 
 function refErrorText(err, fallback) {
   if (isRefNetworkError(err)) return "Sunucuya ulaşılamadı. Bağlantı gelince yeniden deneyin.";
+  if (err?.status === 401) return "Hesabınız seçili turnuvada yok ya da oturum kapandı. Yöneticiye haber verin.";
   return err?.response?.error || err?.message || fallback;
 }
 
@@ -333,6 +334,13 @@ async function sendRefScore(matchId, force) {
     if (!currentMatch || currentMatch.id !== matchId) throw err; // önceki maçın hatası yeni maçı etkilemez
     if (isRefNetworkError(err)) {
       refRetryAt = Date.now() + REF_RETRY_MS;
+      refRejectedMessage = "";
+    } else if (err.status === 401) {
+      // Turnuva değişmiş olabilir: geri alınınca giriş kendiliğinden kaydedilsin
+      refRetryAt = Date.now() + REF_RETRY_MS;
+      refRejectedMessage = hasUnsavedRefEdits()
+        ? `${refErrorText(err)} Düzelince giriş kendiliğinden kaydedilir, sayfayı kapatmayın.`
+        : "";
     } else {
       // Sunucu girişi reddetti: aynı isteği yinelemek işe yaramaz, hakem nedeni görsün
       refRetryAt = Infinity;

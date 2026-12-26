@@ -21,11 +21,31 @@ def create_decorators(datastore):
         dict: Decorator fonksiyonları (require_login, require_admin, require_event_manager)
     """
     
+    def signed_in_role() -> str | None:
+        """
+        Oturumdaki hesabın seçili turnuvadaki rolü; geçerli oturum yoksa None.
+
+        "Giriş yapılmış mı?" sorusunun tek tanımı budur. Hesaplar turnuvaya bağlıdır:
+        başka turnuvaya geçilince ya da hesap silinince çerezdeki ad kalır ama hesabın
+        rolü yoktur. Yalnız çereze bakan bir denetim böyle oturumu geçerli sayar; giriş
+        ve ana sayfa birbirine yönlendirir.
+        """
+        username = session.get("user")
+        if not username:
+            return None
+        return datastore.get_user_role(username) or None
+
+    def _login_required_response():
+        """Geçerli oturum yoksa: API için 401, sayfa için giriş ekranı."""
+        if request.path.startswith("/api/"):
+            return jsonify({"error": "unauthorized"}), 401
+        return redirect(url_for("login"))
+
     def require_login(handler):
         """
         Decorator: Korumalı route'lar için kimlik doğrulama.
         
-        Kullanıcı giriş yapmamışsa:
+        Kullanıcı giriş yapmamışsa ya da hesabı seçili turnuvada yoksa:
         - API endpoint'leri için 401 Unauthorized döner
         - Diğer route'lar için login sayfasına yönlendirir
         
@@ -37,10 +57,8 @@ def create_decorators(datastore):
         """
         @wraps(handler)
         def wrapper(*args, **kwargs):
-            if not session.get("user"):
-                if request.path.startswith("/api/"):
-                    return jsonify({"error": "unauthorized"}), 401
-                return redirect(url_for("login"))
+            if not signed_in_role():
+                return _login_required_response()
             return handler(*args, **kwargs)
 
         return wrapper
@@ -60,14 +78,11 @@ def create_decorators(datastore):
         """
         @wraps(handler)
         def wrapper(*args, **kwargs):
-            username = session.get("user")
-            if not username:
-                if request.path.startswith("/api/"):
-                    return jsonify({"error": "unauthorized"}), 401
-                return redirect(url_for("login"))
+            role = signed_in_role()
+            if not role:
+                return _login_required_response()
             
-            role = datastore.get_user_role(username)
-            if role and role.lower() != "admin":
+            if role.lower() != "admin":
                 if request.path.startswith("/api/"):
                     return jsonify({"error": "forbidden", "message": "Bu işlem için admin yetkisi gereklidir"}), 403
                 return redirect(url_for("setup"))
@@ -76,9 +91,6 @@ def create_decorators(datastore):
         
         return wrapper
     
-    def _role_of(username):
-        return (datastore.get_user_role(username) or "").lower()
-
     def is_event_admin(role_lower: str) -> bool:
         """Admin ya da etkinlik yöneticisi (kurulum ve tüm işlemler)."""
         return role_lower == "admin" or "etkinlik_yoneticisi" in role_lower
@@ -103,21 +115,14 @@ def create_decorators(datastore):
         def gate(handler):
             @wraps(handler)
             def wrapper(*args, **kwargs):
-                username = session.get("user")
-                if not username:
-                    if request.path.startswith("/api/"):
-                        return jsonify({"error": "unauthorized"}), 401
-                    return redirect(url_for("login"))
-                role_lower = _role_of(username)
+                role_lower = (signed_in_role() or "").lower()
                 if not role_lower:
-                    if request.path.startswith("/api/"):
-                        return jsonify({"error": "unauthorized"}), 401
-                    return redirect(url_for("login"))
+                    return _login_required_response()
                 if not (is_event_admin(role_lower) or any(sub in role_lower for sub in extra_substrings)):
                     if request.path.startswith("/api/"):
                         return jsonify({"error": "forbidden", "message": "Bu işlem için yetkiniz yok"}), 403
-                    return redirect(home_for_role(role_lower))
-                blocked = _same_event_or_forbidden(username, role_lower)
+                    return _redirect_home(role_lower)
+                blocked = _same_event_or_forbidden(session["user"], role_lower)
                 if blocked is not None:
                     return blocked
                 return handler(*args, **kwargs)
@@ -177,6 +182,15 @@ def create_decorators(datastore):
             return "/award-assignment"
         return "/setup"
 
+    def _redirect_home(role: str):
+        """
+        Yetkisiz sayfadan rolün ana sayfasına yönlendirir. Rol elle "jüri" ya da "inspector"
+        gibi yazıldıysa ana sayfası da onu geri çevirir; sayfa kendine yönlenmesin diye
+        dashboard açılır.
+        """
+        home = home_for_role(role)
+        return redirect(url_for("dashboard") if home == request.path else home)
+
     def _event_has_checklist() -> bool:
         """Aktif etkinliğin oyunu dijital teftiş listesi kullanıyor mu?"""
         try:
@@ -203,14 +217,10 @@ def create_decorators(datastore):
         def decorator(handler):
             @wraps(handler)
             def wrapper(*args, **kwargs):
-                username = session.get("user")
-                if not username:
-                    if request.path.startswith("/api/"):
-                        return jsonify({"error": "unauthorized"}), 401
-                    return redirect(url_for("login"))
-
-                role = datastore.get_user_role(username)
-                role_lower = (role or "").lower()
+                role = signed_in_role()
+                if not role:
+                    return _login_required_response()
+                role_lower = role.lower()
 
                 # Yalnız admin ve etkinlik yöneticisi her şeye erişir. Saha ve pit
                 # yöneticisi yalnız kendilerine açıkça verilen sayfalara girer.
@@ -220,10 +230,10 @@ def create_decorators(datastore):
                 if not allowed:
                     if request.path.startswith("/api/"):
                         return jsonify({"error": "forbidden", "message": "Bu işlem için yetkiniz yok"}), 403
-                    return redirect(home_for_role(role))
+                    return _redirect_home(role)
 
                 # Aynı-etkinlik kontrolü (admin hariç)
-                blocked = _same_event_or_forbidden(username, role_lower)
+                blocked = _same_event_or_forbidden(session["user"], role_lower)
                 if blocked is not None:
                     return blocked
 
@@ -242,5 +252,6 @@ def create_decorators(datastore):
         "require_screen_operator": require_screen_operator,
         "require_roles": require_roles,
         "home_for_role": home_for_role,
+        "signed_in_role": signed_in_role,
         "is_event_admin": is_event_admin,
     }
