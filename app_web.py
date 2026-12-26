@@ -333,6 +333,7 @@ def create_app() -> Flask:
     require_screen_operator = decorators["require_screen_operator"]
     require_roles = decorators["require_roles"]
     home_for_role = decorators["home_for_role"]
+    signed_in_role = decorators["signed_in_role"]
 
 
     # ============================================================================
@@ -439,15 +440,7 @@ def create_app() -> Flask:
         - Skor Tutucu: Maç Kontrol; Robot Müfettişi: teftiş kontrol listesi
         - Diğerleri: dashboard sayfasına (okuma/erişim rolüne göre sınırlandırılır)
         """
-        username = session.get("user")
-        if not username:
-            return redirect(url_for("login"))
-        
-        role = datastore.get_user_role(username)
-        if not role:
-            return redirect(url_for("login"))
-        
-        role_lower = role.lower()
+        role_lower = (signed_in_role() or "").lower()
         # Admin girişten sonra oyunu ve turnuvayı seçer. Etkinlik yöneticisi ve diğer
         # roller kendi etkinliklerine bağlıdır; oyunu aktif turnuvadan alırlar.
         if role_lower == "admin":
@@ -613,15 +606,30 @@ def create_app() -> Flask:
             logger.warning("Giriş ekranı etkinlik bilgisi okunamadı: %s", exc)
             return {}
 
+    def _login_page_without_account(username: str):
+        """Hesabı seçili turnuvada olmayan kullanıcıya nedenini söyleyen giriş ekranı."""
+        if datastore.get_active_event_id() is None:
+            error = "Seçili turnuva yok. Yönetici hesabıyla giriş yapıp turnuvayı seçin."
+        else:
+            error = (
+                f"“{username}” hesabı bu turnuvada yok. Bu turnuvanın hesabıyla giriş yapın. "
+                "Turnuva yanlış seçildiyse, yönetici doğrusunu seçtikten sonra bu sayfayı yenileyin."
+            )
+        return render_template("login.html", error=error, **_login_context())
+
     @app.get("/login")
     def login():
         """
         Giriş sayfası.
         
-        Kullanıcı zaten giriş yapmışsa ana sayfaya yönlendirir.
+        Kullanıcı zaten giriş yapmışsa ana sayfaya yönlendirir. Oturumdaki hesap seçili
+        turnuvada yoksa (turnuva değişti ya da hesap silindi) nedeniyle birlikte giriş
+        formunu gösterir; oturum silinmez, turnuva geri alınırsa aynen sürer.
         """
-        if session.get("user"):
+        if signed_in_role():
             return redirect(url_for("index"))
+        if session.get("user"):
+            return _login_page_without_account(session["user"])
         return render_template("login.html", **_login_context())
 
     @app.post("/login")
@@ -657,6 +665,9 @@ def create_app() -> Flask:
         username = datastore.authenticate_token(token)
         if not username:
             return redirect(url_for("login"))
+        if not datastore.get_user_role(username):
+            # Kart başka bir turnuvanın hesabına ait: açık oturuma dokunmadan nedenini göster
+            return _login_page_without_account(username)
         session["user"] = username
         return redirect(url_for("index"))
 

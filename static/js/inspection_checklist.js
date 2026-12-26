@@ -50,7 +50,12 @@
       body: body ? JSON.stringify(body) : undefined,
     });
     const data = await res.json().catch(() => ({}));
-    if (res.status === 401) { window.location.href = "/login"; throw new Error("Oturum kapandı"); }
+    if (res.status === 401) {
+      // Yönlendirme, kaydedilemeyen işaretler geri konduktan sonra çalışır; böylece tarayıcı
+      // sayfadan çıkmadan önce sorar ve son işaretler sessizce kaybolmaz.
+      setTimeout(() => { window.location.href = "/login"; }, 0);
+      throw new Error("Hesabınız seçili turnuvada yok ya da oturum kapandı");
+    }
     if (!res.ok) {
       const err = new Error(data.error || data.message || "İşlem yapılamadı (" + res.status + ")");
       err.data = data;

@@ -78,10 +78,15 @@ async function apiCall(url, options = {}, maxRetries = window.NETWORK_CONSTANTS?
       console.warn(`apiCall: 401 Unauthorized for ${url} - Login sayfasına yönlendiriliyor`);
       // Sadece JSON response bekleniyorsa yönlendir (HTML response'lar için değil)
       const contentType = response.headers.get("content-type");
-      if (contentType && contentType.includes("application/json")) {
+      // Hakem tabletinde kaydedilmemiş giriş varsa sayfada kalınır: nedeni uyarı şeridinde yazar,
+      // turnuva düzeltilince giriş kendiliğinden kaydedilir (referee_panel_scoring.js).
+      const keepPage = typeof hasUnsavedRefEdits === "function" && hasUnsavedRefEdits();
+      if (!keepPage && contentType && contentType.includes("application/json")) {
         window.location.href = "/login";
       }
-      throw new Error("Unauthorized");
+      const authError = new Error("Unauthorized");
+      authError.status = 401;
+      throw authError;
     }
     
     // 403 Forbidden - Yetki hatası
