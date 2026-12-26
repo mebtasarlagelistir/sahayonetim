@@ -410,12 +410,16 @@ def test_results_preview_survives_screen_heartbeat():
     """Seyirci ekranı heartbeat'i (5 sn) sonuç önizlemesinin içeriğini düşürmemeli."""
     app, ds = _build_app_on_temp_db()
     client = _client(app)
-    _new_event(client, "GD Ekran", GD)
+    ev = _new_event(client, "GD Ekran", GD)
+    _teams(ds, 4)
+    mid = _qual(ds, ev["id"], 1, ["100", "101"], ["102", "103"])
+    _play(client, mid, {"teleop_gdt": 10}, {"teleop_gdt": 10})
     sid = "screen_test_hb"
     assert client.post("/api/screens/heartbeat", json={"screen_id": sid, "view": "match"}).status_code == 200
     payload = {"type": "results", "match": {"match_number": 1, "match_type": "final"},
                "results": {"red_score": 20, "blue_score": 20, "decided_by_rule": True, "winner_side": "blue"}}
-    r = client.post("/api/screens/preview", json={"view": "match", "mode": "preview", "duration_seconds": 45, "payload": payload})
+    r = client.post("/api/screens/preview", json={
+        "view": "match", "mode": "preview", "duration_seconds": 45, "match_id": mid, "payload": payload})
     assert r.status_code == 200, r.get_data(as_text=True)
     for _ in range(2):
         assert client.post("/api/screens/heartbeat", json={"screen_id": sid, "view": "match"}).status_code == 200
@@ -461,6 +465,252 @@ def test_complete_requires_head_referee_approval():
     m2 = _match(ds, ev["id"], mid2)
     assert m2["status"] == "completed"
     assert "approval_override" not in m2["scoring_data"]["referee_meta"]["head"]
+
+
+def _show_results(client, match_id, red_score, blue_score, **extra):
+    body = {"view": "match", "mode": "preview", "duration_seconds": 45, "match_id": match_id,
+            "match_source": "schedule",
+            "payload": {"type": "results", "match": {"match_number": 1},
+                        "results": {"red_score": red_score, "blue_score": blue_score}}}
+    body.update(extra)
+    return client.post("/api/screens/preview", json=body)
+
+
+def _shown_results(client):
+    payload = client.get("/api/screens/view?screen_id=screen_onay").get_json()["preview_payload"]
+    return payload["results"] if payload else None
+
+
+def _approve(client, match_id):
+    for alliance in ("red", "blue"):
+        r = client.post("/api/referee/submit", json={
+            "match_id": match_id, "alliance": alliance, "match_source": "schedule"})
+        assert r.status_code == 200, r.get_data(as_text=True)
+    r = client.post("/api/referee/approve", json={"match_id": match_id, "match_source": "schedule"})
+    assert r.status_code == 200, r.get_data(as_text=True)
+
+
+@pytest.fixture()
+def clean_screens():
+    """Önizleme kaydı süreç boyunca tektir; önceki testin sonucu bu teste taşınmasın."""
+    from routes import screens
+    empty = {"override_view": None, "override_until": None, "override_payload": None}
+    screens._global_preview.update(empty)
+    screens._screen_registry.clear()
+    yield
+    screens._global_preview.update(empty)
+    screens._screen_registry.clear()
+
+
+def test_results_need_head_referee_approval(fresh_match_state, clean_screens):
+    """Sonuç, Baş Hakem onayından önce seyirciye gitmez; onay düşerse yeniden engellenir."""
+    app, ds = _build_app_on_temp_db()
+    client = _client(app)
+    ev = _new_event(client, "GD Sonuç", GD)
+    _teams(ds, 4)
+    mid = _qual(ds, ev["id"], 1, ["100", "101"], ["102", "103"])
+    _start(client, mid, READY)
+    _tablet(client, mid, "red", {"teleop_gdt": 5})
+    _tablet(client, mid, "blue", {"teleop_gdt": 1})
+
+    # Onay yok: iki hakem de bitirmedi, sonra yalnız mavi bitirmedi
+    r = _show_results(client, mid, 10, 2)
+    assert r.status_code == 409 and "kırmızı hakem" in r.get_json()["error"]
+    client.post("/api/referee/submit", json={"match_id": mid, "alliance": "red", "match_source": "schedule"})
+    error = _show_results(client, mid, 10, 2).get_json()["error"]
+    assert "mavi hakem" in error and "kırmızı hakem" not in error
+    assert _shown_results(client) is None
+
+    # Onaydan sonra gösterilir
+    _approve(client, mid)
+    assert _show_results(client, mid, 10, 2).status_code == 200
+    assert _shown_results(client) == {"red_score": 10, "blue_score": 2}
+    client.post("/api/screens/preview", json={"view": "match", "mode": "live"})
+
+    # Onaydan sonra hakem düzeltirse onay düşer, sonuç yine engellenir
+    _tablet(client, mid, "blue", {"teleop_gdt": 2})
+    assert _show_results(client, mid, 10, 4).status_code == 409
+    assert _shown_results(client) is None
+
+    # Onay var ama Maç Kontrol ekranı geride kalmış: eski puan sonuç diye gösterilmez
+    _approve(client, mid)
+    r = _show_results(client, mid, 10, 2)
+    assert r.status_code == 409 and "Kırmızı 10 - Mavi 4" in r.get_json()["error"]
+    assert _show_results(client, mid, 10, 4).status_code == 200
+
+
+def _detailed(client, match_id, alliance, data):
+    r = client.post("/api/match-control/score/detailed", json={
+        "match_id": match_id, "alliance": alliance, "scoring_data": data, "match_source": "schedule"})
+    assert r.status_code == 200, r.get_data(as_text=True)
+
+
+def _approved(client, match_id):
+    url = f"/api/match-control/approval-check?match_id={match_id}&match_source=schedule"
+    return client.get(url).get_json()["approved"]
+
+
+def test_match_control_change_withdraws_approval(fresh_match_state, clean_screens):
+    """Onaylı puanı Maç Kontrol değiştirirse onay düşer; aynı puanın yeniden kaydı onayı düşürmez."""
+    app, ds = _build_app_on_temp_db()
+    client = _client(app)
+    ev = _new_event(client, "GD Onay Düşme", GD)
+    _teams(ds, 4)
+    mid = _qual(ds, ev["id"], 1, ["100", "101"], ["102", "103"])
+    _start(client, mid, READY)
+    _tablet(client, mid, "red", {"teleop_gdt": 5})
+    _tablet(client, mid, "blue", {"teleop_gdt": 1})
+    _approve(client, mid)
+    assert _show_results(client, mid, 10, 2).status_code == 200
+
+    # Maç Kontrol iki ittifakı birden gönderir; eksik alan ile 0 aynı sayılır
+    _detailed(client, mid, "blue", {"teleop_gdt": 1, "atm_bottles": 0, "auto_leave_r1": False})
+    _detailed(client, mid, "red", {"teleop_gdt": 5})
+    assert _approved(client, mid) and _shown_results(client)
+
+    _detailed(client, mid, "blue", {"teleop_gdt": 20})
+    assert not _approved(client, mid)
+    assert _shown_results(client) is None  # ekrandaki sonuç artık geçerli değil
+    assert _show_results(client, mid, 10, 40).status_code == 409
+    head = _match(ds, ev["id"], mid)["scoring_data"]["referee_meta"]["head"]
+    assert head["approved"] is False and "Maç Kontrol" in head["invalidated_reason"]
+
+    # Hakemlerin "bitir" kaydı durur; Baş Hakem doğrudan yeniden onaylar
+    r = client.post("/api/referee/approve", json={"match_id": mid, "match_source": "schedule"})
+    assert r.status_code == 200, r.get_data(as_text=True)
+    assert _show_results(client, mid, 10, 40).status_code == 200
+
+
+def test_shown_result_is_removed_when_score_changes(fresh_match_state, clean_screens):
+    app, ds = _build_app_on_temp_db()
+    client = _client(app)
+    ev = _new_event(client, "GD Sonuç Kaldırma", GD)
+    _teams(ds, 4)
+    mid = _qual(ds, ev["id"], 1, ["100", "101"], ["102", "103"])
+    _start(client, mid, READY)
+    _tablet(client, mid, "blue", {"teleop_gdt": 1})
+    _approve(client, mid)
+    assert _show_results(client, mid, 0, 2).status_code == 200 and _shown_results(client)
+    _tablet(client, mid, "blue", {"teleop_gdt": 2})
+    assert _shown_results(client) is None
+
+    _approve(client, mid)
+    assert _show_results(client, mid, 0, 4).status_code == 200 and _shown_results(client)
+    r = client.post("/api/match-control/reset-match", json={"match_id": mid, "match_source": "schedule"})
+    assert r.status_code == 200, r.get_data(as_text=True)
+    assert _shown_results(client) is None
+
+
+def test_completion_stores_approved_score_not_stale_form(fresh_match_state, clean_screens):
+    """Maç Kontrol ekranı geride kalsa bile onaylanan puan kaydedilir."""
+    app, ds = _build_app_on_temp_db()
+    client = _client(app)
+    ev = _new_event(client, "GD Geride", GD)
+    _teams(ds, 4)
+    mid = _qual(ds, ev["id"], 1, ["100", "101"], ["102", "103"])
+    _start(client, mid, READY)
+    _tablet(client, mid, "red", {"teleop_gdt": 5})
+    _tablet(client, mid, "blue", {"teleop_gdt": 2, "yellow_card": 1})
+    _approve(client, mid)
+    r = client.post("/api/match-control/complete", json={
+        "match_id": mid, "match_source": "schedule", "team_statuses": READY, "red_score": 10, "blue_score": 2,
+        "scoring_data": {"red": {"teleop_gdt": 5}, "blue": {"teleop_gdt": 1}}})
+    assert r.status_code == 200, r.get_data(as_text=True)
+    m = _match(ds, ev["id"], mid)
+    assert (m["red_score"], m["blue_score"]) == (15, 4)
+    assert m["scoring_data"]["blue"]["yellow_card"] == 1
+    assert m["scoring_data"]["referee_meta"]["head"]["approved"] is True
+
+
+def test_late_autosave_cannot_change_completed_match(fresh_match_state, clean_screens):
+    """Maçı Tamamla'dan sonra gelen otomatik kayıt puanı değiştirirse kayıtlı SP eski kazanana ait kalırdı."""
+    app, ds = _build_app_on_temp_db()
+    client = _client(app)
+    ev = _new_event(client, "GD Geç Kayıt", GD)
+    _teams(ds, 4)
+    mid = _qual(ds, ev["id"], 1, ["100", "101"], ["102", "103"])
+    _play(client, mid, {"teleop_gdt": 5}, {"teleop_gdt": 4})
+    before = _match(ds, ev["id"], mid)
+    r = client.post("/api/match-control/score/detailed", json={
+        "match_id": mid, "alliance": "blue", "scoring_data": {"teleop_gdt": 9}, "match_source": "schedule"})
+    assert r.status_code == 409 and "Skor Düzenle" in r.get_json()["error"]
+    after = _match(ds, ev["id"], mid)
+    assert (after["red_score"], after["blue_score"]) == (10, 8)
+    assert after["scoring_data"] == before["scoring_data"]
+
+
+def test_late_autosave_rule_does_not_touch_legacy_game(fresh_match_state, clean_screens):
+    app, ds = _build_app_on_temp_db()
+    client = _client(app)
+    ev = _new_event(client, "IS Geç Kayıt", IS)
+    _teams(ds, 4)
+    mid = _qual(ds, ev["id"], 1, ["100", "101"], ["102", "103"])
+    ds.update_match(match_id=mid, status="completed", red_score=0, blue_score=0)
+    _detailed(client, mid, "red", {"auto_leave_r1": True})
+    assert _match(ds, ev["id"], mid)["red_score"] > 0
+
+
+def test_score_edit_removes_the_old_result_from_the_audience(fresh_match_state, clean_screens):
+    """Sonuç ekrandayken Skor Düzenle'den düzeltilirse eski sonuç kalkar, yenisi gösterilebilir."""
+    app, ds = _build_app_on_temp_db()
+    client = _client(app)
+    ev = _new_event(client, "GD Düzeltme", GD)
+    _teams(ds, 4)
+    mid = _qual(ds, ev["id"], 1, ["100", "101"], ["102", "103"])
+    _play(client, mid, {"teleop_gdt": 5}, {"teleop_gdt": 4})
+    assert _show_results(client, mid, 10, 8).status_code == 200
+    assert _shown_results(client) == {"red_score": 10, "blue_score": 8}
+    r = client.post("/api/match-control/score", json={
+        "match_id": mid, "match_source": "schedule", "red_score": 10, "blue_score": 12,
+        "scoring_data": {"red": {"teleop_gdt": 5}, "blue": {"teleop_gdt": 6}, "team_statuses": READY}})
+    assert r.status_code == 200, r.get_data(as_text=True)
+    assert _shown_results(client) is None
+    assert _show_results(client, mid, 10, 8).status_code == 409
+    assert _show_results(client, mid, 10, 12).status_code == 200
+
+
+def test_results_with_same_totals_but_different_inputs_are_blocked(fresh_match_state, clean_screens):
+    """Otonom park ile SKS parkı 4'er puandır: toplam aynı kalırken eşitlik kuralının kazananı değişir."""
+    app, ds = _build_app_on_temp_db()
+    client = _client(app)
+    ev = _new_event(client, "GD Aynı Toplam", GD)
+    _teams(ds, 4)
+    mid = _qual(ds, ev["id"], 1, ["100", "101"], ["102", "103"])
+    _start(client, mid, READY)
+    auto_park = {"auto_leave_r1": True, "auto_park_r1": True}
+    late_park = {"auto_leave_r1": True, "teleop_park_r1": True}
+    _tablet(client, mid, "red", auto_park)
+    _tablet(client, mid, "blue", late_park)
+    _approve(client, mid)
+    wrong = {"red": late_park, "blue": auto_park}
+    assert _show_results(client, mid, 8, 8, scoring_data=wrong).status_code == 409
+    right = {"red": {**auto_park, "teleop_gdt": 0}, "blue": late_park}
+    assert _show_results(client, mid, 8, 8, scoring_data=right).status_code == 200
+
+
+def test_results_after_override_completion_and_without_match(fresh_match_state, clean_screens):
+    """Gerekçeyle tamamlanan maçın kayıtlı sonucu gösterilir; maçı belli olmayan sonuç gösterilmez."""
+    app, ds = _build_app_on_temp_db()
+    client = _client(app)
+    ev = _new_event(client, "GD Gerekçe", GD)
+    _teams(ds, 4)
+    mid = _qual(ds, ev["id"], 1, ["100", "101"], ["102", "103"])
+    _play(client, mid, {"teleop_gdt": 5}, {"teleop_gdt": 1}, approve=False,
+          complete_body={"approval_override_reason": "Mavi tablet bozuldu"})
+    assert _show_results(client, mid, 12, 2).status_code == 409  # formda kaydedilmemiş değişiklik
+    assert _show_results(client, None, 10, 2).status_code == 409
+    assert _show_results(client, 9999, 10, 2).status_code == 409
+    assert _shown_results(client) is None
+    assert _show_results(client, mid, 10, 2).status_code == 200
+
+
+def test_results_gate_does_not_touch_legacy_game_or_practice(fresh_match_state, clean_screens):
+    app, ds = _build_app_on_temp_db()
+    client = _client(app)
+    _new_event(client, "IS Sonuç", IS)
+    assert _show_results(client, None, 7, 3).status_code == 200
+    _new_event(client, "GD Antrenman", GD)
+    assert _show_results(client, 1, 7, 3, match_source="practice").status_code == 200
 
 
 # ------------------------------------------------------------------ robot durumları ve yeniden başlatma

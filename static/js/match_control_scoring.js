@@ -394,6 +394,10 @@ async function updateScore(alliance) {
  * Detaylı skorlama sisteminden skorları günceller
  */
 async function updateScoreFromDetailedScoring() {
+  if (isScoreFormInScoreEdit()) {
+    showToast("Tamamlanmış maçın puanı Skoru Kaydet düğmesiyle kaydedilir", "warning");
+    return;
+  }
   if (!currentMatch) return;
   
   // Tüm puanlama verilerini topla
@@ -472,6 +476,12 @@ async function updateScoreFromDetailedScoring() {
  * Puanlama verilerini UI'a uygular
  */
 function applyScoringData(scoringData) {
+  if (isScoreFormInScoreEdit()) return; // form başka bir maçı gösteriyor; sekmeden çıkınca geri yüklenir
+  fillScoreForm(scoringData);
+}
+
+/** Puan formunu verilen kayıtla doldurur (önce bütün alanları sıfırlar). */
+function fillScoreForm(scoringData) {
   resetScoringInputs();
   if (scoringData && typeof scoringData === "object") {
     applyScoringDataToInputs("blue", scoringData.blue || {});
@@ -509,6 +519,7 @@ function isLocalScoreEditActive() {
  */
 function applyRemoteScores(scores) {
   if (!scores || (scores.red == null && scores.blue == null)) return;
+  if (isScoreFormInScoreEdit()) return;
   if (isLocalScoreEditActive()) {
     _pendingRemoteScores = scores;
     if (_deferredRemoteApplyTimer) clearTimeout(_deferredRemoteApplyTimer);
@@ -521,7 +532,7 @@ function applyRemoteScores(scores) {
       }
       const s = _pendingRemoteScores;
       _pendingRemoteScores = null;
-      if (s) {
+      if (s && !isScoreFormInScoreEdit()) {
         applyScoringDataToInputs("red", s.red || {});
         applyScoringDataToInputs("blue", s.blue || {});
         if (typeof calculateScoreBreakdown === "function") calculateScoreBreakdown();
@@ -649,6 +660,60 @@ function collectTeamStatuses() {
 }
 
 /**
+ * Puan formu sayfada tektir: Aktif Maç ve Skor Düzenle sekmeleri aynı formu paylaşır.
+ * Form Skor Düzenle'deyken oynanan maçın canlı verisi forma yazılmaz, formdaki değişiklik de
+ * oynanan maça kaydedilmez; yoksa iki maçın puanı birbirine karışır.
+ */
+function isScoreFormInScoreEdit() {
+  const slot = qs("score_edit_detailed_slot");
+  const form = qs("detailed_scoring_container");
+  return !!(slot && form && slot.contains(form));
+}
+
+let statusesBeforeScoreEdit = null; // {id, statuses, stored}: oynanmayan maçın formdaki ve kayıttaki robot durumları
+
+function storedTeamStatuses() {
+  return JSON.stringify((currentMatch && currentMatch.scoring_data && currentMatch.scoring_data.team_statuses) || {});
+}
+
+/** Skor Düzenle açılırken: oynanan maçın bekleyen kaydını gönderir, formu Skor Düzenle'ye taşır. */
+function enterScoreEditForm() {
+  if (isScoreFormInScoreEdit()) return;
+  if (autoSaveScoreTimer) {
+    clearTimeout(autoSaveScoreTimer);
+    autoSaveScoreTimer = null;
+    autoSaveScoreFromMatchControl();
+  }
+  statusesBeforeScoreEdit = currentMatch
+    ? { id: currentMatch.id, statuses: collectTeamStatuses(), stored: storedTeamStatuses() }
+    : null;
+  moveDetailedScoringTo("score_edit_detailed_slot");
+}
+
+/** Skor Düzenle'den çıkarken: formu yerine taşır, oynanan maçın takımlarını, puanını ve robot durumlarını geri yükler. */
+function leaveScoreEditForm() {
+  if (!isScoreFormInScoreEdit()) return;
+  moveDetailedScoringTo("detailed_scoring_home");
+  const core = window.MatchCore;
+  // MatchCore yalnız oynanan maçta günceldir; sıfırlanan ya da düzeltilen maçın eski puanını tutmaya devam eder.
+  const live = core && core.match && currentMatch && core.match.id === currentMatch.id && currentMatch.status === "in_progress";
+  const stored = (currentMatch && currentMatch.scoring_data) || {};
+  const scores = live ? core.scores : stored;
+  let statuses = (live ? core.teamStatuses : stored.team_statuses) || {};
+  const before = currentMatch && statusesBeforeScoreEdit && statusesBeforeScoreEdit.id === currentMatch.id ? statusesBeforeScoreEdit : null;
+  if (before && (!Object.keys(statuses).length || (!live && before.stored === storedTeamStatuses()))) {
+    statuses = before.statuses; // kayıt değişmedi: ekrandaki seçimler geçerli
+  }
+  ["blue", "red"].forEach((alliance) => {
+    renderDetailedAllianceTeams(alliance, (currentMatch && currentMatch[`${alliance}_alliance`]) || []);
+  });
+  forgetRenderedMatch();
+  renderMatchDisplay();
+  fillScoreForm({ red: scores.red || {}, blue: scores.blue || {}, team_statuses: statuses });
+  renderMatchDisplay(); // Maçı Başlat düğmesi robot durumlarına bakar
+}
+
+/**
  * Takım durumlarını UI'a uygular
  */
 function applyTeamStatuses(statuses) {
@@ -683,7 +748,7 @@ async function loadScoreEditMatches() {
   if (form) {
     form.style.display = "none";
   }
-  resetScoringInputs();
+  if (isScoreFormInScoreEdit()) resetScoringInputs(); // kayıt sürerken sekmeden çıkıldıysa form oynanan maçındır
   
   try {
     const scheduleMatches = await apiGet("/api/match-schedule");
@@ -848,6 +913,7 @@ async function selectScoreEditMatch(matchId, matchSource) {
     console.warn("Score edit: Maç verisi sunucudan yeniden alınamadı, önbellek kullanılıyor:", err);
   }
 
+  if (!isScoreFormInScoreEdit()) return; // yanıt beklenirken başka sekmeye geçildi
   scoreEditSelected = match;
   info.textContent = `Maç ${match.match_number} • ${getMatchTypeLabel(match.match_type)} • Saha ${match.field_number}`;
   redInput.value = match.red_score !== null && match.red_score !== undefined ? match.red_score : 0;
@@ -856,16 +922,13 @@ async function selectScoreEditMatch(matchId, matchSource) {
     notesInput.value = match.notes || "";
   }
   form.style.display = "block";
-  if (typeof moveDetailedScoringTo === "function") {
-    moveDetailedScoringTo("score_edit_detailed_slot");
-  }
   if (typeof renderDetailedAllianceTeams === "function") {
     renderDetailedAllianceTeams("blue", match.blue_alliance);
     renderDetailedAllianceTeams("red", match.red_alliance);
   }
   // scoring_data: hakemlerin girdiği detaylı puanlar { red: {...}, blue: {...} }
   const scoringData = match.scoring_data && typeof match.scoring_data === "object" ? match.scoring_data : {};
-  applyScoringData(scoringData);
+  fillScoreForm(scoringData);
   if (typeof calculateScoreBreakdown === "function") {
     calculateScoreBreakdown();
   }
@@ -907,6 +970,16 @@ async function saveScoreEdit() {
     scoreEditSelected.blue_score = blueScore;
     scoreEditSelected.scoring_data = scoringData;
     scoreEditSelected.notes = notesInput?.value || "";
+    // Düzeltilen maç Aktif Maç'ta da yüklüyse oraya dönünce düzeltmeden önceki puan görünmesin
+    if (currentMatch && currentMatch.id === scoreEditSelected.id &&
+        (currentMatch.source || "schedule") === (scoreEditSelected.source || "schedule")) {
+      Object.assign(currentMatch, {
+        red_score: redScore,
+        blue_score: blueScore,
+        scoring_data: { ...(currentMatch.scoring_data || {}), ...scoringData }
+      });
+      if (!isScoreFormInScoreEdit()) fillScoreForm(scoringData);
+    }
     showToast("Skor güncellendi", "success");
     await loadScoreEditMatches();
     // Listeyi yeniledikten sonra seçili maçı tekrar seç; böylece hem liste kartı hem form güncel sonucu gösterir
@@ -929,15 +1002,7 @@ async function showScoreEditResults() {
   }
   try {
     if (typeof buildMatchResultsPayloadForMatch === "function") {
-      if (window.GameForm && window.GameForm.active) await window.GameForm.refresh();
-      const payload = buildMatchResultsPayloadForMatch(scoreEditSelected);
-      await apiPost("/api/screens/preview", {
-        view: "match",
-        mode: "preview",
-        duration_seconds: 45,
-        payload
-      });
-      showToast("Sonuçlar seyirci ekranına gönderildi", "success");
+      await postMatchResultsToScreens(scoreEditSelected);
     }
   } catch (err) {
     console.error("Score edit results error:", err);
@@ -1014,14 +1079,14 @@ async function commitAndPostMatch() {
  */
 let autoSaveScoreTimer = null;
 const AUTO_SAVE_SCORE_DELAY = 800; // 800ms debounce - kullanıcı yazmayı bitirdikten sonra kaydet
-let isAutoSavingScore = false; // Çakışmayı önlemek için
+let autoSaveInFlight = null; // Süren kayıt; yeni kayıt onun bitmesini bekler
 
 /**
  * Skorları otomatik olarak kaydeder (kullanıcıya bildirim göstermez)
  * Hakem panelleri ile aynı mantık - debounce ile otomatik kaydetme
  */
 async function autoSaveScoreFromMatchControl() {
-  if (isAutoSavingScore) return; // Zaten kaydediliyorsa bekle
+  if (isScoreFormInScoreEdit()) return;
   if (!currentMatch || !currentMatch.id) return;
   
   // Sadece aktif maçlar için otomatik kaydet (preview veya completed maçlar için gerek yok)
@@ -1032,31 +1097,50 @@ async function autoSaveScoreFromMatchControl() {
   const blueScoringData = collectScoringData("blue");
   const redScoringData = collectScoringData("red");
   
-  // Eğer hiçbir skor girişi yoksa kaydetme
+  // Eğer hiçbir skor girişi yoksa kaydetme. Yeni oyunda sıfır da kaydedilir: yanlış girilen tek puan silinmiş olabilir.
   const hasData = Object.values(blueScoringData).some(v => v !== 0 && v !== false) ||
                   Object.values(redScoringData).some(v => v !== 0 && v !== false);
-  if (!hasData) {
+  if (!hasData && !(window.GameForm && window.GameForm.active)) {
     return;
   }
   
-  isAutoSavingScore = true;
+  const previous = autoSaveInFlight;
+  const saving = postAutoSavedScores(currentMatch, redScoringData, blueScoringData, previous);
+  autoSaveInFlight = saving;
+  await saving;
+  if (autoSaveInFlight === saving) autoSaveInFlight = null;
+}
+
+/** Bekleyen otomatik kayıt varsa hemen gönderir, süren kayıt varsa bitmesini bekler. */
+async function flushAutoSaveScore() {
+  if (autoSaveScoreTimer) {
+    clearTimeout(autoSaveScoreTimer);
+    autoSaveScoreTimer = null;
+    await autoSaveScoreFromMatchControl();
+  } else if (autoSaveInFlight) {
+    await autoSaveInFlight;
+  }
+}
+
+async function postAutoSavedScores(match, redScoringData, blueScoringData, previous) {
   try {
+    if (previous) await previous;
     // Her iki ittifak için de skorları kaydet (paralel)
     await Promise.all([
       apiPost("/api/match-control/score/detailed", {
-        match_id: currentMatch.id,
+        match_id: match.id,
         alliance: "blue",
         scoring_data: blueScoringData,
-        match_source: currentMatch.source || "schedule"
+        match_source: match.source || "schedule"
       }).catch(err => {
         console.warn("Auto save blue score error:", err);
         return null;
       }),
       apiPost("/api/match-control/score/detailed", {
-        match_id: currentMatch.id,
+        match_id: match.id,
         alliance: "red",
         scoring_data: redScoringData,
-        match_source: currentMatch.source || "schedule"
+        match_source: match.source || "schedule"
       }).catch(err => {
         console.warn("Auto save red score error:", err);
         return null;
@@ -1066,8 +1150,8 @@ async function autoSaveScoreFromMatchControl() {
     // Otomatik kaydetmede toast gösterme (kullanıcıyı rahatsız etmemek için)
     // Sadece console'da log
     console.log("Match-control: Skorlar otomatik olarak kaydedildi", {
-      matchId: currentMatch.id,
-      matchNumber: currentMatch.match_number
+      matchId: match.id,
+      matchNumber: match.match_number
     });
     
     // Breakdown'ı güncelle (UI'da görünsün)
@@ -1077,8 +1161,6 @@ async function autoSaveScoreFromMatchControl() {
   } catch (err) {
     console.error("Auto save score error:", err);
     // Hata durumunda sessizce devam et (kullanıcı manuel kaydetmeyi deneyebilir)
-  } finally {
-    isAutoSavingScore = false;
   }
 }
 
@@ -1086,12 +1168,14 @@ async function autoSaveScoreFromMatchControl() {
  * Otomatik skor kaydetmeyi planlar (debounce)
  */
 function scheduleAutoSaveScore() {
+  if (isScoreFormInScoreEdit()) return; // Skor Düzenle'deki değişiklik yalnız Skoru Kaydet ile kaydedilir
   // Yerel düzenleme zaman damgasını işaretle (gelen eko'nun bu girişi ezmesini önler)
   markLocalScoreEdit();
   if (autoSaveScoreTimer) {
     clearTimeout(autoSaveScoreTimer);
   }
   autoSaveScoreTimer = setTimeout(() => {
+    autoSaveScoreTimer = null;
     autoSaveScoreFromMatchControl().catch(err => {
       console.error("Scheduled auto save error:", err);
     });

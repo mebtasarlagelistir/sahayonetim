@@ -78,7 +78,7 @@ function startRealtimeScoreUpdates(matchId, matchSource) {
         
         // Team statuses güncellemesi (hakem panelinden gelen robot durumları için)
         // ÖNEMLİ: Hakem panelinden "Takım Hazır" butonuna basıldığında match control'de de görünmeli
-        if (scores.team_statuses && typeof applyTeamStatuses === "function") {
+        if (scores.team_statuses && typeof applyTeamStatuses === "function" && !isScoreFormInScoreEdit()) {
           console.log("Match Control: Team statuses güncellendi (hakem panelinden):", scores.team_statuses);
           applyTeamStatuses(scores.team_statuses);
         }

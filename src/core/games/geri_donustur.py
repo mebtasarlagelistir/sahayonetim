@@ -136,6 +136,9 @@ class GeriDonusturGame(GameDefinition):
             out[key] = max(0, to_int(d.get(key)))
         return out
 
+    def scoring_inputs(self, scoring_data: Any) -> Dict[str, Any]:
+        return self._norm(self.sanitize(as_dict(scoring_data)))
+
     @staticmethod
     def _total_gdt(d: Dict[str, Any]) -> int:
         """Maç boyunca GDT'ye ulaşan şişe: top hakkı ve 20 şişe bonusu bu sayıya göre verilir."""

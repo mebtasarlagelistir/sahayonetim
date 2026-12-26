@@ -468,7 +468,9 @@ async function completeMatch() {
   
   // Detaylı skorlama sisteminden skorları al
   if (window.GameForm && window.GameForm.active) {
-    // Sunucu-yetkili oyun: onay kutusundaki toplamlar için güncel hesabı bekle
+    // Sunucu-yetkili oyun: son değişiklik tamamlamadan önce sunucuya ulaşsın (onaylı puanı değiştirdiyse onay düşer),
+    // onay kutusundaki toplamlar için de güncel hesabı bekle
+    await flushAutoSaveScore();
     await window.GameForm.refresh();
   } else if (typeof calculateScoreBreakdown === "function") {
     calculateScoreBreakdown();
@@ -659,7 +661,10 @@ async function completeMatch() {
       updateStateDisplay();
     }
     
-    showToast("Maç tamamlandı ve veritabanına kaydedildi", "success");
+    // Kaydedilen puanı söyle: onaylı maçta sunucu, ekrandakini değil onaylanan puanı yazar
+    showToast(data.match
+      ? `Maç tamamlandı ve kaydedildi: Kırmızı ${data.match.red_score ?? 0} - Mavi ${data.match.blue_score ?? 0}`
+      : "Maç tamamlandı ve veritabanına kaydedildi", "success");
 
     // Seyirci ekranındaki skor/sonuç görünümünü kaldır (hakemler düzenleme yaparken görünmesin)
     if (typeof clearAudienceResultsView === "function") {

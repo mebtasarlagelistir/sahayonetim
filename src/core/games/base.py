@@ -142,6 +142,10 @@ class GameDefinition:
         """Bir ittifakın puan verisini güvenli aralığa çeker."""
         return scoring_data
 
+    def scoring_inputs(self, scoring_data: Any) -> Dict[str, Any]:
+        """Puanı belirleyen girişler; iki kaydı karşılaştırmak için tek biçimde."""
+        return self.sanitize(dict(as_dict(scoring_data)))
+
     def calculate_alliance(self, alliance: str, own: Dict[str, Any], opponent: Dict[str, Any]) -> Dict[str, Any]:
         raise NotImplementedError
 

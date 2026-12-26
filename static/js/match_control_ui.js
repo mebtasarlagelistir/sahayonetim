@@ -11,6 +11,11 @@ let lastRenderedMatchId = null;
 let lastRenderedRedKey = "";
 let lastRenderedBlueKey = "";
 
+/** Takım listesi bir sonraki çizimde yeniden oluşturulsun. */
+function forgetRenderedMatch() {
+  lastRenderedMatchId = null;
+}
+
 /**
  * Maç görünümünü render eder
  */
@@ -159,7 +164,7 @@ function renderMatchDisplay() {
     currentMatch.id !== lastRenderedMatchId ||
     redKey !== lastRenderedRedKey ||
     blueKey !== lastRenderedBlueKey;
-  if (matchOrTeamsChanged) {
+  if (matchOrTeamsChanged && !isScoreFormInScoreEdit()) {
     renderDetailedAllianceTeams("blue", currentMatch.blue_alliance);
     renderDetailedAllianceTeams("red", currentMatch.red_alliance);
     lastRenderedMatchId = currentMatch.id;
@@ -443,6 +448,7 @@ function toggleTeamStatus(alliance, teamId, status, button) {
  */
 function persistTeamStatusesToBackend() {
   if (!currentMatch || !currentMatch.id) return;
+  if (isScoreFormInScoreEdit()) return; // seçim, düzenlenen maça aittir; Skoru Kaydet ile yazılır
   if (typeof collectTeamStatuses !== "function" || typeof apiPost !== "function") return;
   const team_statuses = collectTeamStatuses();
   apiPost("/api/match-control/team-status", {

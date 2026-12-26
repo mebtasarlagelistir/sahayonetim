@@ -15,6 +15,7 @@ from flask import jsonify, render_template, request
 from flask_socketio import emit, join_room, leave_room
 
 from src.core.games import get_game_for_event
+from src.core.match_approval import results_block_reason
 
 logger = logging.getLogger(__name__)
 
@@ -28,6 +29,14 @@ _global_preview: Dict[str, Any] = {
     "override_until": None,
     "override_payload": None,
 }
+
+
+def clear_results_preview(match_source, match_id) -> None:
+    """Seyirci ekranında bu maçın sonucu duruyorsa kaldırır (puan ya da onay değişti, sonuç artık geçerli değil)."""
+    ref = f"{match_source}_{match_id}"
+    for entry in [_global_preview, *_screen_registry.values()]:
+        if (entry.get("override_payload") or {}).get("match_ref") == ref:
+            entry.update(override_view=None, override_until=None, override_payload=None)
 
 
 def _alliance_totals(datastore, event_id, red_data, blue_data):
@@ -368,6 +377,18 @@ def register_screen_routes(bp, datastore, require_login, require_event_manager, 
         mode = (data.get("mode") or "preview").strip()
         payload = data.get("payload") if isinstance(data.get("payload"), dict) else {}
         duration_seconds = int(data.get("duration_seconds") or 30)
+
+        # Baş Hakem onayı kapısı: onaysız resmi maçın sonucu seyirciye gitmez
+        if mode != "live" and payload.get("type") == "results":
+            match_source = "practice" if data.get("match_source") == "practice" else "schedule"
+            reason = results_block_reason(
+                datastore, datastore.get_active_event_id(), data.get("match_id"), match_source,
+                payload.get("results"), data.get("scoring_data"))
+            if reason:
+                logger.warning("Sonuç seyirciye gönderilmedi: match_id=%s, %s", data.get("match_id"), reason)
+                return jsonify({"error": reason}), 409
+            payload["match_ref"] = f"{match_source}_{data.get('match_id')}"
+
         global_settings = _get_global_screen_settings(datastore)
         now = time.time()
         

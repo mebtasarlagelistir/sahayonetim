@@ -110,7 +110,7 @@ async function initializeMatchControl() {
       
       var ts = state.teamStatuses != null ? state.teamStatuses : {};
       var tsKey = JSON.stringify(ts);
-      if (tsKey !== lastAppliedTeamStatusesKey && typeof applyTeamStatuses === "function") {
+      if (tsKey !== lastAppliedTeamStatusesKey && typeof applyTeamStatuses === "function" && !isScoreFormInScoreEdit()) {
         applyTeamStatuses(ts);
         lastAppliedTeamStatusesKey = tsKey;
       }

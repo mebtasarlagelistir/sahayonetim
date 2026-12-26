@@ -186,6 +186,35 @@ async function clearAudienceResultsView() {
 }
 
 /**
+ * Maçın sonucunu seyirci ekranına gönderir. Baş Hakem onayını sunucu denetler;
+ * onay yoksa sonuç gitmez ve nedeni kullanıcıya gösterilir.
+ */
+async function postMatchResultsToScreens(match) {
+  let scoringData;
+  if (window.GameForm && window.GameForm.active) {
+    await window.GameForm.refresh();
+    scoringData = { red: collectScoringData("red"), blue: collectScoringData("blue") };
+  }
+  const payload = buildMatchResultsPayloadForMatch(match);
+  try {
+    await apiPost("/api/screens/preview", {
+      view: "match",
+      mode: "preview",
+      duration_seconds: 45,
+      match_id: match.id,
+      match_source: match.source || "schedule",
+      scoring_data: scoringData,
+      payload
+    });
+  } catch (err) {
+    if (err.status !== 409) throw err;
+    showToast(err.message, "warning");
+    return;
+  }
+  showToast("Sonuçlar seyirci ekranına gönderildi", "success");
+}
+
+/**
  * Sonuçları seyirci ekranına gönderir
  */
 async function sendMatchResultsToScreens() {
@@ -207,15 +236,7 @@ async function sendMatchResultsToScreens() {
   
   try {
     if (typeof buildMatchResultsPayloadForMatch === "function") {
-      if (window.GameForm && window.GameForm.active) await window.GameForm.refresh();
-      const payload = buildMatchResultsPayloadForMatch(currentMatch);
-      await apiPost("/api/screens/preview", {
-        view: "match",
-        mode: "preview",
-        duration_seconds: 45,
-        payload
-      });
-      showToast("Sonuçlar seyirci ekranına gönderildi", "success");
+      await postMatchResultsToScreens(currentMatch);
     }
   } catch (err) {
     console.error("Show results error:", err);

@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from flask import Blueprint, jsonify, redirect, request, render_template, session, current_app
 # ScoreCalculator artık realtime_manager içinde kullanılıyor (tek bir yerde hesaplama)
+from routes.screens import clear_results_preview
+from src.core.match_approval import approval_required
 from src.core.scoring.realtime import get_realtime_manager, merge_robot_statuses
 from datetime import datetime
 import logging
@@ -211,6 +213,9 @@ def register_referee_panel_routes(bp, datastore, require_login, socketio=None, r
                 updated_by=updated_by
             )
             
+            if approval_required(datastore, event_id, match_source):
+                clear_results_preview(match_source, match_id)
+
             # Hesaplanmış skorları al (tek bir yerde hesaplanır - modüler yapı)
             current_scores = realtime_manager.get_current_scores(match_key)
             calculated_scores = current_scores.get("calculated_scores", {}) if current_scores else {}

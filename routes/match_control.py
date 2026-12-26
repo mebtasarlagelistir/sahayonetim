@@ -14,6 +14,8 @@ from flask import Blueprint, jsonify, request, render_template, session
 from flask_socketio import emit, join_room, leave_room
 # ScoreCalculator artık realtime_manager içinde kullanılıyor (tek bir yerde hesaplama), RankingPointsCalculator
 from src.core.scoring.realtime import get_realtime_manager
+from routes.screens import clear_results_preview
+from src.core.match_approval import approval_required, head_approval_state, withdraw_approval_if_changed
 from src.core.match_state import get_match_state_manager
 from src.core.constants import MatchConstants
 import json
@@ -1228,6 +1230,8 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
                 datastore.update_match(match_id=match_id, **update_data)
                 advance_result = _advance_playoff_match(event_id, match_id)
             
+            clear_results_preview(match_source, match_id)
+
             # Cache'deki maç durumunu temizle
             match_key = _build_match_key(event_id, match_id, match_source)
             realtime_manager = get_realtime_manager()
@@ -1464,6 +1468,8 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
                     datastore.update_practice_match(match_id=match_id, **update_data)
                 else:
                     datastore.update_match(match_id=match_id, **update_data)
+                if approval_required(datastore, event_id, match_source):
+                    clear_results_preview(match_source, match_id)  # ekrandaki sonuç düzeltmeden önceki sonuç
                 logger.info(f"Skor güncellendi: match_id={match_id}, red={update_data.get('red_score')}, blue={update_data.get('blue_score')} (kullanıcı: {session.get('user', 'unknown')})")
             
             return jsonify({"ok": True})
@@ -1534,10 +1540,17 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
             if not match:
                 logger.warning(f"Detaylı skor güncelleme hatası: Maç bulunamadı (match_id: {match_id}, kullanıcı: {updated_by})")
                 return jsonify({"error": "Maç bulunamadı"}), 404
+            # Geç gelen otomatik kayıt tamamlanan maçın puanını değiştirirse kayıtlı SP eski puana ait kalır.
+            if match.get("status") == "completed" and approval_required(datastore, event_id, match_source):
+                return jsonify({"error": "Maç tamamlandı. Puanı Skor Düzenle sekmesinden değiştirin."}), 409
             
             # Gerçek zamanlı yöneticiye kaydet (skor hesaplaması otomatik yapılır)
             match_key = _build_match_key(event_id, match_id, match_source)
             realtime_manager = get_realtime_manager()
+            withdrawn_meta = withdraw_approval_if_changed(
+                datastore, event_id, match, match_source, match_key, alliance, scoring_data)
+            if withdrawn_meta:
+                clear_results_preview(match_source, match_id)
             realtime_manager.update_score(
                 match_key=match_key,
                 alliance=alliance,
@@ -1586,6 +1599,8 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
             # scoring_data'yı veritabanında sakla (ittifak bazlı)
             persisted = match.get("scoring_data") if isinstance(match.get("scoring_data"), dict) else {}
             persisted[alliance] = scoring_data
+            if withdrawn_meta:
+                persisted["referee_meta"] = withdrawn_meta
             if match_source == "practice":
                 datastore.update_practice_match(match_id=match_id, scoring_data=persisted)
             else:
@@ -1826,21 +1841,6 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
     # - /api/match-control/score/realtime/<match_id> - KALDIRILDI
     # - /api/public/match/realtime - KALDIRILDI
     
-    def _head_approval_state(event_id, match_info, match_source, match_key):
-        """
-        Baş Hakem onayı durumu: (gerekli mi, onaylandı mı, hakem meta verisi).
-        Onay yalnız resmi maçlarda ve oyun tanımı istiyorsa gerekir.
-        """
-        game = get_game_for_event(datastore, event_id)
-        required = match_source != "practice" and bool(getattr(game, "requires_head_approval", False))
-        stored = (match_info or {}).get("scoring_data")
-        meta = dict((stored if isinstance(stored, dict) else {}).get("referee_meta") or {})
-        live = get_realtime_manager().get_current_scores(match_key) or {}
-        if isinstance(live.get("referee_meta"), dict):
-            meta.update(live["referee_meta"])
-        head = meta.get("head") if isinstance(meta.get("head"), dict) else {}
-        return required, head.get("approved") is True, meta
-
     @bp.route("/api/match-control/approval-check")
     @require_login
     @require_event_manager
@@ -1861,8 +1861,8 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
         match_info = next((m for m in matches if m["id"] == match_id), None)
         if not match_info:
             return jsonify({"error": "Maç bulunamadı"}), 404
-        required, approved, meta = _head_approval_state(
-            event_id, match_info, match_source, _build_match_key(event_id, match_id, match_source))
+        required, approved, meta = head_approval_state(
+            datastore, event_id, match_info, match_source, _build_match_key(event_id, match_id, match_source))
         return jsonify({
             "required": required,
             "approved": approved,
@@ -1915,9 +1915,13 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
             realtime_manager = get_realtime_manager()
 
             # Baş Hakem onayı kapısı: onaysız resmi maç yalnız gerekçe yazılarak tamamlanır.
+            # Onaylı maçta onaylanan kayıt yazılır; ekranı geride kalmış istemcinin puanı kullanılmaz.
+            posted_scoring = data.get("scoring_data")
             if match_info is not None:
-                required, approved, meta = _head_approval_state(event_id, match_info, match_source, match_key)
-                if required and not approved:
+                required, approved, meta = head_approval_state(datastore, event_id, match_info, match_source, match_key)
+                if required and approved:
+                    posted_scoring = None
+                elif required:
                     reason = str(data.get("approval_override_reason") or "").strip()
                     if len(reason) < 5:
                         logger.warning("Maç tamamlama engellendi (Baş Hakem onayı yok): match_id=%s", match_id)
@@ -1940,7 +1944,7 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
                 event_id,
                 match_info,
                 match_source,
-                scoring_data=data.get("scoring_data"),
+                scoring_data=posted_scoring,
                 red_score=red_score,
                 blue_score=blue_score,
                 team_statuses=data.get("team_statuses"),

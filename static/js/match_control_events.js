@@ -71,11 +71,9 @@ function switchTab(tabName) {
       loadIncompleteMatches();
     }
   } else if (tabName === "score-edit") {
+    enterScoreEditForm(); // loadScoreEditMatches formu sıfırlar; önce oynanan maçtan ayrılmalı
     if (typeof loadScoreEditMatches === "function") {
       loadScoreEditMatches();
-    }
-    if (typeof moveDetailedScoringTo === "function") {
-      moveDetailedScoringTo("score_edit_detailed_slot");
     }
   } else if (tabName === "settings") {
     // Ayarlar tab'ı açıldığında ekran ayarlarını ve bağlı ekranları yükle
@@ -92,9 +90,7 @@ function switchTab(tabName) {
     }
   }
   if (tabName !== "score-edit") {
-    if (typeof moveDetailedScoringTo === "function") {
-      moveDetailedScoringTo("detailed_scoring_home");
-    }
+    leaveScoreEditForm();
   }
 }
 
@@ -368,6 +364,12 @@ function setupEventListeners() {
     });
   }
   
+  // Üst çubuktaki düğmeler oynanan maç içindir ve puanı formdan okur. Skor Düzenle açıkken
+  // form başka bir maçı gösterir; düğmenin işi başlamadan Aktif Maç sekmesine dönülür.
+  document.querySelector(".match-control-buttons")?.addEventListener("click", () => {
+    if (isScoreFormInScoreEdit()) switchTab("active-match");
+  }, true);
+
   // Maç başlatma (üst bar'dan)
   const btnStart = qs("btn_start_match");
   if (btnStart) {

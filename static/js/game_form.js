@@ -129,8 +129,16 @@
   let calcTimer = null;
   let calcSeq = 0;
 
+  /** Form Skor Düzenle'deyse düzenlenen maç, değilse Maç Kontrol'de yüklü maç. */
+  function formMatch() {
+    /* eslint-disable no-undef */
+    if (typeof isScoreFormInScoreEdit === "function" && isScoreFormInScoreEdit()) return scoreEditSelected;
+    return (typeof currentMatch !== "undefined" && currentMatch) || null;
+    /* eslint-enable no-undef */
+  }
+
   function matchContext() {
-    const match = (typeof currentMatch !== "undefined" && currentMatch) || null; // eslint-disable-line no-undef
+    const match = formMatch();
     return {
       match_type: match ? (match.source === "practice" ? "practice" : (match.match_type || "qualification")) : "qualification",
       red_alliance: match ? (match.red_alliance || []) : [],
@@ -153,7 +161,7 @@
       setText(`${alliance}_received_penalties`, calc.received_from_penalties || 0);
       setText(`${alliance}_received_actions`, calc.received_from_opponent_actions || 0);
       setText(`${alliance}_total_score`, calc.total_score || 0);
-      setText(`central_${alliance}_score`, calc.total_score || 0);
+      if (formMatch() === currentMatch) setText(`central_${alliance}_score`, calc.total_score || 0); // eslint-disable-line no-undef
       showWarnings(`${alliance}_`, (calc.extras || {}).warnings || []);
 
       const rp = (result.ranking_points || {})[alliance] || {};
