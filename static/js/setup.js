@@ -266,8 +266,8 @@ async function saveCurrentSetupStep() {
       }
       break;
     case "playoff":
-      if (typeof saveEvent === "function") {
-        await saveEvent();
+      if (typeof savePlayoffSettings === "function") {
+        await savePlayoffSettings();
       }
       break;
     case "wifi":
@@ -1132,8 +1132,9 @@ async function initializeSetup() {
           } catch (err) {
             console.warn("Active event localStorage set failed:", err);
           }
-          // Mevcut adımı yeniden yükle (etkinlik verileri güncellensin)
-          const hash = window.location.hash.replace("#", "");
+          // Mevcut adımı yeniden yükle (etkinlik verileri güncellensin). Adreste adım yoksa Etkinlik
+          // Düzenle açıktır; yenilenmezse kaydedince yeni turnuvanın adı ve kodu ezilir.
+          const hash = window.location.hash.replace("#", "") || "step-event";
           if (hash) {
             const stepName = hash.replace("step-", "");
             const stepMap = {

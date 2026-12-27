@@ -122,6 +122,7 @@ class GeriDonusturGame(GameDefinition):
     server_authoritative = True
     requires_head_approval = True  # hakem belgeleri: skor Baş Hakem onayından sonra yayımlanır
     no_show_is_surrogate = False  # kılavuz 4.1.2: maça çıkmayan takım 0 SP alır
+    single_elimination_playoff = False  # final maçları 6 ittifak çift eleme (M1–M11)
 
     # ------------------------------------------------------------- yardımcılar
     def _norm(self, data: Any) -> Dict[str, Any]:

@@ -87,6 +87,10 @@ class GameDefinition:
     # sıralamasına hiç girmez. False: maç oynanmış sayılır, SP'yi oyun kuralı belirler.
     no_show_is_surrogate: bool = False
 
+    # False: final maçları yalnız 6 ittifaklı çift eleme (M1–M11) ile kurulur; sıralamadan
+    # tek eleme fikstürü üretilmez ve ekranlarda gösterilmez.
+    single_elimination_playoff: bool = True
+
     # ------------------------------------------------------------------ bilgi
     def info(self) -> Dict[str, Any]:
         return {
@@ -114,6 +118,7 @@ class GameDefinition:
             "sp_columns": list(self.sp_columns),
             "server_authoritative": self.server_authoritative,
             "uses_lottery": self.uses_lottery,
+            "single_elimination_playoff": self.single_elimination_playoff,
         }
 
     def public_schema(self) -> Dict[str, Any]:

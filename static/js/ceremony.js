@@ -20,6 +20,7 @@ let awardWinners = [];
 let awardsForCeremony = [];
 let teamsForCeremony = [];
 let draggedItem = null;
+let ceremonyStepPending = false; // "Sonraki Adım" yanıtı beklenirken ikinci basış kabul edilmez
 
 /**
  * Tören modülünü başlatır
@@ -326,7 +327,7 @@ function updateCeremonyUI() {
     }
     
     if (btnStart) btnStart.disabled = true;
-    if (btnNext) btnNext.disabled = false;
+    if (btnNext) btnNext.disabled = ceremonyStepPending;
     if (btnStop) btnStop.disabled = false;
   } else {
     // Tören pasif
@@ -378,12 +379,16 @@ async function startCeremony() {
  * Sonraki adıma geçer
  */
 async function nextCeremonyStep() {
+  if (ceremonyStepPending) return;
+  ceremonyStepPending = true;
+  updateCeremonyUI();
   try {
-    const result = await apiPost("/api/ceremony/next");
-    if (result.error) {
-      showToast(result.error, "error");
-      return;
-    }
+    // Ağ koparsa istek kendiliğinden yinelenir; sunucu hangi adımdan gelindiğine bakıp adım atlatmaz
+    const result = await apiPost("/api/ceremony/next", {
+      from_award_id: ceremonyState.currentAwardId,
+      from_step: ceremonyState.currentStep
+    });
+    ceremonyStepPending = false;
     
     ceremonyState = {
       isActive: result.is_active !== false,
@@ -404,7 +409,11 @@ async function nextCeremonyStep() {
     }
   } catch (err) {
     console.error("Next ceremony step error:", err);
-    showToast("Adım geçişi başarısız", "error");
+    ceremonyStepPending = false;
+    updateCeremonyUI();
+    showToast(err.status === 400 ? err.message : "Adım geçişi başarısız", "error");
+    // Tören başka ekrandan bitirildiyse düğmeler güncel duruma gelsin
+    await checkCeremonyState();
   }
 }
 
@@ -453,6 +462,7 @@ async function showSpecificAward(awardName) {
       return;
     }
     
+    const ceremonyWasOver = !ceremonyState.isActive;
     const result = await apiPost(`/api/ceremony/show-by-name`, { award_name: awardName });
     if (result.error) {
       showToast(result.error, "error");
@@ -467,6 +477,9 @@ async function showSpecificAward(awardName) {
     };
     
     updateCeremonyUI();
+    // Tören bittiyse seyirci ekranı tüm kazananlardadır; ödül açıldıktan sonra tören görünümüne
+    // geçer ve açılırken güncel ödülü yükler
+    if (ceremonyWasOver) await showCeremonyOnScreen();
     showToast(`"${awardName}" gösteriliyor`, "success");
   } catch (err) {
     console.error("Show specific award error:", err);

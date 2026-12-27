@@ -47,8 +47,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         try {
           if (typeof apiPost === "function") await apiPost("/api/events/active", { id: eventId });
           try { window.localStorage?.setItem("active_event_id", String(eventId)); } catch (_) {}
-          await updateRankingsPageHeader();
-          if (typeof window.loadRankings === "function") window.loadRankings();
+          window.location.reload(); // tablo sütunları turnuvanın oyununa göre değişir
         } catch (err) {
           if (typeof showToast === "function") showToast(err.message || "Etkinlik değiştirilemedi", "error");
         }

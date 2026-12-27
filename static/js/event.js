@@ -262,6 +262,30 @@ async function saveEvent() {
 }
 
 /**
+ * Playoff adımındaki ayarları kaydeder.
+ *
+ * Bu adımda etkinlik formu yoktur; saveEvent() çağrılırsa tarih, yer ve saha sayısı boş
+ * değerlerle ezilir. Yalnız playoff alanları gönderilir, kalanı sunucuda korunur.
+ */
+async function savePlayoffSettings() {
+  if (!qs("playoff_max_teams")) {
+    showToast("Bu adımda kaydedilecek ayar yok. Maçları \"Çift Eleme Playoff Oluştur\" düğmesi oluşturur.", "info");
+    return;
+  }
+  const button = qs("save-event");
+  setButtonLoading(button, true);
+  try {
+    await apiPost("/api/event", { playoff: collectEvent().playoff });
+    showToast("Playoff ayarları kaydedildi", "success");
+  } catch (err) {
+    console.error("Save playoff settings error:", err);
+    showToast(`Kaydetme sırasında hata oluştu: ${err.message}`, "error");
+  } finally {
+    setButtonLoading(button, false);
+  }
+}
+
+/**
  * Toplam döngü süresini günceller (otomatik hesaplama)
  */
 function updateMatchCycle() {

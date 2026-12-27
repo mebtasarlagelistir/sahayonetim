@@ -171,6 +171,12 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
             return match.get("blue_alliance") or [], match.get("red_alliance") or []
         return None, None
 
+    def _planned_surrogates(match):
+        """Çizelgede yedek yazılan takımlar: önceki başlatmada "Robot Yok" yüzünden eklenenler çıkarılır."""
+        stored = match.get("scoring_data") if isinstance(match.get("scoring_data"), dict) else {}
+        no_show = {str(t) for t in stored.get("no_show_surrogates") or []}
+        return [t for t in match.get("surrogate_teams") or [] if str(t) not in no_show]
+
     def _finalize_match_fields(event_id, match_info, match_source, scoring_data=None,
                                red_score=None, blue_score=None, team_statuses=None,
                                live=None, with_sp=True):
@@ -220,6 +226,8 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
                 sd = dict(stored)
 
         if sd is not None:
+            if stored.get("no_show_surrogates"):
+                sd["no_show_surrogates"] = stored["no_show_surrogates"]
             if with_sp:
                 def _final(side):
                     value = fields.get(f"{side}_score", match_info.get(f"{side}_score"))
@@ -844,7 +852,10 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
                 # Surrogate teams listesi oluştur (RY durumundaki robotlar için).
                 # Yalnızca "Robot Yok"u yedek sayan oyunlarda (İstanbul ve Su). Geri Dönüştür'de
                 # maça çıkmayan takım yedek değildir: maç oynanmış sayılır ve takım 0 SP alır.
-                surrogate_teams = []
+                # Her başlatmada baştan belirlenir: iptal edilen denemede "Robot Yok" olan takım
+                # yeniden başlatmada hazırsa yedek kalmaz.
+                planned_surrogates = _planned_surrogates(match)
+                no_show_surrogates = []
                 no_show_is_surrogate = get_game_for_event(datastore, event_id).no_show_is_surrogate
                 for alliance, teams in (team_statuses.items() if no_show_is_surrogate else []):
                     if isinstance(teams, dict):
@@ -855,28 +866,23 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
                                     robot_index = int(robot_key.replace("r", "")) - 1
                                     alliance_teams = match.get(f"{alliance}_alliance", [])
                                     if 0 <= robot_index < len(alliance_teams):
-                                        surrogate_teams.append(alliance_teams[robot_index])
+                                        team = alliance_teams[robot_index]
+                                        if team not in planned_surrogates:
+                                            no_show_surrogates.append(team)
                                 except (ValueError, IndexError):
                                     logger.warning(f"Robot durumu kaydedilirken hata: Geçersiz robot index - {robot_key}")
                 
-                # Scoring data'yı güncelle
-                if match_source == "practice":
-                    datastore.update_practice_match(match_id=match_id, scoring_data=scoring_data)
-                    if surrogate_teams:
-                        current_surrogate = match.get("surrogate_teams") or []
-                        updated_surrogate = list(set(current_surrogate + surrogate_teams))
-                        datastore.update_practice_match(match_id=match_id, surrogate_teams=updated_surrogate)
-                else:
-                    datastore.update_match(match_id=match_id, scoring_data=scoring_data)
-                    if surrogate_teams:
-                        current_surrogate = match.get("surrogate_teams") or []
-                        updated_surrogate = list(set(current_surrogate + surrogate_teams))
-                        datastore.update_match(match_id=match_id, surrogate_teams=updated_surrogate)
+                # Scoring data'yı ve yedek listesini güncelle
+                scoring_data.pop("no_show_surrogates", None)
+                if no_show_surrogates:
+                    scoring_data["no_show_surrogates"] = no_show_surrogates
+                updated_surrogate = planned_surrogates + no_show_surrogates
+                update = datastore.update_practice_match if match_source == "practice" else datastore.update_match
+                update(match_id=match_id, scoring_data=scoring_data, surrogate_teams=updated_surrogate)
                 
                 # Match data'yı güncelle (MatchStateManager'a gönderilecek)
                 match["scoring_data"] = scoring_data
-                if surrogate_teams:
-                    match["surrogate_teams"] = updated_surrogate
+                match["surrogate_teams"] = updated_surrogate
                 
                 logger.info(f"Robot durumları kaydedildi: match_id={match_id}, team_statuses={team_statuses} (kullanıcı: {session.get('user', 'unknown')})")
             
@@ -1221,6 +1227,7 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
                 "red_score": 0,
                 "blue_score": 0,
                 "scoring_data": {},
+                "surrogate_teams": _planned_surrogates(match),
                 "status": "scheduled"
             }
             
@@ -2366,8 +2373,9 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
                     bracket_rounds.append({"name": title, "matches": matches})
             bracket_matches = [m for r in bracket_rounds for m in r.get("matches", [])]
 
-        # Fallback: Playoff maçları yoksa sıralamadan bracket üret
-        if not bracket_rounds:
+        # Fallback: Playoff maçları yoksa sıralamadan tek eleme bracket üret (oyun izin veriyorsa)
+        single_elimination = get_game_for_event(datastore, event_id).single_elimination_playoff
+        if not bracket_rounds and single_elimination:
             bracket_matches = [
                 {
                     "match_number": m.get("match_number"),
@@ -2398,8 +2406,19 @@ def register_match_control_routes(bp, datastore, require_login, require_event_ma
                     "matches": enriched_matches,
                 })
 
+        if not single_elimination or any(m.get("round") == "upper" for m in bracket_matches):
+            # 6 ittifaklı çift eleme: özet sıralamadaki takım sayısından üretilmez
+            bracket_info = {
+                "total_teams": 12,
+                "teams_per_alliance": 2,
+                "teams_per_match": 4,
+                "num_matches": len(bracket_matches),
+                "format": "double_elimination_6",
+            }
+
         return jsonify({
             "ok": True,
+            "message": "" if bracket_rounds or single_elimination else "Playoff maçları henüz oluşturulmadı.",
             "event": {
                 "name": event_data.get("name", ""),
                 "code": event_data.get("code", ""),

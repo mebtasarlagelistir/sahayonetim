@@ -185,7 +185,7 @@ async function initializeMatchControl() {
       matchCoreUnsubscribe();
     }
     // Match Core cleanup
-    if (typeof MatchCore !== "undefined") {
+    if (typeof MatchCore !== "undefined" && typeof MatchCore.cleanup === "function") {
       MatchCore.cleanup();
     }
     // Timer'ları temizle (Match Core kendi timer'ını yönetir, ama eski kodlar için)

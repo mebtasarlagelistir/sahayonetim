@@ -1379,7 +1379,15 @@ def create_app() -> Flask:
             return jsonify({"error": "forbidden", "message": "Bu işlem için yetkiniz yok"}), 403
         
         try:
-            result = datastore.next_ceremony_step()
+            body = request.get_json(silent=True) or {}
+            state = datastore.get_ceremony_state()
+            if state["is_active"] and body.get("from_step") and (
+                (body.get("from_award_id"), body["from_step"]) != (state["current_award_id"], state["current_step"])
+            ):
+                # Yanıtı kaybolduğu için yinelenen ya da ekranı geride kalmış istek: adım zaten geçildi
+                result = {"success": True, **state}
+            else:
+                result = datastore.next_ceremony_step()
             if "error" in result:
                 return jsonify(result), 400
             

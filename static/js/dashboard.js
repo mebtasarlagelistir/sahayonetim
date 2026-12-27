@@ -329,6 +329,11 @@ function setupEventSwitcher() {
         } catch (err) {
           console.warn("Active event localStorage set failed:", err);
         }
+        // Maç Kontrol'ün puan formu ve maç listesi turnuvaya bağlıdır; sayfa baştan yüklenir
+        if (window.location.pathname === "/match-control") {
+          window.location.reload();
+          return;
+        }
         await loadEventSummary();
         await updateEventStatusFromSelector();
         await loadEventStatistics();
@@ -488,7 +493,7 @@ async function loadEventStatistics() {
  * Kullanıcı rolüne göre dashboard bölümlerini göster/gizle
  *
  * - Hakem (hakem_1, hakem_2, vb.): Sadece "Hakem Skorlama" bölümü görünür.
- * - Baş hakem: İnceleme, Hakem Skorlama, FTA/CSA Araçları görünür.
+ * - Baş hakem: İnceleme, Hakem Skorlama, Saha Teknik Danışmanı Araçları görünür.
  * - Admin / etkinlik yöneticisi: Tüm bölümler görünür.
  *
  * Hakem ve baş hakem için event switcher ile Kurulum linki gizlenir.
@@ -602,8 +607,8 @@ function updateDashboardSectionsForRole() {
   }
 
   if (isHeadReferee) {
-    // Baş hakem: İnceleme, Hakem Skorlama, FTA/CSA Araçları
-    const allowedSections = ["İnceleme", "Hakem Skorlama", "FTA/CSA Araçları"];
+    // Baş hakem: İnceleme, Hakem Skorlama, Saha Teknik Danışmanı Araçları
+    const allowedSections = ["İnceleme", "Hakem Skorlama", "Saha Teknik Danışmanı Araçları"];
     const sections = document.querySelectorAll(".dashboard-section");
     sections.forEach((section) => {
       const heading = section.querySelector("h2");

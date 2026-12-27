@@ -1299,6 +1299,12 @@ def register_match_schedule_routes(bp, datastore, require_login, require_event_m
                 "bracket_rounds": bracket_rounds,
             })
 
+        if not get_game_for_event(datastore, event_id).single_elimination_playoff:
+            return jsonify({
+                "error": "Bu oyunda final maçları çift eleme ile oynanır. İttifakları seçip "
+                         "\"Çift Eleme Playoff Oluştur\" düğmesini kullanın."
+            }), 400
+
         # Tamamlanmış sıralama maçlarını al
         completed_matches = datastore.get_match_schedule(
             event_id=event_id,

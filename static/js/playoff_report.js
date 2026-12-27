@@ -38,13 +38,13 @@
       return;
     }
     const info = data.bracket_info || {};
-    const format = info.format || "single_elimination";
+    const format = info.format === "double_elimination_6" ? "Çift eleme (6 ittifak)" : "Tek eleme";
     const totalTeams = info.total_teams ?? 0;
     const teamsPerAlliance = info.teams_per_alliance ?? data.teams_per_alliance ?? 2;
     const teamsPerMatch = info.teams_per_match ?? (teamsPerAlliance * 2);
     const numMatches = info.num_matches ?? 0;
     const eventCode = data.event?.code ? ` • ${data.event.code}` : "";
-    summaryEl.textContent = `Format: ${format} • Takım: ${totalTeams} • İttifak: ${teamsPerAlliance} • Maç: ${numMatches}${eventCode}`;
+    summaryEl.textContent = `Format: ${format} • Takım: ${totalTeams} • İttifak başına takım: ${teamsPerAlliance} • Maç: ${numMatches}${eventCode}`;
     if (eventNameEl) {
       eventNameEl.textContent = data.event?.name || "Etkinlik";
     }
@@ -59,7 +59,7 @@
     const rounds = data.bracket_rounds || [];
     const matches = data.bracket_matches || [];
     if ((rounds.length === 0) && matches.length === 0) {
-      bracketEl.innerHTML = `<div class="empty-state">Eşleşme bulunamadı. Yeterli takım olmayabilir.</div>`;
+      bracketEl.innerHTML = `<div class="empty-state">${escapeHtml(data.message || "Eşleşme bulunamadı. Yeterli takım olmayabilir.")}</div>`;
       return;
     }
 
@@ -186,10 +186,16 @@
     const teamsPerAlliance = data.teams_per_alliance ?? 2;
     const numMatches = data.bracket_info?.num_matches ?? 0;
     const maxTeams = numMatches * teamsPerAlliance * 2;
-    const shownRankings = maxTeams ? rankings.slice(0, maxTeams) : rankings;
+    let shownRankings = maxTeams ? rankings.slice(0, maxTeams) : rankings;
+    if (data.bracket_info?.format === "double_elimination_6") {
+      // Çift elemede ittifaklar elle seçilir: maçlardaki takımlar listelenir
+      const inBracket = new Set((data.bracket_matches || [])
+        .flatMap((m) => [...(m.red_alliance || []), ...(m.blue_alliance || [])]).map(String));
+      shownRankings = rankings.filter((r) => inBracket.has(String(r.team)));
+    }
 
     if (!shownRankings.length) {
-      rankingsTbody.innerHTML = `<tr><td colspan="9" style="padding: 24px; text-align: center; color: #666;">Henüz sıralama verisi yok.</td></tr>`;
+      rankingsTbody.innerHTML = `<tr><td colspan="9" style="padding: 24px; text-align: center; color: #666;">${escapeHtml(data.message || "Henüz sıralama verisi yok.")}</td></tr>`;
       return;
     }
     // Sunucu-yetkili oyun (ör. Geri Dönüştür): sütunlar oyun tanımından üretilir

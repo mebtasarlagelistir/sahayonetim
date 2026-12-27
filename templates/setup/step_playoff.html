@@ -1,5 +1,6 @@
 <section class="card" id="step-playoff">
   <h2>Playoff Ayarları</h2>
+  {% if active_game.single_elimination_playoff %}
   <p style="color: #666; font-size: 14px; margin-bottom: 16px;">
     Playoff eşleşmeleri, sıralama maçlarından hesaplanan SP puanlarına göre otomatik oluşturulur.
     Bu bölümde playoff'a çıkacak takım sayısını ve ittifak başına takım sayısını belirleyebilirsiniz.
@@ -14,6 +15,12 @@
       <input type="number" id="playoff_teams_per_alliance" min="1" max="4" />
     </label>
   </div>
+  {% else %}
+  <p style="color: #666; font-size: 14px; margin: 0;">
+    Final maçları 6 ittifakla (12 takım, ittifak başına 2 takım) çift eleme oynanır: M1–M11.
+    Önce tarih, saat ve sahayı "Playoff Maçları" bölümünden girin, sonra ittifakları seçip maçları oluşturun.
+  </p>
+  {% endif %}
 </section>
 
 <section class="card alliance-pick-card" id="step-playoff-alliances">
@@ -42,16 +49,25 @@
 <section class="card" id="step-playoff-matches">
   <h2>Playoff Maçları</h2>
   <p style="color: #666; font-size: 14px; margin-bottom: 16px;">
+    {% if active_game.single_elimination_playoff %}
     Sıralama maçları tamamlandıktan sonra, SP puanlarına göre playoff maçlarını otomatik oluşturun.
     Sistem, takımları SP puanına göre sıralar ve tek eleme bracket oluşturur.
+    {% else %}
+    Final maçlarının başlangıcını, sahasını ve döngü süresini buradan girin. Maçları yukarıdaki
+    "Çift Eleme Playoff Oluştur" düğmesi oluşturur.
+    {% endif %}
   </p>
   
   <div style="background: #fff8e1; border: 1px solid #f0d28c; padding: 12px; border-radius: 6px; margin-bottom: 16px;">
     <strong>⚠️ Önemli:</strong>
     <ul style="margin: 8px 0 0 0; padding-left: 20px; color: #8a5a00;">
       <li>Sıralama maçlarının tamamlanmış olması gerekir</li>
+      {% if active_game.single_elimination_playoff %}
       <li>SP puanları hesaplanmış olmalı</li>
       <li>Yeterli takım yoksa playoff oluşturulmaz</li>
+      {% else %}
+      <li>6 ittifak için en az 12 takım gerekir</li>
+      {% endif %}
     </ul>
   </div>
 
@@ -68,6 +84,7 @@
       Saha Numarası
       <input type="number" id="final_field_number" value="1" min="1" max="10" />
     </label>
+    {% if active_game.single_elimination_playoff %}
     <label>
       İttifak Başına Takım Sayısı
       <input type="number" id="final_teams_per_alliance" value="2" min="1" max="4" />
@@ -76,6 +93,7 @@
       Maksimum Takım Sayısı (boş = tüm takımlar)
       <input type="number" id="final_max_teams" min="4" placeholder="Örn: 16" />
     </label>
+    {% endif %}
     <label>
       Maç Döngü Süresi (dakika)
       <input type="number" id="final_cycle_minutes" value="5" min="1" max="30" />
@@ -88,9 +106,11 @@
   </label>
   
   <div style="margin-top: 16px;">
+    {% if active_game.single_elimination_playoff %}
     <button id="generate_final_matches" class="btn-primary" style="padding: 10px 20px;">
       🏆 Playoff Maçlarını Oluştur
     </button>
+    {% endif %}
     <button id="view_final_rankings" class="btn-secondary" style="padding: 10px 20px; margin-left: 8px;">
       📊 SP Sıralamasını Görüntüle
     </button>

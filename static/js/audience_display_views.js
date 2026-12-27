@@ -543,7 +543,7 @@ async function renderAudiencePlayoff() {
     }
     const rounds = data.bracket_rounds || [];
     if (!rounds.length) {
-      container.innerHTML = `<div class="audience-empty">Playoff eşleşmesi bulunamadı.</div>`;
+      container.innerHTML = `<div class="audience-empty">${escapeHtml(data.message || "Playoff eşleşmesi bulunamadı.")}</div>`;
       return;
     }
 

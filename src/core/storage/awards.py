@@ -595,4 +595,9 @@ class AwardWinnersStorage:
             event_id=event_id
         )
         
-        return {"success": True, "message": "Tören durduruldu"}
+        return {
+            "success": True,
+            "message": "Tören durduruldu",
+            "is_active": False,
+            "current_step": "idle",
+        }
